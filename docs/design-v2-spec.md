@@ -41,8 +41,43 @@ Motion: tick flash 150ms, drawer 120ms ease-out, slight background lift on hover
   function code stays as a gray mono hint (D-094).
 - D-097: step D (states).
 - D-098: the missions, ported onto design v2 (the event-driven direction, decided 2026-12-01).
-- D-099: step C, the landing as financial press, written for the event-driven pitch, with a missions
+- D-099: Mission 6, "Alt-data edge" (below).
+- D-100: step C, the landing as financial press, written for the event-driven pitch, with a missions
   section that links to the real mission pages.
 
 Reordered on 2026-12-01 (it was C then D, then the missions) so the landing is built once, after the
-missions exist.
+missions exist. Mission 6 was added the same day as D-099, which moved the landing to D-100.
+
+## Mission 6, "Alt-data edge" (D-099, recorded 2026-12-01, not built yet)
+
+**The idea.** Before an earnings headline, alternative-data clues land during the session, for example
+"Parking-lot counts at MLAB sites up 8% vs last quarter" or "MLAB's corporate jet landed near a
+competitor's HQ". The student decides whether to take a position before earnings. The earnings headline
+then lands with its real fair-value change, and the debrief shows whether each clue was right. Not every
+clue is: some missions or seeds have a clue that misleads, so the lesson is "a signal, not proof". The
+clues are authored scenario data, fictional like MLAB, never real data.
+
+**What it would need:**
+- *Clues as scenario data.* Each clue has a time, its text, and the direction it points (up or down).
+  - If clues do not move the market, they are mission data the page shows at their time. The worker
+    hold from D-098 (`holdAt`) can stop on each one, so no engine change is needed.
+  - Use the narrator's headline path only if a clue should appear in DESK. It must not be logged as a
+    shock: a zero shock would still print "fair value +0.0%" and open a P&L window.
+- *Misleading clues across seeds.* With a fixed seed and a fixed earnings shock, a clue's correctness
+  is fixed too, so "some seeds mislead" needs one of two things:
+  - **(a) Authored outcomes.** Author several variants (seed → earnings shock and clue set). This is a
+    scenario-data change only.
+  - **(b) A drawn outcome.** Draw the earnings shock's sign and size from its own seeded random stream
+    (`scenario/earnings`), so the same seed always gives the same outcome. This is a scenario-engine
+    change. It needs determinism tests, and the determinism pins must stay identical for every
+    existing scenario.
+
+  The debrief then compares each clue's direction with the realized change.
+- *Optional realism.* To make informed traders act on a true clue before earnings (a drift), value
+  traders would need a partial, early move in fair value: a small pre-announcement shock in the
+  fundamental. That is an engine change, kept off by default.
+- *Scoring.* A new part, "Positioning": the pre-earnings position's P&L marked to fair value after the
+  headline, alongside a call per clue (did the student trust the right ones?). This goes in
+  `missionScore.ts`, with unit tests.
+- *Honesty.* The brief and the debrief say the clues are fictional and authored, and that a clue can be
+  wrong.

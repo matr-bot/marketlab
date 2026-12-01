@@ -99,7 +99,7 @@ export const MISSIONS: readonly Mission[] = [
     scenarioId: "whipsaw",
     evidence: [
       { code: "DOWN", facts: ["The analyst cuts next year's EPS estimate from $8.00 to $7.72.", "No change to the company's own guidance."] },
-      { code: "BEAT", facts: ["Earnings beat.", "Company guidance raised from $8.00 to $8.36."] },
+      { code: "BEAT", facts: ["Earnings beat.", "Consensus after the downgrade: $7.72. New company guidance implies $8.07."] },
     ],
     lesson: "Overreaction is an opportunity only if you know the value. The downgrade's selling can overshoot; the beat lifts value above where it started. Traders who bought the overshoot can be paid twice.",
   },

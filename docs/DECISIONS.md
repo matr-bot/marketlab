@@ -2610,9 +2610,15 @@ with no scenario changes:
 Each has a setup, an objective, the evidence an analyst would have for each headline, and a lesson.
 - *Evidence is exact.* `missions.test.ts` does the arithmetic a student would do with each mission's
   facts and requires the scenario's own fair-value change to within 0.0001, with no rounding.
-  - The patch's BEAT evidence ($7.72 → $8.07) gave +4.53% against +4.5%. It now reads "Company
-    guidance raised from $8.00 to $8.36", which is exactly +4.5%, and matches DOWN saying the
-    company's guidance did not change.
+  - BEAT is the one exception, at 0.0005. Its evidence puts the whole comparison in one fact:
+    "Consensus after the downgrade: $7.72. New company guidance implies $8.07." That is +4.53%
+    against the engine's +4.5%.
+  - *Why BEAT has its own tolerance.* An earlier wording ("guidance raised from $8.00 to $8.36",
+    exactly +4.5%) invited the wrong base: a student who had just seen the downgrade to $7.72 could
+    compute $8.36 ÷ $7.72 (+8.3%). Naming the consensus as the base removes that trap at the cost
+    of 0.03 points of rounding in whole cents.
+  - Scoring stays against the engine's +4.5%: +4.5 earns full valuation marks for BEAT, and the
+    exact +4.53 is 0.03 points off, which costs 0.4 of its 40 points.
   - The test also checks that the numbers it uses are written in the facts.
 - *MLAB stays unnamed.* The patch called it "Marlow Labs"; Marlow Industries is a real company, so
   MLAB is "a fictional mid-cap industrial software company".

@@ -29,19 +29,23 @@ describe("missions (D-098)", () => {
     }
   });
 
-  it("has evidence whose arithmetic gives the engine's own fair-value change, to within 0.0001, with no rounding", () => {
+  it("has evidence whose arithmetic gives the engine's own fair-value change, to within 0.0001 (BEAT: 0.0005)", () => {
     // Each figure is the arithmetic a student does with the mission's facts (the numbers in the facts).
     const fromEvidence: Record<string, number[]> = {
       "fed-surprise": [-((0.75 - 0.25) / 0.25) * 0.015],
       fraud: [7.52 / 8 - 1],
       "earnings-miss": [1.95 / 2 - 1, 7.35 / 7.5 - 1],
-      whipsaw: [7.72 / 8 - 1, 8.36 / 8 - 1],
+      whipsaw: [7.72 / 8 - 1, 8.07 / 7.72 - 1],
     };
     expect(Object.keys(fromEvidence).sort()).toEqual(MISSIONS.filter((m) => m.kind === "event").map((m) => m.id).sort());
     for (const [id, expected] of Object.entries(fromEvidence)) {
       const actual = schedule(missionById(id)!).map((h) => h.fairValuePct);
       expect(actual).toHaveLength(expected.length);
-      expected.forEach((x, i) => expect(Math.abs(x - actual[i]), `${id} #${i}: evidence ${x}, engine ${actual[i]}`).toBeLessThan(0.0001));
+      // BEAT alone: $7.72 → $8.07 is +4.53% against the engine's +4.5%. The student compares against the
+      // consensus they just saw, in whole cents; the score stays against the engine's +4.5% (D-098).
+      const tolerance = (code: string) => (code === "BEAT" ? 0.0005 : 0.0001);
+      const codes = schedule(missionById(id)!).map((h) => h.code);
+      expected.forEach((x, i) => expect(Math.abs(x - actual[i]), `${id} #${i}: evidence ${x}, engine ${actual[i]}`).toBeLessThan(tolerance(codes[i])));
     }
   });
 
@@ -50,7 +54,7 @@ describe("missions (D-098)", () => {
     for (const n of ["+0.25", "+0.75", "1.5%"]) expect(text("fed-surprise")).toContain(n);
     for (const n of ["$8.00", "$7.52"]) expect(text("fraud")).toContain(n);
     for (const n of ["$2.00", "$1.95", "$7.50", "$7.35"]) expect(text("earnings-miss")).toContain(n);
-    for (const n of ["$8.00", "$7.72", "$8.36"]) expect(text("whipsaw")).toContain(n);
+    for (const n of ["$8.00", "$7.72", "$8.07"]) expect(text("whipsaw")).toContain(n);
   });
 });
 

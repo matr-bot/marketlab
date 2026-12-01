@@ -2492,3 +2492,46 @@ This step changes only tokens and fonts; surfaces, copy and the landing follow i
   Label `#8D8982` measures 5.1:1 on a panel and 4.6:1 on raised; data text `#E8E6E1` measures
   14.2:1.
 - **Unchanged:** the engine, the worker and the determinism pins.
+
+## D-096 · Design v2, step 3: labels in Plex Sans, sentence case
+
+The rest of the spec's step A (`docs/design-v2-spec.md`, now in the repo).
+
+- **One face per job.**
+  - The body is Plex Sans: labels, buttons, tabs, badges and panel names.
+  - Plex Mono is set only where a figure is drawn: prices, sizes, times, table cells, the book, the
+    status values, inputs, formulas, code and the command line. `terminal.module.css` lists those
+    selectors in one place.
+  - The body keeps `tabular-nums` and the slashed zero, so a number that misses the list still does
+    not jitter.
+  - The landing keeps mono on its root until it is rebuilt in step C (D-097).
+- **Panel header:** the name in sentence case, then the function code as a gray mono hint, with the
+  detail right-aligned on the same line (`Who traded WHO … 60s`). The names are Chart, Book, Tape, Who
+  traded, Ticket, Desk, News, Fills and Strategy. Learn mode still adds the longer description.
+- **Sentence case everywhere in the terminal.** Buttons, tabs, badges (`● Paused`, `Simulated`),
+  command-bar replies (`Order queued · market paused`) and order outcomes (`Buy 500 filled @ 187.01`)
+  are all sentence case.
+  - Capitals stay only on acronyms (P&L, B/S, SL, TP, FV, MM, Max DD, AI), the ticker MLAB, function
+    codes and commands you type.
+  - Units are lowercase (bps, ¢/sh, `10s`); speeds are `1×`. Key names read `Esc`, `Tab`.
+  - The letter-spacing that went with capitals is gone, and the command line no longer uppercases
+    what you type (the parser is case-insensitive).
+- **Full words where they fit.** This replaces D-072's "one spelling per term":
+  - Price, Shares, Source, Change, Slippage, Volume, Arrival mid, Market / Limit on the ticket.
+  - Short forms (Qty, Px, Avg, Slip) only in tight columns: Book, Tape, and the Fills table's eight
+    columns. WHO's columns are Trader / Sold / Bought.
+  - `abbrev.ts` now holds the short forms with their meanings (HELP lists them), the full word for
+    each, the files where a short form is allowed, and the variants never to use.
+- **Two small fixes the screenshots showed:**
+  - Help's command column ran into its description; it now has a 16px gap.
+  - The glass box's rule names were set as commands (mono); they are now labels (`ruleKey`).
+- **Tests:**
+  - `abbrev.test.ts` scans every label and every literal text between JSX tags. It fails on a
+    capitalised word outside the allowed set, on a short form outside its tight column, and on a
+    variant spelling.
+  - `tokens.test.ts` fails on `text-transform: uppercase` or caps letter-spacing in the terminal's
+    stylesheets.
+  - `geometry.spec` checks Plex Sans on a panel name, a button and a label, and Plex Mono on the code
+    hint, a status value and a TAPE cell.
+  - The e2e specs and the WHO and order-message unit tests now expect the new text.
+- **Unchanged:** the engine, the worker and the determinism pins; colors, layout and motion.

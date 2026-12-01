@@ -4,10 +4,10 @@ import type { AgentType } from "@/engine/types";
 /** WHO's fixed rows, always in this order (D-076). Momentum and whale traders are cut (CLAUDE.md). */
 export const WHO_ROWS: ReadonlyArray<{ readonly type: AgentType; readonly label: string; readonly name: string }> = [
   { type: "marketMaker", label: "MM", name: "Market makers" },
-  { type: "noise", label: "NOISE", name: "Noise traders" },
-  { type: "value", label: "VALUE", name: "Value traders" },
-  { type: "panic", label: "PANIC", name: "Panic sellers" },
-  { type: "user", label: "YOU", name: "You: your manual orders and your strategy" },
+  { type: "noise", label: "Noise", name: "Noise traders" },
+  { type: "value", label: "Value", name: "Value traders" },
+  { type: "panic", label: "Panic", name: "Panic sellers" },
+  { type: "user", label: "You", name: "You: your manual orders and your strategy" },
 ];
 
 export interface WhoRow {
@@ -39,7 +39,7 @@ export function whoTable(who: Attribution): { rows: WhoRow[]; net: number } {
   const rows: WhoRow[] = WHO_ROWS.map((r) => ({ key: r.type, label: r.label, name: r.name, sell: who.selling.byType[r.type] ?? 0, buy: who.buying.byType[r.type] ?? 0, pct: pct[r.type] ?? 0 }));
   if (otherTypes.length > 0) {
     const sum = (side: "selling" | "buying") => otherTypes.reduce((s, t) => s + (who[side].byType[t as AgentType] ?? 0), 0);
-    rows.push({ key: "other", label: "OTHER", name: otherTypes.join(", "), sell: sum("selling"), buy: sum("buying"), pct: pct.other ?? 0 });
+    rows.push({ key: "other", label: "Other", name: otherTypes.join(", "), sell: sum("selling"), buy: sum("buying"), pct: pct.other ?? 0 });
   }
   return { rows, net: who.buying.shares - who.selling.shares };
 }

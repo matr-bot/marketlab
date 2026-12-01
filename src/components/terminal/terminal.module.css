@@ -103,7 +103,6 @@
   border: none;
   color: var(--label);
   font-size: var(--fs-label);
-  letter-spacing: 0.08em;
   padding: 4px 8px;
   cursor: pointer;
   display: inline-flex;
@@ -195,7 +194,6 @@
   font-size: var(--fs-label);
   line-height: 1;
   padding: 4px 4px 0;
-  letter-spacing: 0.08em;
 }
 
 /* PAUSED: its own alert treatment, never amber and never the price-down red (D-068). */
@@ -207,7 +205,6 @@
   font-weight: 700;
   line-height: 1;
   padding: 4px 4px 0;
-  letter-spacing: 0.08em;
 }
 
 .last {
@@ -319,6 +316,42 @@
   text-align: right;
 }
 
+/* Numbers in Plex Mono (D-096): the body is Plex Sans, so every place a figure is drawn names the mono
+   face here. Labels, buttons and panel names stay sans. */
+.num,
+.up,
+.down,
+.last,
+.ticker,
+.table td,
+.bookRow > span,
+.bookBeyond,
+.deskGrid dd,
+.totals dd,
+.stratStats dd,
+.sessionGrid dd,
+.input,
+.newsInput,
+.code,
+.formula,
+.ohlcv,
+.chatTime,
+.helpCmd,
+.headlineCode,
+.releaseRow,
+.impactRow > span:last-child,
+.equityAxis,
+.wsLast,
+.lastMessage,
+.commandReply {
+  font-family: var(--font-mono);
+}
+
+/* A name in a table's first column is text, not a number (WHO's trader types). */
+.whoTable td:first-child {
+  font-family: var(--font-sans);
+}
+
 .up {
   color: var(--up);
 }
@@ -372,8 +405,9 @@
   border: none;
   outline: none;
   color: var(--data);
+  /* Commands and headlines as typed: the parser is case-insensitive, so no uppercase transform (D-096). */
   font: inherit;
-  text-transform: uppercase;
+  font-family: var(--font-mono);
   caret-color: var(--data);
 }
 
@@ -751,7 +785,6 @@
   place-items: center;
   height: 100vh;
   color: var(--label);
-  letter-spacing: 0.2em;
   /* Shown only if the warm-up takes longer than about a second (CLAUDE.md, No "AI dashboard" tells). */
   opacity: 0;
   animation: appear 0s linear 1s forwards;
@@ -796,7 +829,6 @@
   border-bottom: 1px solid var(--border);
   margin: 8px 0 4px;
   padding-bottom: 0;
-  letter-spacing: 0.06em;
 }
 
 .emptyState {
@@ -812,7 +844,6 @@
   color: var(--data);
   padding: 0 8px;
   cursor: pointer;
-  letter-spacing: 0.04em;
 }
 
 .chip:hover {
@@ -829,7 +860,6 @@
   border-radius: 0;
   padding: 0 8px;
   cursor: pointer;
-  letter-spacing: 0.06em;
 }
 
 .secondary:hover {
@@ -924,7 +954,6 @@
   color: var(--label);
   padding: 4px 12px;
   cursor: pointer;
-  letter-spacing: 0.06em;
 }
 
 .segBtn + .segBtn {
@@ -993,7 +1022,6 @@
   border: 1px solid var(--accent);
   color: var(--bg);
   font-weight: 700;
-  letter-spacing: 0.1em;
   cursor: pointer;
 }
 
@@ -1129,7 +1157,6 @@
   border-bottom: 1px solid var(--border);
   color: var(--label);
   font-weight: 700;
-  letter-spacing: 0.08em;
 }
 
 .dialogBody {
@@ -1147,9 +1174,22 @@
   vertical-align: top;
 }
 
+/* A gap between a command (or a rule's name) and what it does. */
+.helpTable td.helpCmd,
+.helpTable td.ruleKey {
+  padding-right: 16px;
+}
+
 .helpCmd {
   width: 230px;
   color: var(--data);
+  white-space: nowrap;
+}
+
+/* The glass box's rule names: labels, so the interface face, not the mono of the commands (D-096). */
+.ruleKey {
+  width: 230px;
+  color: var(--label);
   white-space: nowrap;
 }
 
@@ -1399,7 +1439,6 @@
   padding: 4px 8px;
   color: var(--label);
   font-size: var(--fs-label);
-  letter-spacing: 0.08em;
 }
 
 .wsHeadInline {

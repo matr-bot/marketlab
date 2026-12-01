@@ -50,7 +50,7 @@ describe("terminal geometry (D-078)", () => {
     expect(bad).toEqual([]);
   });
 
-  it("has no CSS transitions; the only keyframes are the delayed OPENING MARKET reveal (0s, it does not move)", () => {
+  it("has no CSS transitions; the only keyframes are the delayed Opening market reveal (0s, it does not move)", () => {
     const decls = declarations();
     expect(decls.filter(([, , prop]) => prop.startsWith("transition"))).toEqual([]);
     const animated = decls.filter(([, , prop]) => prop === "animation" || prop === "animation-name");

@@ -16,13 +16,19 @@
   padding: 4px 8px;
   color: var(--label);
   font-size: var(--fs-label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
-.code {
+/* The panel's name, sentence case in the interface face (D-096). */
+.name {
   font-size: inherit;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* Its function code beside it, a gray mono hint (D-094): the same text you type to get here. */
+.code {
+  font-family: var(--font-mono);
   font-weight: 400;
   flex-shrink: 0;
 }

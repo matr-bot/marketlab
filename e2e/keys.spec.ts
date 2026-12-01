@@ -15,7 +15,7 @@ test("Space pauses and resumes; F1 HELP, F2 SESSION, F3 drawer", async ({ page }
 
   await page.keyboard.press("F1");
   await expect(page.getByTestId("help")).toBeVisible();
-  await expect(page.getByTestId("help-keys")).toContainText("PAUSE / RUN");
+  await expect(page.getByTestId("help-keys")).toContainText("Pause / run");
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("help")).toHaveCount(0);
 
@@ -43,7 +43,7 @@ test("Space types a space in the command bar instead of pausing", async ({ page 
 test("the ticket's letters: B S M L with focus in TKT, and each control shows its key", async ({ page }) => {
   await page.goto("/terminal?seed=187");
   await expect(page.getByTestId("last-price")).toBeVisible();
-  await expect(page.getByTestId("ticket-buy")).toHaveText("BUYB");
+  await expect(page.getByTestId("ticket-buy")).toHaveText("BuyB");
   await expect(page.getByTestId("ticket-send")).toContainText("↵");
   await expect(page.getByTestId("playback-pause")).toContainText("␣");
   await page.getByTestId("ticket-qty").click();

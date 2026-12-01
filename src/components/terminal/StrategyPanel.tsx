@@ -23,33 +23,33 @@ export type StratState =
 /** Where a spec came from. Offline results are never labelled as the AI's. */
 export type StratSource = "ai" | "cache" | "offline" | "example";
 
-export const SOURCE_LABELS: Record<StratSource, string> = { ai: "AI", cache: "AI (CACHED)", offline: "UNDERSTOOD OFFLINE · NOT THE AI", example: "EXAMPLE · NOT THE AI" };
+export const SOURCE_LABELS: Record<StratSource, string> = { ai: "AI", cache: "AI (cached)", offline: "Understood offline · not the AI", example: "Example · not the AI" };
 
 export const SHARPE_NOTE =
   "Annualized from one-second returns with the sim's clock: a year is 252 sessions of 23,400 s. Short runs are noisy: a Sharpe from a few minutes of data means little, and a big number here is not a skill signal.";
 
 const PLACEHOLDER = "e.g. buy 500 after a 3% drop, stop 1%";
 
-/** The spec on one line of data (D-072): `BUY AFTER A DROP 3%/60S · QTY 500 · SL 1% · TP 0.5% · EXIT 120S`. */
+/** The spec on one line of data (D-072): `Buy after a drop 3%/60s · 500 shares · SL 1% · TP 0.5% · exit 120s`. */
 export function compactRule(s: StrategySpec): string {
   const pct = (x: number) => `${Number((x * 100).toFixed(4))}%`;
-  const parts = [`${RULE_LABELS[s.entry.rule]} ${pct(s.entry.pct)}/${s.entry.windowSec}S`, `QTY ${formatQty(s.qty)}`];
+  const parts = [`${RULE_LABELS[s.entry.rule]} ${pct(s.entry.pct)}/${s.entry.windowSec}s`, `${formatQty(s.qty)} shares`];
   if (s.stopLossPct !== null) parts.push(`SL ${pct(s.stopLossPct)}`);
   if (s.takeProfitPct !== null) parts.push(`TP ${pct(s.takeProfitPct)}`);
-  if (s.timeExitSec !== null) parts.push(`EXIT ${s.timeExitSec}S`);
+  if (s.timeExitSec !== null) parts.push(`exit ${s.timeExitSec}s`);
   return parts.join(" · ");
 }
 
 type NumField = { key: string; label: string; unit: string; get: (s: StrategySpec) => number | null; set: (s: StrategySpec, v: number | null) => StrategySpec; optional: boolean; range: string };
 
 const FIELDS: readonly NumField[] = [
-  { key: "pct", label: "MOVE", unit: "%", get: (s) => s.entry.pct * 100, set: (s, v) => ({ ...s, entry: { ...s.entry, pct: (v ?? 0) / 100 } }), optional: false, range: "0.1 to 20 %" },
-  { key: "windowSec", label: "WITHIN", unit: "s", get: (s) => s.entry.windowSec, set: (s, v) => ({ ...s, entry: { ...s.entry, windowSec: v ?? 0 } }), optional: false, range: `${STRATEGY_LIMITS.windowSec[0]} to ${STRATEGY_LIMITS.windowSec[1]} s` },
+  { key: "pct", label: "Move", unit: "%", get: (s) => s.entry.pct * 100, set: (s, v) => ({ ...s, entry: { ...s.entry, pct: (v ?? 0) / 100 } }), optional: false, range: "0.1 to 20 %" },
+  { key: "windowSec", label: "Within", unit: "s", get: (s) => s.entry.windowSec, set: (s, v) => ({ ...s, entry: { ...s.entry, windowSec: v ?? 0 } }), optional: false, range: `${STRATEGY_LIMITS.windowSec[0]} to ${STRATEGY_LIMITS.windowSec[1]} s` },
   { key: "stopLossPct", label: "SL", unit: "%", get: (s) => (s.stopLossPct === null ? null : s.stopLossPct * 100), set: (s, v) => ({ ...s, stopLossPct: v === null ? null : v / 100 }), optional: true, range: "0.1 to 20 %, blank = off" },
   { key: "takeProfitPct", label: "TP", unit: "%", get: (s) => (s.takeProfitPct === null ? null : s.takeProfitPct * 100), set: (s, v) => ({ ...s, takeProfitPct: v === null ? null : v / 100 }), optional: true, range: "0.1 to 50 %, blank = off" },
-  { key: "timeExitSec", label: "EXIT", unit: "s", get: (s) => s.timeExitSec, set: (s, v) => ({ ...s, timeExitSec: v }), optional: true, range: "5 to 3,600 s, blank = off" },
-  { key: "qty", label: "QTY", unit: "", get: (s) => s.qty, set: (s, v) => ({ ...s, qty: v ?? 0 }), optional: false, range: "1 to 10,000" },
-  { key: "cooldownSec", label: "COOLDOWN", unit: "s", get: (s) => s.cooldownSec, set: (s, v) => ({ ...s, cooldownSec: v ?? 0 }), optional: false, range: "0 to 600 s" },
+  { key: "timeExitSec", label: "Exit", unit: "s", get: (s) => s.timeExitSec, set: (s, v) => ({ ...s, timeExitSec: v }), optional: true, range: "5 to 3,600 s, blank = off" },
+  { key: "qty", label: "Shares", unit: "", get: (s) => s.qty, set: (s, v) => ({ ...s, qty: v ?? 0 }), optional: false, range: "1 to 10,000" },
+  { key: "cooldownSec", label: "Cooldown", unit: "s", get: (s) => s.cooldownSec, set: (s, v) => ({ ...s, cooldownSec: v ?? 0 }), optional: false, range: "0 to 600 s" },
 ];
 
 /** A field's text while typing: kept as typed until it parses, so "0." is not thrown away. */
@@ -57,17 +57,17 @@ function viewOf(v: number | null): string {
   return v === null ? "" : String(Number(v.toFixed(4)));
 }
 
-/** A decision without its time: `STOP LOSS: SELL 500 · mid 179.94 vs level 180.03`. */
+/** A decision without its time: `Stop loss: sell 500 · mid 179.94 vs level 180.03`. */
 export function decisionText(d: StrategyDecision): string {
   return decisionLine(d).slice(formatSimTime(d.time).length + 1);
 }
 
 /** One line for a decision, with the numbers the rule compared. */
 export function decisionLine(d: StrategyDecision): string {
-  const what = `${d.side === "buy" ? "BUY" : "SELL"} ${formatQty(d.qty)}`;
+  const what = `${d.side === "buy" ? "buy" : "sell"} ${formatQty(d.qty)}`;
   const why: Record<StrategyDecision["reason"], string> = { entry: "entry", stopLoss: "stop loss", takeProfit: "take profit", timeExit: "time exit", stopped: "stopped by you" };
   const cmp = d.mid !== null && d.level !== null ? ` · mid ${dollars(d.mid)} vs level ${dollars(d.level)}` : d.heldSec !== null ? ` · held ${d.heldSec} s` : "";
-  return `${formatSimTime(d.time)} ${why[d.reason].toUpperCase()}: ${what}${cmp}`;
+  return `${formatSimTime(d.time)} ${why[d.reason][0].toUpperCase()}${why[d.reason].slice(1)}: ${what}${cmp}`;
 }
 
 export function StrategyPanel({
@@ -121,10 +121,10 @@ export function StrategyPanel({
             }
           }}
         />
-        {busy ? <div className={styles.dim}>INTERPRETING…</div> : state.message !== null && <div className={styles.note} data-testid="strat-message">{state.message}</div>}
+        {busy ? <div className={styles.dim}>Reading…</div> : state.message !== null && <div className={styles.note} data-testid="strat-message">{state.message}</div>}
         {strategy !== null && (
           <div className={styles.dim} title={strategy.status === "running" ? "Your last strategy is still running: starting a new one replaces it." : "Your last strategy is stopped."}>
-            {strategy.status === "running" ? "PREV RUNNING · REPLACED ON START" : "PREV STOPPED"}
+            {strategy.status === "running" ? "Previous running · replaced on start" : "Previous stopped"}
           </div>
         )}
       </div>
@@ -142,7 +142,7 @@ export function StrategyPanel({
         </div>
         {/* A div, not a label: a click on a menu option must not bubble into a label's click on the button. */}
         <div className={styles.stratField}>
-          <span className={styles.label}>RULE</span>
+          <span className={styles.label}>Rule</span>
           <MenuSelect<EntryRule> field="rule" label="Entry rule" value={draft.entry.rule} options={ENTRY_RULES.map((r) => ({ value: r, label: RULE_LABELS[r] }))} onChange={(rule) => onEdit({ ...draft, entry: { ...draft.entry, rule } })} />
         </div>
         <div className={styles.stratGrid}>
@@ -152,12 +152,12 @@ export function StrategyPanel({
         </div>
         <div className={styles.formRow}>
           <button type="button" className={styles.secondary} data-testid="strat-start" onClick={onStart}>
-            START
+            Start
             <KeyHint k="↵" />
           </button>
           <button type="button" className={styles.chip} onClick={onCancel}>
-            CANCEL
-            <KeyHint k="ESC" />
+            Cancel
+            <KeyHint k="Esc" />
           </button>
         </div>
         {/* The rules in words; the STRATEGY workspace leaves them to its glass box (D-088). */}
@@ -178,11 +178,11 @@ export function StrategyPanel({
   }
 
   // Live: the strategy as the engine runs it.
-  if (strategy === null) return <div className={styles.strat} data-testid="strat" data-phase="starting">STARTING</div>;
+  if (strategy === null) return <div className={styles.strat} data-testid="strat" data-phase="starting">Starting</div>;
   const sh = strategy.sharpe;
   const dd = strategy.drawdown;
   const lastDecision = decisions.at(-1) ?? null;
-  const status = strategy.status === "running" ? (strategy.inPosition ? "RUNNING · IN POSITION" : "RUNNING · FLAT") : strategy.status === "closing" ? "STOPPED · CLOSING" : "STOPPED";
+  const status = strategy.status === "running" ? (strategy.inPosition ? "Running · in position" : "Running · flat") : strategy.status === "closing" ? "Stopped · closing" : "Stopped";
   return (
     <div className={styles.strat} data-testid="strat" data-phase="live" data-status={strategy.status}>
       <div className={styles.stratHead}>
@@ -192,16 +192,16 @@ export function StrategyPanel({
       </div>
       <div className={styles.formRow}>
         <button type="button" className={styles.secondary} data-testid="strat-reveal" title="The glass box: your strategy as English, rules, formulas with real numbers, and Python" onClick={onReveal}>
-          BACKTEST
+          Backtest
           <KeyHint k="F4" />
         </button>
         {strategy.status === "running" && (
           <button type="button" className={styles.secondary} data-testid="strat-stop" onClick={onStop}>
-            STOP
+            Stop
           </button>
         )}
         <button type="button" className={styles.chip} data-testid="strat-new" onClick={onNew}>
-          NEW
+          New
         </button>
       </div>
       <div className={styles.dim} data-testid="strat-rule">
@@ -210,7 +210,7 @@ export function StrategyPanel({
       <Explain id="strat.rule">{describeRules(strategy.spec)[0].text}</Explain>
       <dl className={styles.stratStats}>
         <div title="Shares the strategy holds: positive is long, negative is short. Separate from your manual trades.">
-          <dt>POSITION</dt>
+          <dt>Position</dt>
           <dd data-testid="strat-position">
             {strategy.position > 0 ? "+" : ""}
             {formatQty(strategy.position)}
@@ -221,15 +221,15 @@ export function StrategyPanel({
           <dd data-testid="strat-pnl">{formatDollars(strategy.pnl, true)}</dd>
         </div>
         <div title="Completed round trips: entries that were closed.">
-          <dt>TRADES</dt>
+          <dt>Trades</dt>
           <dd>{formatQty(strategy.trades)}</dd>
         </div>
         <div title={SHARPE_NOTE}>
-          <dt>SHARPE</dt>
+          <dt>Sharpe</dt>
           <dd data-testid="strat-sharpe">{sh === null ? "—" : sh.sharpe.toFixed(2)}</dd>
         </div>
         <div title="The largest fall in the strategy's equity from a running peak.">
-          <dt>MAX DD</dt>
+          <dt>Max DD</dt>
           <dd>{dd === null ? "—" : formatDollars(-Math.round(dd.drawdown))}</dd>
         </div>
       </dl>

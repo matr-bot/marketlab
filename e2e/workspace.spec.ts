@@ -11,7 +11,7 @@ async function command(page: Page, text: string) {
 async function startStrategy(page: Page) {
   await command(page, "STRAT buy 500 after a 0.3% drop within 60 seconds, stop 1%");
   await page.getByTestId("strat-start").click();
-  await expect(page.getByTestId("strat-status")).toContainText("RUNNING", { timeout: 10_000 }); // the engine has it
+  await expect(page.getByTestId("strat-status")).toContainText("Running", { timeout: 10_000 }); // the engine has it
 }
 
 /** The first `n` equity points, once there are that many. */
@@ -57,7 +57,7 @@ test("the equity curve fills in TRADE too, and BACKTEST opens STRATEGY", async (
   await page.getByTestId("strat-reveal").click();
   await expect(page.getByTestId("strategy-workspace")).toBeVisible();
   expect((await firstPoints(page, 5)).every((v) => /^-?\d+(\.\d+)?$/.test(v))).toBe(true);
-  await expect(page.getByTestId("ws-stats")).toContainText("SHARPE");
+  await expect(page.getByTestId("ws-stats")).toContainText("Sharpe");
 });
 
 test("RERUN with the same seed gives an identical equity curve", async ({ page }) => {
@@ -102,14 +102,14 @@ test("first STRATEGY load: the example is ready (builder, glass box, START), wit
   await page.keyboard.press("Alt+Digit2");
   const ws = page.getByTestId("strategy-workspace");
   await expect(ws.getByTestId("strat")).toHaveAttribute("data-phase", "preview");
-  await expect(ws.getByTestId("strat")).toContainText("EXAMPLE · NOT THE AI");
+  await expect(ws.getByTestId("strat")).toContainText("Example · not the AI");
   await expect(ws.getByTestId("strat-start")).toBeVisible();
   await expect(page.getByTestId("glass-code")).toContainText("ENTRY_PCT = 0.03");
   await expect(page.getByTestId("glass-english")).toContainText("panic sellers overshoot");
   await expect(ws.getByTestId("strat-rules")).toHaveCount(0); // the glass box has the rules in words
   expect(calls).toEqual([]);
   // Offered once: after NEW, the builder stays empty for the student's own idea.
-  await ws.getByTestId("strat").getByText("CANCEL").click();
+  await ws.getByTestId("strat").getByText("Cancel").click();
   await page.keyboard.press("Alt+Digit1");
   await page.keyboard.press("Alt+Digit2");
   await expect(ws.getByTestId("strat")).toHaveAttribute("data-phase", "compose");
@@ -131,7 +131,7 @@ test("the RULE menu: arrows change it closed, ↵ opens, arrows and ↵ pick, Es
   await page.keyboard.press("Enter");
   await expect(menu).toHaveCount(0);
   await expect(rule).toHaveAttribute("data-value", "sellAfterRise");
-  await expect(page.getByTestId("glass-rules")).toContainText("SELL SHORT AFTER A RISE"); // the glass box follows
+  await expect(page.getByTestId("glass-rules")).toContainText("Sell short after a rise"); // the glass box follows
   await page.keyboard.press("Enter");
   await expect(menu).toBeVisible();
   await page.keyboard.press("Escape");

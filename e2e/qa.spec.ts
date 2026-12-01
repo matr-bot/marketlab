@@ -21,13 +21,13 @@ test("QA #1: status and NEWS use the same scenario-open price", async ({ page })
   const open = title?.match(/at ([\d,.]+):/)?.[1];
   expect(open).toBeTruthy();
   const stats = await page.getByTestId("scenario-stats").innerText();
-  expect(stats).toContain(`OPEN ${open}`);
+  expect(stats).toContain(`Open ${open}`);
   const last = (await page.getByTestId("last-price").innerText()).trim();
-  expect(stats).toContain(`LAST ${last}`);
+  expect(stats).toContain(`Last ${last}`);
   const delta = Math.round((Number(last.replaceAll(",", "")) - Number(open!.replaceAll(",", ""))) * 100);
   const change = (await page.getByTestId("status-change").innerText()).trim();
   expect(change).toContain(`${delta > 0 ? "+" : delta < 0 ? "-" : ""}${(Math.abs(delta) / 100).toFixed(2)}`);
-  expect(stats).toContain(`CHG ${change.match(/\(([^)]+)\)/)![1]}`); // "+0.01 (+0.01%)" (D-073)
+  expect(stats).toContain(`Change ${change.match(/\(([^)]+)\)/)![1]}`); // "+0.01 (+0.01%)" (D-073)
 });
 
 test("QA #2 and #8: a student's resting order is marked in BOOK and its later fill is announced", async ({ page }) => {
@@ -43,7 +43,7 @@ test("QA #2 and #8: a student's resting order is marked in BOOK and its later fi
   await expect(mine).toHaveAttribute("data-side", "ASK");
   await expect(mine).toHaveAttribute("title", /^Your order: 100 of these/);
   await command(page, "SPEED 8");
-  await expect(page.getByTestId("ticket-message")).toContainText(`SELL 100 @ ${ask} filled`, { timeout: 15_000 });
+  await expect(page.getByTestId("ticket-message")).toContainText(`Sell 100 @ ${ask} filled`, { timeout: 15_000 });
 });
 
 test("QA #8: BOOK lists a student's order beyond the visible levels", async ({ page }) => {
@@ -52,7 +52,7 @@ test("QA #8: BOOK lists a student's order beyond the visible levels", async ({ p
   const { bid } = await quote(page);
   const farBid = (Number(bid.replaceAll(",", "")) - 1).toFixed(2);
   await command(page, `BUY 100 @ ${farBid}`);
-  await expect(page.getByTestId("book-beyond")).toContainText(`BUY 100 @ ${farBid}`);
+  await expect(page.getByTestId("book-beyond")).toContainText(`buy 100 @ ${farBid}`);
 });
 
 test("QA #3: CHAT does not invent a quiet-market rate at the open", async ({ page }) => {
@@ -71,7 +71,7 @@ test("QA #4: HELP explains offline scope; a CEO mention alone does not become fr
   await command(page, "HELP");
   await expect(page.getByTestId("help")).toContainText("only a clear event");
   await expect(page.getByTestId("help")).toContainText("reply says which words matched");
-  await page.getByTestId("help").getByRole("button", { name: /CLOSE/ }).click();
+  await page.getByTestId("help").getByRole("button", { name: /Close/ }).click();
   await command(page, "CEO tweets about the company");
   await expect(page.getByTestId("command-reply")).toContainText("only clear events work");
   await expect(page.getByTestId("chart")).toHaveAttribute("data-markers", "");
@@ -88,7 +88,7 @@ test("QA #7: a half-cent mid is identical in BOOK, TKT and an executed order's E
   const twiceMidCents = Math.round(Number(bid.replaceAll(",", "")) * 100) + Math.round(Number(ask.replaceAll(",", "")) * 100);
   expect(twiceMidCents % 2).toBe(1);
   expect(mid).toBe(`${(Math.floor(twiceMidCents / 2) / 100).toFixed(2)}5`);
-  await expect(page.getByTestId("book")).toContainText(`MID ${mid}`);
+  await expect(page.getByTestId("book")).toContainText(`Mid ${mid}`);
   await command(page, "BUY 100");
   await command(page, "RUN");
   await command(page, "EXR"); // the ticket's FILLS tab (D-075)
@@ -120,7 +120,7 @@ test("QA #10: the ticket explains blocked SEND, and SCN explains its seed change
   await page.getByTestId("ticket-qty").fill("abc");
   await expect(page.getByTestId("ticket-send")).toBeDisabled();
   // A short label on screen, the full reason as the tooltip (D-072).
-  await expect(page.getByTestId("ticket-preview")).toHaveText("INVALID QTY");
+  await expect(page.getByTestId("ticket-preview")).toHaveText("Invalid shares");
   await expect(page.getByTestId("ticket-preview")).toHaveAttribute("title", /"abc" is not a number of shares/);
   await command(page, "SCN quiet-buy");
   await expect(page.getByTestId("command-reply")).toContainText("It runs on its own seed, 4105 (yours was 187");

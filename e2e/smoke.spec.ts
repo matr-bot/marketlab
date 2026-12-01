@@ -34,7 +34,7 @@ test("the market is alive on load: prices change within 5 seconds, with no conso
     expect(r.price).toBe(r.tick === "up" ? GREEN : RED);
     expect(r.labelColor).toBe(LABEL);
   }
-  await expect(page.getByTestId("book").getByText("SPREAD")).toBeVisible();
+  await expect(page.getByTestId("book").getByText("Spread")).toBeVisible();
   // BOOK's depth bars are the side of the book in muted tints: bids green, asks red (D-068).
   const barColors = await page.getByTestId("book").locator("[data-side] [aria-hidden]").evaluateAll((els) => els.map((e) => [e.parentElement!.getAttribute("data-side"), getComputedStyle(e).backgroundColor]));
   expect(barColors.length).toBeGreaterThan(0);
@@ -52,10 +52,10 @@ test("the market is alive on load: prices change within 5 seconds, with no conso
   expect(bars.length).toBeGreaterThan(0);
   expect(bars).toContain("50%");
   await expect(page.getByTestId("status-bar")).toContainText("MLAB");
-  await expect(page.getByTestId("status-bar").getByText("SIMULATED", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("status-bar").getByText("Simulated", { exact: true })).toBeVisible();
   // Data only by default (D-072): no explanations until Learn mode.
   await expect(page.locator("[data-explain]")).toHaveCount(0);
-  await expect(page.locator("[data-panel=GP] header")).toHaveText(/^GP\s*MLAB · 10S$/); // code + right-aligned detail (D-071)
+  await expect(page.locator("[data-panel=GP] header")).toHaveText(/^Chart\s*GP\s*MLAB · 10s$/); // name, code hint, right-aligned detail (D-071, D-096)
   await expect(page.getByText(/not running/i)).toHaveCount(0);
 
   expect(errors).toEqual([]);
@@ -174,7 +174,7 @@ test("a custom headline: the AI's params preview, Enter applies, the price react
       net: num(who.querySelector("[data-testid=who-net] td:nth-child(2)")!.textContent),
     };
   });
-  expect(rows.map((r) => r.label)).toEqual(["MM", "NOISE", "VALUE", "PANIC", "YOU"]);
+  expect(rows.map((r) => r.label)).toEqual(["MM", "Noise", "Value", "Panic", "You"]);
   expect(rows.reduce((s, r) => s + r.pct, 0)).toBe(100);
   expect(net).toBe(rows.reduce((s, r) => s + r.buy - r.sell, 0));
   expect(errors).toEqual([]);

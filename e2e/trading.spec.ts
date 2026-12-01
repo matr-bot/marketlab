@@ -30,18 +30,18 @@ test("a market order fills and the execution report splits its cost", async ({ p
   await page.goto("/terminal");
   await expect(page.getByTestId("last-price")).toBeVisible({ timeout: 8_000 });
   // EXR is the ticket's FILLS tab (D-075): no count before any fill.
-  await expect(page.getByTestId("ticket-tab-FILLS")).toHaveText("FILLS");
+  await expect(page.getByTestId("ticket-tab-FILLS")).toHaveText("Fills");
 
   await page.keyboard.type("BUY 500");
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("ticket-position")).toContainText("500", { timeout: 8_000 });
-  await expect(page.getByTestId("ticket-tab-FILLS")).toHaveText("FILLS1"); // one unseen fill
+  await expect(page.getByTestId("ticket-tab-FILLS")).toHaveText("Fills1"); // one unseen fill
   await page.keyboard.type("EXR");
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("exr-row").first()).toBeVisible();
-  await expect(page.getByTestId("ticket-tab-FILLS")).toHaveText("FILLS");
-  await expect(page.getByTestId("exr-total")).toContainText("SLIP");
-  await expect(page.getByTestId("exr-total")).toContainText("IMPACT");
+  await expect(page.getByTestId("ticket-tab-FILLS")).toHaveText("Fills");
+  await expect(page.getByTestId("exr-total")).toContainText("Slippage");
+  await expect(page.getByTestId("exr-total")).toContainText("Impact");
   await page.keyboard.type("TKT");
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("ticket-send")).toBeVisible();
@@ -92,7 +92,7 @@ test("a headline that starts with a command word goes to the AI preview, and NEW
   await page.keyboard.type("Buy now, pay later lender collapses");
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("news")).toHaveAttribute("data-phase", "preview"); // not parsed as an order
-  await expect(page.getByTestId("ticket-tab-FILLS")).toHaveText("FILLS"); // no fill
+  await expect(page.getByTestId("ticket-tab-FILLS")).toHaveText("Fills"); // no fill
 
   await page.keyboard.press("Enter"); // the empty bar applies the preview
   await expect(page.getByTestId("news")).toHaveAttribute("data-phase", "applied");
@@ -111,7 +111,7 @@ test("the status strip is one row with playback on it; SESSION and the speed seg
   await expect(page.getByTestId("last-price")).toBeVisible({ timeout: 8_000 });
   const bar = page.getByTestId("status-bar");
   await expect(bar).toContainText(/^MLAB\s*[\d,.]+\s*[+-]?[\d.]+ \([+-]?[\d.]+%\)/);
-  await expect(page.getByTestId("status-quote")).toContainText(/BID\s*[\d,.]+\s*×\s*[\d,]+\s*ASK\s*[\d,.]+\s*×\s*[\d,]+/); // textContent has no spaces between spans
+  await expect(page.getByTestId("status-quote")).toContainText(/Bid\s*[\d,.]+\s*×\s*[\d,]+\s*Ask\s*[\d,.]+\s*×\s*[\d,]+/); // textContent has no spaces between spans
   await expect(page.getByTestId("status-volume")).toHaveText(/^[\d,.]+[KM]?$/);
   await expect(page.getByTestId("status-volume")).toHaveAttribute("title", /^[\d,]+ shares traded$/);
   // One row, nothing cut: the strip fits its width, and its height is one line.
@@ -121,12 +121,12 @@ test("the status strip is one row with playback on it; SESSION and the speed seg
   await page.getByTestId("playback-speed-4").click();
   await expect(page.getByTestId("playback-speed-4")).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("playback-pause").click();
-  await expect(page.getByTestId("paused-tag")).toHaveText("● PAUSED");
-  await expect(page.getByTestId("playback-pause")).toHaveText(/^RUN/); // then its key hint
+  await expect(page.getByTestId("paused-tag")).toHaveText("● Paused");
+  await expect(page.getByTestId("playback-pause")).toHaveText(/^Run/); // then its key hint
 
   await page.keyboard.type("SESSION");
   await page.keyboard.press("Enter");
-  await expect(page.getByTestId("session")).toContainText("PRO");
+  await expect(page.getByTestId("session")).toContainText("Pro");
   await page.mouse.click(400, 400); // a click outside closes it
   await expect(page.getByTestId("session")).toHaveCount(0);
 });

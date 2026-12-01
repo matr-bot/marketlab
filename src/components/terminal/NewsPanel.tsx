@@ -11,11 +11,11 @@ import { Explain } from "./Learn";
 import styles from "./terminal.module.css";
 
 const TYPE_LABELS: Partial<Record<AgentType, string>> = {
-  marketMaker: "MARKET MAKERS",
-  noise: "NOISE TRADERS",
-  value: "VALUE TRADERS",
-  panic: "PANIC SELLERS",
-  user: "YOU",
+  marketMaker: "Market makers",
+  noise: "Noise traders",
+  value: "Value traders",
+  panic: "Panic sellers",
+  user: "You",
 };
 const TYPE_ORDER: readonly AgentType[] = ["marketMaker", "value", "panic", "noise", "user"];
 
@@ -51,7 +51,7 @@ export function NewsPanel({ scenario, market, onCommand }: { scenario: Scenario;
           </span>
           <span className={styles.dim} title="Time since the scenario opened, of the suggested time.">
             {formatElapsed(p.elapsedSec)} / {formatElapsed(scenario.durationSec)}
-            {done ? " · TIME" : ""}
+            {done ? " · time" : ""}
           </span>
         </div>
         <div className={styles.progress} aria-hidden>
@@ -60,75 +60,75 @@ export function NewsPanel({ scenario, market, onCommand }: { scenario: Scenario;
         {p.target !== null && (
           <div className={styles.statRow} data-testid="scenario-target">
             <span>
-              <span className={styles.label}>TARGET</span> {p.target.side.toUpperCase()} {formatQty(p.target.qty)}
+              <span className={styles.label}>Target</span> {p.target.side} {formatQty(p.target.qty)}
             </span>
             <span>
-              <span className={styles.label}>DONE</span> {formatQty(p.target.filled)}
+              <span className={styles.label}>Done</span> {formatQty(p.target.filled)}
             </span>
             <span>
-              <span className={styles.label}>LEFT</span> {formatQty(p.target.remaining)}
+              <span className={styles.label}>Left</span> {formatQty(p.target.remaining)}
             </span>
             <span title="Your slippage across all your orders, in basis points of their value.">
-              <span className={styles.label}>SLIP</span> {formatBps(p.target.slippageBps)} <span className={styles.label}>BPS</span>
+              <span className={styles.label}>Slippage</span> {formatBps(p.target.slippageBps)} <span className={styles.label}>bps</span>
             </span>
           </div>
         )}
       </div>
       <div className={styles.newsScroll}>
         <p className={styles.para}>
-          <span className={styles.label}>TASK </span>
+          <span className={styles.label}>Task </span>
           {scenario.task}
         </p>
         <Explain id="news.brief">
           <p className={styles.para}>{scenario.brief}</p>
         </Explain>
         <Explain id="news.teaches">
-          <span className={styles.label}>TEACHES </span>
+          <span className={styles.label}>Teaches </span>
           {scenario.teaches}
         </Explain>
 
         <div className={styles.statRow} data-testid="scenario-stats">
           <span title="The last trade price when the scenario opened.">
-            <span className={styles.label}>OPEN</span> {p.open === null ? "—" : formatPrice(p.open)}
+            <span className={styles.label}>Open</span> {p.open === null ? "—" : formatPrice(p.open)}
           </span>
           <span>
-            <span className={styles.label}>LAST</span> {p.last === null ? "—" : formatPrice(p.last)}
+            <span className={styles.label}>Last</span> {p.last === null ? "—" : formatPrice(p.last)}
           </span>
           <span>
-            <span className={styles.label}>CHG</span> {p.open === null || p.last === null ? "—" : formatPercent(p.last - p.open, p.open)}
+            <span className={styles.label}>Change</span> {p.open === null || p.last === null ? "—" : formatPercent(p.last - p.open, p.open)}
           </span>
           <span>
-            <span className={styles.label}>LOW</span> {p.low === null ? "—" : formatPrice(p.low)}
+            <span className={styles.label}>Low</span> {p.low === null ? "—" : formatPrice(p.low)}
           </span>
           <span>
-            <span className={styles.label}>HIGH</span> {p.high === null ? "—" : formatPrice(p.high)}
+            <span className={styles.label}>High</span> {p.high === null ? "—" : formatPrice(p.high)}
           </span>
         </div>
 
         {scheduled.length > 0 && <div className={styles.releaseCalendar} data-testid="release-calendar">
-          <div className={styles.sectionHead}>HYPOTHETICAL RELEASE CALENDAR</div>
+          <div className={styles.sectionHead}>Hypothetical release calendar</div>
           {scheduled.map((s) => {
             const at = market.startTime + s.atSec * 1_000;
             const landed = market.headlines.some((h) => h.time >= at && h.code === s.code && h.release !== undefined);
             return <div key={`${s.code}-${s.atSec}`} className={styles.releaseRow} data-indicator={s.code} data-state={landed ? "released" : "upcoming"}>
               <span>{formatSimTime(at).slice(0, 8)}</span>
               <span>{s.code}</span>
-              <span>FORECAST {releaseValue(s.release!.indicator, s.release!.forecast)}</span>
-              <span>{landed ? "RELEASED" : `IN ${formatElapsed(Math.ceil((at - market.frame.time) / 1000))}`}</span>
+              <span>Forecast {releaseValue(s.release!.indicator, s.release!.forecast)}</span>
+              <span>{landed ? "Released" : `in ${formatElapsed(Math.ceil((at - market.frame.time) / 1000))}`}</span>
             </div>;
           })}
         </div>}
 
         {releaseHeadline?.release !== undefined && <div className={styles.releaseCard} data-testid="release-card" data-indicator={releaseHeadline.release.indicator}>
-          <div className={styles.sectionHead}>HYPOTHETICAL RELEASE · {releaseHeadline.release.indicator}</div>
+          <div className={styles.sectionHead}>Hypothetical release · {releaseHeadline.release.indicator}</div>
           <p>{releaseLine(releaseHeadline.release)}</p>
-          <p>FAIR VALUE {fairValueChange(releaseHeadline.fairValuePct)} · {releaseHeadline.reaction === null ? "30 s reaction pending" : releaseHeadline.reaction.pricePct === null ? "no post-release trades in 30 s" : `PEAK ${releaseHeadline.reaction.peakPct! > 0 ? "+" : ""}${releaseHeadline.reaction.peakPct!.toFixed(2)}% · AT 30 S ${releaseHeadline.reaction.pricePct > 0 ? "+" : ""}${releaseHeadline.reaction.pricePct.toFixed(2)}%${releaseHeadline.reaction.overshoot ? " (OVERSHOOT)" : ""}`}</p>
-          <p>PANIC {releaseHeadline.release.shock.panicSensitivity.toFixed(2)}× · VOLATILITY {releaseHeadline.release.shock.volatilityMultiplier.toFixed(2)}× · LIQUIDITY {releaseHeadline.release.shock.liquidityMultiplier.toFixed(2)}×</p>
+          <p>Fair value {fairValueChange(releaseHeadline.fairValuePct)} · {releaseHeadline.reaction === null ? "30 s reaction pending" : releaseHeadline.reaction.pricePct === null ? "no post-release trades in 30 s" : `peak ${releaseHeadline.reaction.peakPct! > 0 ? "+" : ""}${releaseHeadline.reaction.peakPct!.toFixed(2)}% · at 30 s ${releaseHeadline.reaction.pricePct > 0 ? "+" : ""}${releaseHeadline.reaction.pricePct.toFixed(2)}%${releaseHeadline.reaction.overshoot ? " (overshoot)" : ""}`}</p>
+          <p>Panic {releaseHeadline.release.shock.panicSensitivity.toFixed(2)}× · volatility {releaseHeadline.release.shock.volatilityMultiplier.toFixed(2)}× · liquidity {releaseHeadline.release.shock.liquidityMultiplier.toFixed(2)}×</p>
           <Explain id="news.release" />
         </div>}
 
 
-        <div className={styles.sectionHead}>HEADLINES</div>
+        <div className={styles.sectionHead}>Headlines</div>
         {headlines.length === 0 ? (
           <>
             <p className={styles.dim}>—</p>
@@ -148,7 +148,7 @@ export function NewsPanel({ scenario, market, onCommand }: { scenario: Scenario;
         {pnl !== null && impact !== null && (
           <div data-testid="impact">
             <div className={styles.sectionHead} title="Change in cash + shares × mid for each kind of trader in the 60 seconds after the headline.">
-              WHO MADE OR LOST MONEY · 60 S AFTER {impact.code}
+              Who made or lost money · 60 s after {impact.code}
             </div>
             {TYPE_ORDER.filter((t) => pnl[t] !== undefined && (t !== "user" || pnl[t] !== 0)).map((t) => (
               <div key={t} className={styles.impactRow}>
@@ -163,7 +163,7 @@ export function NewsPanel({ scenario, market, onCommand }: { scenario: Scenario;
         )}
 
         {/* Last, so the brief and task get the room on a short screen; SCN <name> does the same from the keyboard. */}
-        <div className={styles.sectionHead}>SCENARIOS · SCN &lt;NAME&gt;</div>
+        <div className={styles.sectionHead}>Scenarios · SCN &lt;name&gt;</div>
         <div className={styles.scnPicker} role="group" aria-label="Scenarios">
           {SCENARIOS.map((s) => (
             <button
@@ -175,7 +175,7 @@ export function NewsPanel({ scenario, market, onCommand }: { scenario: Scenario;
               title={`${s.title}. ${s.brief}`}
               onClick={() => onCommand(`SCN ${s.id}`)}
             >
-              {s.id.toUpperCase()}
+              {s.id}
             </button>
           ))}
         </div>

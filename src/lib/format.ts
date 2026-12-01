@@ -34,9 +34,9 @@ export function formatMidX2(x2: number): string {
   return x2 % 2 === 0 ? formatPrice(x2 / 2) : `${formatPrice((x2 - 1) / 2)}5`;
 }
 
-/** A candle interval for labels: 10_000 → "10S", 60_000 → "1M", 90_000 → "90S". */
+/** A candle interval for labels, units lowercase (D-096): 10_000 → "10s", 60_000 → "1m", 90_000 → "90s". */
 export function formatInterval(ms: number): string {
-  return ms % 60_000 === 0 ? `${ms / 60_000}M` : `${ms / 1000}S`;
+  return ms % 60_000 === 0 ? `${ms / 60_000}m` : `${ms / 1000}s`;
 }
 
 /** Shares with thousands separators: 1340 → "1,340". */

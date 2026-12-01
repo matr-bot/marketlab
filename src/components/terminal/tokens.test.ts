@@ -137,6 +137,17 @@ describe("color tokens (D-068)", () => {
     expect(declarations(css, ".secondary:hover")).toMatchObject(hover);
   });
 
+  it("sets no label in capitals: no uppercase transform or caps tracking in the terminal (D-096)", () => {
+    const terminal = UI.filter((p) => p.endsWith(".css") && /components\/(terminal\/|Panel)/.test(rel(p)));
+    expect(terminal.length).toBeGreaterThan(1);
+    const loud = terminal.flatMap((p) =>
+      rules(readFileSync(p, "utf8"))
+        .filter(([, body]) => /text-transform\s*:\s*uppercase|letter-spacing\s*:\s*0?\.\d+em/.test(body))
+        .map(([sel]) => `${rel(p)} ${sel}`),
+    );
+    expect(loud).toEqual([]);
+  });
+
   it("has no filled white button: nothing uses the data color as a background (D-069)", () => {
     const filled = UI.filter((p) => p.endsWith(".css")).flatMap((p) =>
       rules(readFileSync(p, "utf8"))

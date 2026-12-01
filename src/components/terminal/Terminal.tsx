@@ -288,7 +288,7 @@ export function Terminal() {
     openDrawer();
     setBuilt({ text: strat.text, source: strat.source, reason: strat.reason });
     setStrat({ phase: "live" });
-    say(paused ? "STRATEGY QUEUED · MARKET PAUSED" : "STRATEGY STARTED");
+    say(paused ? "Strategy queued · market paused" : "Strategy started");
     return true;
   };
 
@@ -308,7 +308,7 @@ export function Terminal() {
       return;
     }
     setStrat({ phase: "preview", text, source: answer.source, reason: answer.strategy.reason, draft: answer.strategy.spec });
-    say(answer.source === "offline" ? (answer as { message: string }).message : "CHECK STRAT · ↵ START · TAB EDIT");
+    say(answer.source === "offline" ? (answer as { message: string }).message : "Check STRAT · ↵ start · Tab edit");
   };
 
   const restart = (next: Omit<Run, "strategy">, text: string) => {
@@ -322,7 +322,7 @@ export function Terminal() {
     setSelectedCandle(null);
     setWhoWindow(null);
     if (keep === null && strat.phase === "live") setStrat({ phase: "compose", message: null });
-    say(keep === null ? text : `${text} · STRATEGY RESTARTS AT THE OPEN`, -1);
+    say(keep === null ? text : `${text} · strategy restarts at the open`, -1);
     // The new market's desk messages and headlines start again from zero.
     handledChat.current = null;
     setSeen({ desk: -1, news: 0 });
@@ -373,19 +373,19 @@ export function Terminal() {
         return;
       case "stopStrategy":
         if (market?.strategy?.status !== "running") {
-          say("NO STRATEGY RUNNING");
+          say("No strategy running");
           return;
         }
         sendStopStrategy();
-        say("STOPPING STRATEGY · CLOSING AT MARKET");
+        say("Stopping strategy · closing at market");
         return;
       case "order":
         sendOrder(cmd.order);
-        if (paused) say("ORDER QUEUED · MARKET PAUSED");
+        if (paused) say("Order queued · market paused");
         return;
       case "cancelOrders":
         sendCancel();
-        if (paused) say("CANCEL QUEUED · MARKET PAUSED");
+        if (paused) say("Cancel queued · market paused");
         return;
       case "pause":
         setPaused(true);
@@ -407,7 +407,7 @@ export function Terminal() {
         const scenario = scenarioById(cmd.id) ?? FREE_PLAY;
         // A scenario runs on its own seed, so a whole class sees the same market; say so if it replaces yours (QA #10).
         const seedNote = run !== null && run.seed !== scenario.seed ? ` It runs on its own seed, ${scenario.seed} (yours was ${run.seed}; SEED ${run.seed} reruns it on yours).` : "";
-        restart({ scenario, seed: scenario.seed, runId: (run?.runId ?? 0) + 1 }, `SCN ${scenario.title.toUpperCase()}${seedNote}`);
+        restart({ scenario, seed: scenario.seed, runId: (run?.runId ?? 0) + 1 }, `SCN · ${scenario.title}${seedNote}`);
         if (scenario.id !== FREE_PLAY.id) openDrawer("NEWS");
         return;
       }
@@ -415,14 +415,14 @@ export function Terminal() {
         if (run !== null) restart({ ...run, seed: cmd.seed, runId: run.runId + 1 }, `SEED ${cmd.seed}`);
         return;
       case "rerun":
-        if (run !== null) restart({ ...run, runId: run.runId + 1 }, "RERUN · SAME SCENARIO, SAME SEED");
+        if (run !== null) restart({ ...run, runId: run.runId + 1 }, "RERUN · same scenario, same seed");
         return;
       case "link": {
         if (run === null) return;
         const url = `${window.location.origin}${sessionLink(run.scenario, run.seed, learn)}`;
         const copy = typeof navigator !== "undefined" && navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject(new Error("no clipboard"));
         copy.then(
-          () => say(`LINK COPIED · ${url}`),
+          () => say(`Link copied · ${url}`),
           () => say(`LINK · ${url}`),
         );
         return;
@@ -452,7 +452,7 @@ export function Terminal() {
     }
     const source = answer.source === "offline" ? `offline preset ${answer.preset}` : answer.source === "cache" ? "AI (cached)" : "AI";
     setNews({ phase: "preview", headline, source, reason: answer.source === "offline" ? "" : answer.scenario.reason, draft: answer.scenario.shock, edited: false });
-    say(answer.source === "offline" ? answer.message : "AI PARAMETERS · ↵ APPLY · TAB EDIT");
+    say(answer.source === "offline" ? answer.message : "AI parameters · ↵ apply · Tab edit");
   };
 
   const onEdit = (draft: ShockParams) => setNews((n) => (n.phase === "preview" || n.phase === "applied" ? { ...n, draft, edited: n.phase === "applied" ? true : n.edited } : n));
@@ -525,7 +525,7 @@ export function Terminal() {
     }
   }, [chatLog, drawerOpen]);
 
-  if (status.kind === "opening") return <div className={styles.opening}>OPENING MARKET</div>;
+  if (status.kind === "opening") return <div className={styles.opening}>Opening market</div>;
   if (status.kind === "error") {
     return (
       <div className={styles.error} role="alert">
@@ -557,33 +557,34 @@ export function Terminal() {
     />
   );
 
-  /** Screen-reader label, right-aligned header detail and body of a function, wherever it is shown (D-071). */
-  const fn = (code: FunctionCode): { label: string; meta?: string; body: ReactNode } => {
+  /** Name (sentence case, D-096), screen-reader label, right-aligned header detail and body of a function, wherever it is shown (D-071). */
+  const fn = (code: FunctionCode): { name: string; label: string; meta?: string; body: ReactNode } => {
     switch (code) {
       case "GP":
-        return { label: `${frame.ticker} PRICE`, meta: `${frame.ticker} · ${formatInterval(frame.candleMs)}`, body: <PriceChart candles={candles} candleMs={frame.candleMs} last={frame.last} headlines={headlines} selected={selectedCandle} onSelect={(s) => onSelectCandle(s, frame.candleMs)} /> };
+        return { name: "Chart", label: `${frame.ticker} price`, meta: `${frame.ticker} · ${formatInterval(frame.candleMs)}`, body: <PriceChart candles={candles} candleMs={frame.candleMs} last={frame.last} headlines={headlines} selected={selectedCandle} onSelect={(s) => onSelectCandle(s, frame.candleMs)} /> };
       case "WHO":
-        return { label: "WHO MOVED THE PRICE", meta: selectedCandle !== null && whoWindow !== null ? `${formatSimTime(who.from).slice(0, 8)}–${formatSimTime(who.to).slice(0, 8)} · ESC` : "60S", body: <WhoPanel who={who} /> };
+        return { name: "Who traded", label: "Who moved the price", meta: selectedCandle !== null && whoWindow !== null ? `${formatSimTime(who.from).slice(0, 8)}–${formatSimTime(who.to).slice(0, 8)} · Esc` : "60s", body: <WhoPanel who={who} /> };
       case "CHAT":
-        return { label: "DESK CHAT", body: <ChatPanel chat={chat} /> };
+        return { name: "Desk", label: "Desk chat", body: <ChatPanel chat={chat} /> };
       case "TAPE":
-        return { label: "TIME & SALES", body: <TapePanel tape={tape} /> };
+        return { name: "Tape", label: "Time & sales", body: <TapePanel tape={tape} /> };
       case "BOOK":
-        return { label: `${frame.ticker} DEPTH`, meta: frame.ticker, body: <BookPanel frame={frame} /> };
+        return { name: "Book", label: `${frame.ticker} depth`, meta: frame.ticker, body: <BookPanel frame={frame} /> };
       case "TKT":
         return {
-          label: "ORDER TICKET",
+          name: "Ticket",
+          label: "Order ticket",
           // FILLS: its cost columns are in basis points, said once in the header (D-075).
-          meta: ticketTab === "FILLS" ? "BPS" : undefined,
+          meta: ticketTab === "FILLS" ? "bps" : undefined,
           body: <TicketDesk tab={ticketTab} onTab={setTicketTab} frame={frame} exr={m.exr} fillsUnread={Math.max(0, (m.exr?.orders.length ?? 0) - fillsSeen)} lastEvent={latestEvent} paused={paused} onCommand={onCommand} />,
         };
       case "STRAT":
-        return { label: "STRATEGY", body: stratPanel(true) };
+        return { name: "Strategy", label: "Strategy", body: stratPanel(true) };
       case "NEWS":
-        return { label: "SCENARIO & HEADLINES", body: <NewsPanel scenario={scenario} market={m} onCommand={onCommand} /> };
+        return { name: "News", label: "Scenario & headlines", body: <NewsPanel scenario={scenario} market={m} onCommand={onCommand} /> };
       case "EXR":
         // Not a panel of its own any more: the ticket's FILLS tab (D-075).
-        return { label: "EXECUTION REPORT", body: <ExecPanel exr={m.exr} /> };
+        return { name: "Fills", label: "Execution report", body: <ExecPanel exr={m.exr} /> };
     }
   };
 
@@ -591,7 +592,7 @@ export function Terminal() {
   const panelFor = (code: Exclude<PanelId, "DRAWER">, className: string) => {
     const f = fn(code);
     return (
-      <Panel code={code} label={f.label} meta={f.meta} className={className} active={active === code} onActivate={() => setActive(code)}>
+      <Panel name={f.name} code={code} label={f.label} meta={f.meta} className={className} active={active === code} onActivate={() => setActive(code)}>
         {f.body}
       </Panel>
     );

@@ -41,7 +41,7 @@ test("the launcher: arrows pick a scenario, Enter starts the session with its se
   await expect(page.getByTestId("last-price")).toBeVisible();
   await page.getByTestId("playback-session").click();
   await expect(page.getByTestId("session-seed")).toHaveText("4242");
-  await expect(page.getByTestId("session")).toContainText("LEARN");
+  await expect(page.getByTestId("session")).toContainText("Learn");
 });
 
 test("an invalid seed cannot start a session; Enter outside the launcher opens the terminal", async ({ page }) => {

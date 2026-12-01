@@ -111,7 +111,7 @@ never uses a real company's name, logo or exact screens.
   BUY/SELL toggle when selected. TAPE's side column is a neutral gray B/S (D-067, refined by D-068).
 - Accent amber `#F5A623`: ONLY the active panel's border, the one primary action on a screen (TKT
   SEND; START SESSION on the launcher) and the command-line cursor. `tokens.test.ts` enforces it.
-- PAUSED: a white-on-red `● PAUSED` badge (`alert`), never amber and never the price-down red.
+- PAUSED: a white-on-red `● Paused` badge (`alert`), never amber and never the price-down red.
 - Buttons (D-069): primary = amber fill, one per screen; secondary = outlined (transparent, 1px
   `#E6E6E6` border and text, square, `#1F1F1F` hover) for STRAT START, BACKTEST, the launcher's
   secondary actions, and STOP while a strategy runs; everything else a quiet gray chip. No filled
@@ -119,14 +119,17 @@ never uses a real company's name, logo or exact screens.
 - Focus ring white; text selection gray; hover rows `#141414`.
 
 ### Look
-- One monospace font everywhere, tabular figures; numbers right-aligned so digits line up.
+- Design v2 (`docs/design-v2-spec.md`, D-094 onward): IBM Plex Sans for labels, buttons and panel names
+  (sentence case, 11–13px); IBM Plex Mono for numbers only (tabular figures, slashed zero), right-aligned so
+  digits line up. No all-caps labels except acronyms (P&L, B/S, FV, MM, Max DD), the ticker MLAB and
+  function codes. Full words where they fit; Qty, Px, Avg and Slip only in tight columns (D-096).
 - 1px solid hairlines, sharp corners, no shadows, gradients or glow; dense rows, no big empty boxes.
   The chart's dashed last-price line and dotted crosshair are the only dashed lines (D-079).
 - No LIVE badge or glowing dot; the moving numbers show it is live. Status labels: a permanent
-  SIMULATED badge, and PAUSED while paused.
+  Simulated badge, and Paused while paused.
 - Fictional ticker MLAB (D-041), never a real symbol.
-- The market is already running when the terminal opens (calm regime, demo seed); a brief "OPENING
-  MARKET" state covers a slow warm-up.
+- The market is already running when the terminal opens (calm regime, demo seed); a brief "Opening
+  market" state covers a slow warm-up.
 
 ### Layout (target, D-068 onward)
 ```
@@ -140,7 +143,8 @@ never uses a real company's name, logo or exact screens.
 │ drawer STRATEGY │ DESK NEWS (collapsed by default; open = strategy pane | DESK or NEWS pane)             │
 └──────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
-- Panel titles are 11px gray uppercase (`TAPE`, `WHO · 60S`); no numbered boxes.
+- Panel titles are 11px gray sentence case with the function code as a gray mono hint (`Tape TAPE`,
+  `Who traded WHO … 60s`); no numbered boxes (D-096).
 - EXR is the ticket's FILLS tab (D-075); OPEN lists resting orders. STRAT,
   CHAT and NEWS share the bottom drawer (D-074, D-077): a shock opens it compact (DESK alone, five
   lines, newest on top); STRATEGY opened by hand (or NEWS) shows the strategy pane beside DESK or NEWS.
@@ -149,7 +153,7 @@ never uses a real company's name, logo or exact screens.
   headline; the side not showing carries an unread count.
 - Function codes: `GP`, `BOOK`, `TAPE`, `WHO` focus their panel; `TKT`, `EXR` select the ticket tab;
   `STRAT`, `CHAT`, `NEWS` open their drawer tab (replaces D-066's panel swapping).
-- Playback (PAUSE / 1X 2X 4X 8X │ SESSION HELP) is a compact segmented control on the status strip;
+- Playback (Pause / 1× 2× 4× 8× │ Session Help) is a compact segmented control on the status strip;
   the selected speed is white on `#1F1F1F`. Scenario and seed are in the SESSION popover and on the
   launcher, so any run can still be reproduced.
 - Workspaces (D-086): TRADE (⌥1) is the terminal; STRATEGY (⌥2, or BACKTEST / F4) is the rule builder,
@@ -157,7 +161,7 @@ never uses a real company's name, logo or exact screens.
   per sim second from the engine, metrics, the strategy's fills in BPS, the price in the corner).
 - No scrolling ticker crawl and no bottom hint bar: TAPE and the command line cover them.
 - Keyboard first (D-080): every primary action has a key, shown inside the control in label gray
-  (`SEND ↵`, `PAUSE ␣`, `HELP F1`); single letters only inside TKT; HELP lists the keymap.
+  (`Send ↵`, `Pause ␣`, `Help F1`); single letters only inside TKT; HELP lists the keymap.
 
 ### Learn mode
 `?learn=1` (a checkbox on the launcher). Every sentence removed from the default view lives in

@@ -28,9 +28,9 @@ export function EquityCurve({ equity }: { equity: readonly number[] }) {
   return (
     <div className={styles.equity} data-testid="equity" data-equity={equity.join(",")}>
       <div className={styles.equityHead}>
-        <span className={styles.label}>EQUITY · P&amp;L PER SIM SECOND</span>
+        <span className={styles.label}>Equity · P&amp;L per sim second</span>
         <span>
-          <span className={styles.label}>N</span> {equity.length} <span className={styles.label}>LAST</span> {formatDollars(Math.round(last), true)}
+          <span className={styles.label}>N</span> {equity.length} <span className={styles.label}>Last</span> {formatDollars(Math.round(last), true)}
         </span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={styles.equitySvg} aria-label="Strategy equity, one point per sim second" role="img">

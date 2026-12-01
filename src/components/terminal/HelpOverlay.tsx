@@ -25,10 +25,10 @@ export function HelpOverlay({ onClose }: { onClose: () => void }) {
     <div className={styles.overlay} role="presentation" onMouseDown={onClose}>
       <div ref={dialogRef} tabIndex={-1} className={styles.dialog} role="dialog" aria-modal="true" aria-label="Help" data-testid="help" onMouseDown={(e) => e.stopPropagation()}>
         <header className={styles.dialogHead}>
-          <span>HELP · COMMANDS</span>
+          <span>Help · commands</span>
           <button type="button" className={styles.chip} onClick={onClose}>
-            CLOSE
-            <KeyHint k="ESC" />
+            Close
+            <KeyHint k="Esc" />
           </button>
         </header>
         <div className={styles.dialogBody}>
@@ -45,7 +45,7 @@ export function HelpOverlay({ onClose }: { onClose: () => void }) {
               ))}
             </tbody>
           </table>
-          <div className={styles.sectionHead}>KEYS</div>
+          <div className={styles.sectionHead}>Keys</div>
           <table className={styles.helpTable} data-testid="help-keys">
             <tbody>
               {KEYMAP.map((k) => (
@@ -57,7 +57,7 @@ export function HelpOverlay({ onClose }: { onClose: () => void }) {
               ))}
             </tbody>
           </table>
-          <div className={styles.sectionHead}>ABBREVIATIONS</div>
+          <div className={styles.sectionHead}>Abbreviations</div>
           <table className={styles.helpTable} data-testid="help-abbrev">
             <tbody>
               {Object.entries(ABBREV).map(([term, meaning]) => (
@@ -68,7 +68,7 @@ export function HelpOverlay({ onClose }: { onClose: () => void }) {
               ))}
             </tbody>
           </table>
-          <div className={styles.sectionHead}>SCENARIOS</div>
+          <div className={styles.sectionHead}>Scenarios</div>
           <table className={styles.helpTable}>
             <tbody>
               {SCENARIOS.map((s) => (
@@ -81,7 +81,7 @@ export function HelpOverlay({ onClose }: { onClose: () => void }) {
               ))}
             </tbody>
           </table>
-          <p className={styles.dim}>Assigning a scenario: run LINK and send the link. Everyone who opens it gets the same market and the same headlines at the same moments, so results are comparable.</p>
+          <p className={styles.dim}>Assigning a scenario: copy the link from Session and send it. Everyone who opens it gets the same market and the same headlines at the same moments, so results are comparable.</p>
         </div>
       </div>
     </div>

@@ -1,6 +1,9 @@
 /* The landing page (D-083): the terminal's tokens and font, anchored top-left, no gradients, no
    illustrations, no cards. Amber only on OPEN TERMINAL. */
 .page {
+  /* The landing keeps the mono face until it becomes financial press in step C (D-097); the body is
+     sans from D-096. */
+  font-family: var(--font-mono);
   /* A centred column (D-087): no empty right side on a wide screen. */
   max-width: 1120px;
   margin: 0 auto;

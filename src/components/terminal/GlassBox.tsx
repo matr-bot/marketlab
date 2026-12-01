@@ -45,21 +45,21 @@ export function GlassBoxBody({
   const [copied, setCopied] = useState(false);
   const code = useMemo(() => strategyPython(spec), [spec]);
   const rows: [string, string][] = [
-    ["ENTRY RULE", RULE_LABELS[spec.entry.rule]],
-    ["MOVE", pct(spec.entry.pct)],
-    ["WITHIN", `${spec.entry.windowSec} s`],
-    ["STOP LOSS", spec.stopLossPct === null ? "off" : pct(spec.stopLossPct)],
-    ["TAKE PROFIT", spec.takeProfitPct === null ? "off" : pct(spec.takeProfitPct)],
-    ["TIME EXIT", spec.timeExitSec === null ? "off" : `${spec.timeExitSec} s`],
-    ["SHARES", String(spec.qty)],
-    ["COOLDOWN", `${spec.cooldownSec} s`],
-    ["ORDER TYPE", "market order, through the same queue and book as your own orders"],
-    ["CHECKED", "once per sim second, on the mid (halfway between best bid and best ask)"],
+    ["Entry rule", RULE_LABELS[spec.entry.rule]],
+    ["Move", pct(spec.entry.pct)],
+    ["Within", `${spec.entry.windowSec} s`],
+    ["Stop loss", spec.stopLossPct === null ? "off" : pct(spec.stopLossPct)],
+    ["Take profit", spec.takeProfitPct === null ? "off" : pct(spec.takeProfitPct)],
+    ["Time exit", spec.timeExitSec === null ? "off" : `${spec.timeExitSec} s`],
+    ["Shares", String(spec.qty)],
+    ["Cooldown", `${spec.cooldownSec} s`],
+    ["Order type", "market order, through the same queue and book as your own orders"],
+    ["Checked", "once per sim second, on the mid (halfway between best bid and best ask)"],
   ];
   return (
     <div className={styles.glassGrid}>
       <section className={styles.glassPart} data-testid="glass-english">
-        <h3 className={styles.sectionHead}>1 · ENGLISH</h3>
+        <h3 className={styles.sectionHead}>1 · English</h3>
         <p className={styles.glassQuote}>“{text}”</p>
         <p className={styles.dim}>
           Read by: <span className={styles.label}>{SOURCE_LABELS[source]}</span>
@@ -74,12 +74,12 @@ export function GlassBoxBody({
       </section>
 
       <section className={styles.glassPart} data-testid="glass-rules">
-        <h3 className={styles.sectionHead}>2 · RULES</h3>
+        <h3 className={styles.sectionHead}>2 · Rules</h3>
         <table className={styles.helpTable}>
           <tbody>
             {rows.map(([k, v]) => (
               <tr key={k}>
-                <td className={styles.helpCmd}>{k}</td>
+                <td className={styles.ruleKey}>{k}</td>
                 <td>{v}</td>
               </tr>
             ))}
@@ -89,10 +89,10 @@ export function GlassBoxBody({
       </section>
 
       <section className={styles.glassPart} data-testid="glass-formulas">
-        <h3 className={styles.sectionHead}>3 · FORMULAS · WITH YOUR NUMBERS</h3>
+        <h3 className={styles.sectionHead}>3 · Formulas · with your numbers</h3>
         {formulas(spec, decisions, strategy).map((f) => (
           <div key={f.name} className={styles.formula} data-formula={f.name} title={f.name === "SHARPE" ? SHARPE_NOTE : undefined}>
-            <div className={styles.label}>{f.name}</div>
+            <div className={styles.label}>{f.name[0]}{f.name.slice(1).toLowerCase()}</div>
             <div className={styles.formulaSym}>{f.symbolic}</div>
             <div className={styles.formulaNum}>{f.filled}</div>
           </div>
@@ -101,7 +101,7 @@ export function GlassBoxBody({
       </section>
 
       <section className={styles.glassPart} data-testid="glass-python">
-        <h3 className={styles.sectionHead}>4 · PYTHON · GENERATED FROM YOUR RULES BY TEMPLATE, NOT BY AN AI</h3>
+        <h3 className={styles.sectionHead}>4 · Python · generated from your rules by template, not by an AI</h3>
         <div className={styles.formRow}>
           <button
             type="button"
@@ -113,14 +113,14 @@ export function GlassBoxBody({
               )
             }
           >
-            {copied ? "COPIED" : "COPY"}
+            {copied ? "Copied" : "Copy"}
           </button>
           <button type="button" className={styles.chip} onClick={() => download("strategy.py", code, "text/x-python")}>
-            DOWNLOAD strategy.py
+            Download strategy.py
           </button>
           {onDownloadRun !== null && (
         <button type="button" className={styles.chip} data-testid="glass-run-data" onClick={onDownloadRun} title="What your strategy saw this run (mids each second) and its equity: run python3 strategy.py run.json to get the same decisions and Sharpe.">
-              DOWNLOAD run.json
+              Download run.json
             </button>
       )}
         </div>
@@ -128,7 +128,7 @@ export function GlassBoxBody({
           {code}
         </pre>
         <p className={styles.dim}>
-          This code decides when to trade, exactly as the engine did. What you paid is the order book&apos;s doing: see EXR. If the book cannot take a whole exit at once, the engine keeps closing the rest every second and enters again only once flat; plain Python does not see the book, so only then can the two differ.
+          This code decides when to trade, exactly as the engine did. What you paid is the order book&apos;s doing: see Fills (EXR). If the book cannot take a whole exit at once, the engine keeps closing the rest every second and enters again only once flat; plain Python does not see the book, so only then can the two differ.
         </p>
       </section>
     </div>

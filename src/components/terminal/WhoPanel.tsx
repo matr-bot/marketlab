@@ -32,9 +32,9 @@ export function WhoPanel({ who }: { who: Attribution }) {
       <table className={`${styles.table} ${styles.whoTable}`}>
         <thead>
           <tr>
-            <th>AGENT</th>
-            <th title="Shares sold aggressively: sellers who hit the bid.">SELL QTY</th>
-            <th title="Shares bought aggressively: buyers who lifted the ask.">BUY QTY</th>
+            <th>Trader</th>
+            <th title="Shares sold aggressively: sellers who hit the bid.">Sold</th>
+            <th title="Shares bought aggressively: buyers who lifted the ask.">Bought</th>
             <th title="Share of all aggressive volume in the window, both sides. The rows add up to 100.">%</th>
           </tr>
         </thead>
@@ -56,7 +56,7 @@ export function WhoPanel({ who }: { who: Attribution }) {
         </tbody>
         <tfoot>
           <tr className={styles.whoNet} data-testid="who-net">
-            <td title="Aggressive buying minus aggressive selling in the window.">NET</td>
+            <td title="Aggressive buying minus aggressive selling in the window.">Net</td>
             <td colSpan={2} className={net > 0 ? styles.up : net < 0 ? styles.down : undefined}>
               {signed(net)}
             </td>

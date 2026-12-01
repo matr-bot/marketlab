@@ -13,15 +13,15 @@ test("default view: no explanations, no panel descriptions", async ({ page }) =>
   await expect(page.getByTestId("tape").locator("tbody tr").first()).toBeVisible();
   await expect(page.locator("[data-explain]")).toHaveCount(0);
   await expect(page.getByText("every trade from 77 agents")).toHaveCount(0);
-  await expect(page.locator("[data-panel=WHO] header")).toHaveText(/^WHO\s*60S$/);
+  await expect(page.locator("[data-panel=WHO] header")).toHaveText(/^Who traded\s*WHO\s*60s$/);
 });
 
 test("Learn mode shows the explanations removed from the default view, and keeps them across a rerun", async ({ page }) => {
   await page.goto("/terminal?seed=187&learn=1");
   await expect(page.getByTestId("last-price")).toBeVisible();
   await expect(page.getByTestId("status-bar")).toContainText("every trade from 77 agents");
-  await expect(page.locator("[data-panel=WHO] header")).toContainText("WHO MOVED THE PRICE");
-  await expect(page.locator("[data-panel=TKT] header")).toContainText("ORDER TICKET");
+  await expect(page.locator("[data-panel=WHO] header")).toContainText("Who moved the price");
+  await expect(page.locator("[data-panel=TKT] header")).toContainText("Order ticket");
   await page.getByTestId("drawer-tab-STRAT").click(); // STRAT lives in the drawer (D-074)
   for (const id of ["who.window", "tkt.simulated", "tkt.messages", "strat.intro"]) {
     await expect(page.locator(`[data-explain="${id}"]`).first()).toBeVisible();
@@ -30,7 +30,7 @@ test("Learn mode shows the explanations removed from the default view, and keeps
   await expect(page.getByTestId("who-summary")).toHaveText(/^\d+% of (selling|buying) came from [a-z ]+\.$/);
 
   // The ticket estimate: bps by default, plus cents per share in Learn mode.
-  await expect(page.getByTestId("ticket-preview")).toContainText(/EST AVG [\d,.]+ · SLIP -?\d+\.\d BPS/);
+  await expect(page.getByTestId("ticket-preview")).toContainText(/Est avg price [\d,.]+ · slippage -?\d+\.\d bps/);
   await expect(page.locator('[data-explain="tkt.estimate"]')).toContainText("¢ per share versus the mid");
 
   // A rerun keeps the address (and Learn mode).

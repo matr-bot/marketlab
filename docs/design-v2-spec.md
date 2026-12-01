@@ -39,5 +39,10 @@ Motion: tick flash 150ms, drawer 120ms ease-out, slight background lift on hover
 - D-094 and D-095: step A's fonts and tokens, and step B.
 - D-096: the rest of step A. Labels, buttons and panel names move to Plex Sans in sentence case; the
   function code stays as a gray mono hint (D-094).
-- D-097: step C (landing). D-098: step D (states).
-- The missions are ported after D-098.
+- D-097: step D (states).
+- D-098: the missions, ported onto design v2 (the event-driven direction, decided 2026-12-01).
+- D-099: step C, the landing as financial press, written for the event-driven pitch, with a missions
+  section that links to the real mission pages.
+
+Reordered on 2026-12-01 (it was C then D, then the missions) so the landing is built once, after the
+missions exist.

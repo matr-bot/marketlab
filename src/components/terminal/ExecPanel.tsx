@@ -17,12 +17,12 @@ const per = (x2: number | null, qty: number) => (x2 === null ? null : perShareCe
  * arrival mid and cents per share. All figures come from the fill log. A positive cost is money lost
  * to the market; negative is price improvement.
  */
-export function ExecPanel({ exr, showTotals = true }: { exr: FrameExecution | null; /** False for a subset of the orders, whose totals the engine's are not (D-086). */ showTotals?: boolean }) {
+export function ExecPanel({ exr, showTotals = true, empty = "No orders yet." }: { exr: FrameExecution | null; /** False for a subset of the orders, whose totals the engine's are not (D-086). */ showTotals?: boolean; /** The one quiet sentence when there is nothing to report (D-097). */ empty?: string }) {
   const learn = useLearn();
   if (exr === null || exr.orders.length === 0) {
     return (
       <div className={styles.emptyState} data-testid="exr-empty">
-        <p className={styles.dim}>—</p>
+        <p className={styles.dim}>{empty}</p>
         <Explain id="exr.empty" />
       </div>
     );

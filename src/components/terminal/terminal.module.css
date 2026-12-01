@@ -800,9 +800,22 @@
   display: grid;
   place-items: center;
   height: 100vh;
-  color: var(--data);
-  text-align: center;
   padding: 24px;
+}
+
+/* A named failure, its detail, Restart and what Restart does (D-097). */
+.errorBox {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  max-width: 480px;
+  padding: 16px;
+  background: var(--panel-bg);
+}
+
+.errorName {
+  color: var(--data);
+  font-weight: 500;
 }
 
 /* ---------- shared bits ---------- */

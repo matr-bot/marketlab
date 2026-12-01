@@ -15,7 +15,7 @@ export function EquityCurve({ equity }: { equity: readonly number[] }) {
   if (equity.length < 2) {
     return (
       <div className={styles.equity} data-testid="equity" data-equity={equity.join(",")}>
-        <span className={styles.dim}>—</span>
+        <span className={styles.dim}>The curve appears once the strategy has run for two seconds.</span>
       </div>
     );
   }

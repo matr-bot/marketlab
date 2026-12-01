@@ -131,7 +131,7 @@ export function NewsPanel({ scenario, market, onCommand }: { scenario: Scenario;
         <div className={styles.sectionHead}>Headlines</div>
         {headlines.length === 0 ? (
           <>
-            <p className={styles.dim}>—</p>
+            <p className={styles.dim}>No headlines yet.</p>
             {scenario.shocks.length === 0 && <Explain id="news.noHeadlines" />}
           </>
         ) : (

@@ -121,7 +121,7 @@ export function StrategyPanel({
             }
           }}
         />
-        {busy ? <div className={styles.dim}>Reading…</div> : state.message !== null && <div className={styles.note} data-testid="strat-message">{state.message}</div>}
+        {busy ? <div className={styles.dim} data-testid="strat-reading">Reading…</div> : state.message !== null && <div className={styles.note} data-testid="strat-message">{state.message}</div>}
         {strategy !== null && (
           <div className={styles.dim} title={strategy.status === "running" ? "Your last strategy is still running: starting a new one replaces it." : "Your last strategy is stopped."}>
             {strategy.status === "running" ? "Previous running · replaced on start" : "Previous stopped"}
@@ -239,7 +239,7 @@ export function StrategyPanel({
       <Explain id="strat.sharpe" />
       <div className={styles.lastMessage} data-testid="strat-last">
         {lastDecision === null ? (
-          "—"
+          "No decision yet."
         ) : (
           <>
             <Time ms={lastDecision.time} /> {decisionText(lastDecision)}

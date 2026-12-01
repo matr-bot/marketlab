@@ -128,8 +128,9 @@ never uses a real company's name, logo or exact screens.
 - No LIVE badge or glowing dot; the moving numbers show it is live. Status labels: a permanent
   Simulated badge, and Paused while paused.
 - Fictional ticker MLAB (D-041), never a real symbol.
-- The market is already running when the terminal opens (calm regime, demo seed); a brief "Opening
-  market" state covers a slow warm-up.
+- The market is already running when the terminal opens (calm regime, demo seed); a brief "Starting 77
+  agents…" state covers a slow start (hidden for the first second). An empty area is one quiet sentence;
+  "—" only for a single missing value inside a row. A crash names what failed and offers Restart (D-097).
 
 ### Layout (target, D-068 onward)
 ```

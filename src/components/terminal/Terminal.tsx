@@ -20,6 +20,7 @@ import type { InterpretResponse, StrategyResponse } from "@/lib/schemas";
 import { EXAMPLE_SPEC, EXAMPLE_TEXT } from "@/lib/exampleStrategy";
 import { learnFromQuery, sessionLink } from "@/lib/sessionLink";
 import { formatUserEvent } from "@/lib/userMessages";
+import { Failure, Opening } from "./MarketStates";
 import { BookPanel } from "./BookPanel";
 import { ChatPanel } from "./ChatPanel";
 import { CommandBar } from "./CommandBar";
@@ -184,7 +185,7 @@ export function Terminal() {
     [say],
   );
   const spec: RunSpec | null = run === null ? null : { seed: run.seed, scenarioId: run.scenario.id, runId: run.runId, strategy: run.strategy };
-  const { status, sendShock, sendRelease, sendParams, requestWho, sendCustomShock, sendOrder, sendCancel, sendStrategy, sendStopStrategy, requestRunData } = useMarket(spec, { speed, paused }, { onShockResult, onOrderResult, onWho, onRunData });
+  const { status, restart: restartMarket, sendShock, sendRelease, sendParams, requestWho, sendCustomShock, sendOrder, sendCancel, sendStrategy, sendStopStrategy, requestRunData } = useMarket(spec, { speed, paused }, { onShockResult, onOrderResult, onWho, onRunData });
   // The equity curve (D-086): each time the engine records a second of equity, fetch its record. Sampled by
   // the engine at exact sim seconds, so the same seed and spec give the same curve; runs in TRADE too.
   const equityPoints = status.kind === "live" ? (status.market.strategy?.points ?? 0) : 0;
@@ -295,6 +296,7 @@ export function Terminal() {
   const submitStrategy = async (text: string) => {
     openDrawer();
     setStrat({ phase: "interpreting", text });
+    say("Reading…"); // inline while the AI works (D-097); its answer replaces it
     const answer = await interpretStrategyText(text);
     if (!answer.ok) {
       setStrat({ phase: "compose", message: answer.message });
@@ -439,6 +441,7 @@ export function Terminal() {
   /** A headline in the student's own words: the AI's clamped params become an editable preview (D-052). */
   const interpretHeadline = async (headline: string) => {
     setNews({ phase: "interpreting", headline });
+    say("Reading…"); // inline while the AI works (D-097); its answer replaces it
     const answer = await interpret(headline);
     if (!answer.ok) {
       setNews({ phase: "idle" });
@@ -525,14 +528,8 @@ export function Terminal() {
     }
   }, [chatLog, drawerOpen]);
 
-  if (status.kind === "opening") return <div className={styles.opening}>Opening market</div>;
-  if (status.kind === "error") {
-    return (
-      <div className={styles.error} role="alert">
-        The market stopped: {status.message}. Reload the page to reopen it.
-      </div>
-    );
-  }
+  if (status.kind === "opening") return <Opening />;
+  if (status.kind === "error") return <Failure failure={status.failure} message={status.message} onRestart={restartMarket} />;
 
   const m = status.market;
   const { frame, candles, tape, headlines, chat } = m;
@@ -617,7 +614,7 @@ export function Terminal() {
   else
     glassBody = (
       <>
-        <div className={styles.dim}>—</div>
+        <div className={styles.dim}>No strategy yet. Describe one under Rules.</div>
         <Explain id="strat.intro" />
       </>
     );

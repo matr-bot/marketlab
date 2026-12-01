@@ -9,9 +9,10 @@ import type { UserOrder, UserQueueResult } from "@/engine/simulation";
 import type { StrategySpec } from "@/engine/strategy";
 import type { RunData } from "@/lib/glassbox/python";
 import { applyFrame, type MarketState } from "@/lib/marketState";
+import type { MarketFailure } from "@/lib/marketFailure";
 import type { FromWorker, ToWorker } from "@/worker/protocol";
 
-export type MarketStatus = { readonly kind: "opening" } | { readonly kind: "live"; readonly market: MarketState } | { readonly kind: "error"; readonly message: string };
+export type MarketStatus = { readonly kind: "opening" } | { readonly kind: "live"; readonly market: MarketState } | { readonly kind: "error"; readonly failure: MarketFailure; readonly message: string };
 
 /** What to run. A new `runId` restarts the same scenario and seed from the open (RERUN). */
 export interface RunSpec {
@@ -48,7 +49,9 @@ export interface MarketHandlers {
 export function useMarket(run: RunSpec | null, controls: MarketControls, handlers: MarketHandlers) {
   // The status is tagged with the run that produced it, so a restart (RERUN, SEED, SCN) reads as
   // "opening" at once, with no state set inside the effect, and a late frame from the old market is ignored.
-  const key = run === null ? null : `${run.scenarioId}:${run.seed}:${run.runId}`;
+  // `attempt` counts Restarts after a failure (D-097): a fresh worker on the same run.
+  const [attempt, setAttempt] = useState(0);
+  const key = run === null ? null : `${run.scenarioId}:${run.seed}:${run.runId}:${attempt}`;
   const [held, setHeld] = useState<{ key: string | null; status: MarketStatus }>({ key: null, status: { kind: "opening" } });
   const status: MarketStatus = held.key === key ? held.status : { kind: "opening" };
   const handlersRef = useRef(handlers);
@@ -70,7 +73,7 @@ export function useMarket(run: RunSpec | null, controls: MarketControls, handler
   const runId = run?.runId;
   useEffect(() => {
     if (seed === undefined || scenarioId === undefined) return;
-    const runKey = `${scenarioId}:${seed}:${runId}`;
+    const runKey = `${scenarioId}:${seed}:${runId}:${attempt}`;
     const setStatus = (status: MarketStatus) => setHeld({ key: runKey, status });
     const worker = new Worker(new URL("../../worker/sim.worker.ts", import.meta.url), { type: "module" });
     workerRef.current = worker;
@@ -88,7 +91,7 @@ export function useMarket(run: RunSpec | null, controls: MarketControls, handler
       if (stopped) return;
       const msg = event.data;
       if (msg.type === "error") {
-        setStatus({ kind: "error", message: msg.message });
+        setStatus({ kind: "error", failure: "engine", message: msg.message });
         return;
       }
       if (msg.type === "shock") {
@@ -114,7 +117,10 @@ export function useMarket(run: RunSpec | null, controls: MarketControls, handler
       else raf = requestAnimationFrame(requestFrame);
     };
     worker.onerror = (event) => {
-      if (!stopped) setStatus({ kind: "error", message: event.message || "the simulation worker failed to load" });
+      if (!stopped) setStatus({ kind: "error", failure: "load", message: event.message });
+    };
+    worker.onmessageerror = () => {
+      if (!stopped) setStatus({ kind: "error", failure: "message", message: "a message from the worker could not be read" });
     };
     const strategy = strategyRef.current;
     send(strategy ? { type: "start", seed, scenarioId, strategy } : { type: "start", seed, scenarioId });
@@ -126,11 +132,13 @@ export function useMarket(run: RunSpec | null, controls: MarketControls, handler
       worker.terminate();
       workerRef.current = null;
     };
-  }, [seed, scenarioId, runId]);
+  }, [seed, scenarioId, runId, attempt]);
 
   const post = useCallback((msg: ToWorker) => workerRef.current?.postMessage(msg), []);
   return {
     status,
+    /** After a failure: start a fresh worker on the same scenario and seed, from the open (D-097). */
+    restart: useCallback(() => setAttempt((n) => n + 1), []),
     sendShock: useCallback((code: string) => post({ type: "shock", code }), [post]),
     sendRelease: useCallback((indicator: Indicator, actual: number | null) => post({ type: "release", indicator, ...(actual === null ? {} : { actual }) }), [post]),
     sendParams: useCallback((shock: ShockParams, label: string) => post({ type: "shockParams", shock, label }), [post]),

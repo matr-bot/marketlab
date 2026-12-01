@@ -251,7 +251,7 @@ export function OpenOrders({ orders, onCommand }: { orders: Frame["desk"]["openO
   return (
     <div className={styles.openOrders} data-testid="open-orders">
       {orders.length === 0 ? (
-        <div className={styles.dim}>—</div>
+        <div className={styles.dim}>No resting orders.</div>
       ) : (
         <>
           <table className={styles.table}>

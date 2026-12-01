@@ -2535,3 +2535,56 @@ The rest of the spec's step A (`docs/design-v2-spec.md`, now in the repo).
     hint, a status value and a TAPE cell.
   - The e2e specs and the WHO and order-message unit tests now expect the new text.
 - **Unchanged:** the engine, the worker and the determinism pins; colors, layout and motion.
+
+## D-097 · Design v2, step D: states
+
+Every state the terminal can be in now says what it is (`docs/design-v2-spec.md`, step D; done before the
+landing, see the reorder there).
+
+- **Loading:** "Starting 77 agents…". The count comes from the agent list (`crowdCounts`), not typed.
+  - The state stays hidden for the first second, as before, so a normal load shows nothing.
+  - *Skipped from the spec: the live count.* Building the agents and running the 10-minute warm-up
+    takes about 70 ms, and the state is hidden for the first second. A live count would need the
+    engine to warm up in chunks and report progress, to show a number nobody would see. We did not
+    touch the engine for it.
+- **Empty areas** are one quiet sentence instead of "—":
+
+  | Where | Sentence |
+  | --- | --- |
+  | Desk | "Quiet so far. Desk notes appear when the market moves." |
+  | Fills | "No orders yet." |
+  | Open | "No resting orders." |
+  | News · Headlines | "No headlines yet." |
+  | Glass box | "No strategy yet. Describe one under Rules." |
+  | Last decision | "No decision yet." |
+  | Results | "No strategy has run yet." (instead of five dashed metrics) |
+  | Equity curve | "The curve appears once the strategy has run for two seconds." |
+  | Fills · STRAT | "No strategy fills yet." |
+
+  "—" stays only for a single missing value inside a filled row or strip, where it means "no value":
+  - the bid when the book has no bids;
+  - Spread and Impact on a resting fill;
+  - Sharpe before there are two returns.
+
+  The Learn-mode texts that repeated a sentence now add something instead.
+- **A crash is named, with Restart.** `useMarket` reports which failure happened, and
+  `describeFailure` (`src/lib/marketFailure.ts`) names it:
+  - "The simulation worker failed to load": the script did not start.
+  - "The engine stopped on an error": the worker reported an exception.
+  - "Lost contact with the simulation worker": a message could not be read.
+
+  The screen shows the name, the detail and Restart (secondary, focused, so Enter restarts), and
+  says that Restart reopens the same scenario and seed from the open without the orders since.
+  `restart()` starts a fresh worker on the same run.
+- **AI interpreting:** the command reply reads "Reading…" while `/api/interpret` works. The NEWS strip
+  and the strategy builder already did (D-096). The answer replaces it.
+- **Tests:**
+  - `marketFailure.test.ts` covers the names and the cleaned detail.
+  - `e2e/states.spec.ts` covers:
+    - loading: the worker held back, the state hidden then shown;
+    - the empty sentences;
+    - a worker that fails to load and an engine error, each with Restart (same seed);
+    - "Reading…" in all three places, with the AI route held.
+  - The production build starts every worker through Turbopack's `turbopack-worker-*` bootstrap; the
+    spec intercepts that.
+- **Unchanged:** the engine, the worker and the determinism pins.

@@ -11,7 +11,7 @@ export const EXPLAIN = {
   "who.window": "Aggressive volume by trader type over the last 60 s. Click a candle in GP to see who traded in it; Esc returns to live.",
   "who.summary": "Which trader type did most of the dominant side's trading in this window (live text).",
   // CHAT
-  "chat.empty": "The desk is watching the market…",
+  "chat.empty": "The desk writes a line when something happens: a headline, a panic, a liquidity vacuum, or one of your fills.",
   // TKT
   "tkt.simulated": "A simulated market: no real security and no real money.",
   "tkt.messages": "Orders you send show here, and on the Fills tab (EXR) with their exact cost.",
@@ -29,7 +29,7 @@ export const EXPLAIN = {
   "strat.intro": "Describe a trading idea in plain English. It becomes rules from a fixed menu (buy or sell after a drop or rise, stop loss, take profit, time exit) that you check before it trades.",
   "strat.rule": "The strategy's rule in words, with its numbers (live text).",
   "strat.sharpe": "Sharpe is annualized from one-second returns with the sim's clock. Short runs are noisy: a Sharpe from a few minutes of data means little.",
-  "strat.waiting": "No decision yet: waiting for the entry rule.",
+  "strat.waiting": "The strategy is waiting for its entry rule to fire.",
   "strat.reason": "The AI's reason for the rules it chose (live text).",
   // NEWS
   "news.brief": "The scenario's situation (live text).",

@@ -4,6 +4,7 @@ import { MarketFeed, TickPacer, type Candle, type Frame, type FrameTrade } from 
 import type { Fill } from "./matchingEngine";
 import { PRESETS } from "./presets";
 import { Rng } from "./rng";
+import { createScenarioMarket, scenarioById } from "./scenarios";
 import { fingerprint } from "./testing/fingerprint";
 
 const feedOf = (seed = DEMO_SEED, options = {}) => new MarketFeed(createDemoMarket(seed), seed, options);
@@ -235,6 +236,67 @@ describe("The real clock decides only HOW MANY ticks run, never what happens in 
     expect(chat(jittery)).toEqual(chat(smooth));
     expect(chat(smooth).some((m) => m.kind === "headline")).toBe(true);
   }, 30_000); // four 77-agent markets: a few seconds under coverage instrumentation
+});
+
+describe("holdAt: a mission stops before the headline's tick (D-098)", () => {
+  const fraud = scenarioById("fraud")!;
+  const feedFor = () => new MarketFeed(createScenarioMarket(fraud, fraud.seed), fraud.seed);
+  const fills = (f: MarketFeed) => fingerprint({ fills: f.sim.engine.fills, bids: f.sim.engine.book.depth("buy"), asks: f.sim.engine.book.depth("sell") });
+
+  it("stops exactly at the headline time: no headline applied, no fill at or after it, however many ticks are asked for", () => {
+    const feed = feedFor();
+    const at = feed.sim.clock.now + fraud.shocks[0].atSec * 1_000;
+    for (let i = 0; i < 100; i++) feed.advance(10, at); // 1,000 ticks requested; the headline is 250 ticks away
+    expect(feed.sim.clock.now).toBe(at);
+    expect(feed.sim.shocks).toHaveLength(0);
+    expect(feed.sim.engine.fills.filter((f) => f.time >= at)).toEqual([]);
+    expect(feed.frame().headlines).toEqual([]);
+    // Released: the headline lands on the very next tick, at its scheduled time.
+    feed.advance(1);
+    expect(feed.sim.shocks.map((s) => [s.label, s.time])).toEqual([["FRAUD", at]]);
+  });
+
+  it("changes nothing in the market: after the hold the run is identical to one that never held", () => {
+    const held = feedFor();
+    const at = held.sim.clock.now + fraud.shocks[0].atSec * 1_000;
+    for (let i = 0; i < 40; i++) held.advance(10, at);
+    held.advance(400);
+    const plain = feedFor();
+    plain.advance(250);
+    plain.advance(400);
+    expect(held.sim.clock.now).toBe(plain.sim.clock.now);
+    expect(fills(held)).toEqual(fills(plain));
+  });
+
+  it("holds nothing when the time is already past or not given, and refuses a non-finite time", () => {
+    const feed = feedFor();
+    const now = feed.sim.clock.now;
+    feed.advance(5, now);
+    expect(feed.sim.clock.now).toBe(now);
+    feed.advance(5, now + 300);
+    expect(feed.sim.clock.now).toBe(now + 300);
+    feed.advance(5);
+    expect(feed.sim.clock.now).toBe(now + 800);
+    expect(() => feed.advance(1, Number.NaN)).toThrow("holdAt must be a finite sim time, got NaN");
+    expect(() => feed.advance(1, Infinity)).toThrow(/holdAt must be a finite sim time/);
+  });
+});
+
+describe("Frame.fairValue (D-098)", () => {
+  it("is the value traders' belief, and moves by exactly the headline's change when it lands", () => {
+    const fraud = scenarioById("fraud")!;
+    const feed = new MarketFeed(createScenarioMarket(fraud, fraud.seed), fraud.seed);
+    const at = feed.sim.clock.now + fraud.shocks[0].atSec * 1_000;
+    feed.advance(250, at);
+    const before = feed.frame().fairValue;
+    expect(before).toBe(feed.sim.fundamental.value);
+    expect(Number.isFinite(before) && before > 0).toBe(true);
+    feed.advance(1);
+    const shock = feed.sim.shocks[0];
+    expect(shock.fairValueBefore).toBe(before);
+    expect(shock.fairValueAfter / before - 1).toBeCloseTo(fraud.shocks[0].shock.fairValuePct, 12);
+    expect(feed.frame().fairValue).toBe(feed.sim.fundamental.value);
+  });
 });
 
 describe("MarketFeed: headlines (D-048, D-051)", () => {

@@ -2,34 +2,37 @@
 
 [![CI](https://github.com/matr-bot/marketlab/actions/workflows/ci.yml/badge.svg)](https://github.com/matr-bot/marketlab/actions/workflows/ci.yml)
 
-**An AI-native market laboratory for learning how markets and trading strategies actually work.**
+**An event-driven investing simulator: read the news, value the stock, and trade the panic in a
+live market where your own orders move the price.**
 
 **Live demo: [marketlab-nine.vercel.app](https://marketlab-nine.vercel.app)**
 
 ## Thesis
 
-**Problem.** Finance students learn market mechanics (order books, liquidity, slippage, panics)
-from textbooks and from charts of prices that have already happened. Neither lets them *touch*
-the market. Coding platforms such as QuantConnect let them test strategies against history, but
-only after they can program. Even there, the student's own trades can never move the price. So
-students go from theory to code without ever seeing *why* prices move or *why* a strategy that
-looks good on paper loses money when it actually executes.
+**Problem.** Investing is taught with finished charts and case write-ups. Students never have to
+decide what a stock is worth *while* the news is landing, and never see what their own trades do to
+the price. Paper trading replays real prices that ignore you; a chatbot can explain a panic but
+cannot put you inside one.
 
-**Thesis.** When prices emerge from a crowd of simulated traders in a real limit order book, a
-student can see cause and effect. They can change one thing, such as a headline, a strategy, or
-how much liquidity market makers provide, and watch the market respond. If every experiment can
-also be opened up into its rules, formulas and code, students build real intuition for market
-microstructure *before* they can code. They also arrive at quant platforms already understanding
-what their code will do.
+**Product.** MarketLab runs a crowd of simulated traders in a real limit order book. Each **mission**
+is a real kind of market event (a Fed surprise, an accounting fraud, a miss and a guidance cut, a
+downgrade then a beat, a large order to execute quietly). The student:
 
-> Bloomberg shows students what markets did. QuantConnect teaches students to code strategies.
-> MarketLab lets students experiment with how markets work before they can code — then exposes
-> the math and code behind every experiment.
+1. **Values it.** The market holds one tick before the headline lands, so nobody has traded on it.
+   With the evidence an analyst would have (restated EPS, the rate surprise, new guidance), the
+   student sets a fair value.
+2. **Trades it.** Panic sellers overshoot, market makers pull back, value traders buy the gap. The
+   student trades against them, and big orders walk the book.
+3. **Gets a debrief.** The true fair value is revealed beside the price, with a score for valuation,
+   trading against value, and execution cost.
 
-**Who it's for:** college finance and economics professors, trading labs, investment clubs, and
-college students interested in quant or hedge fund careers.
+Markets are seeded, so every student on a mission sees identical headlines at identical moments and
+scores are comparable. The full **Pro terminal** (order book, tape, plain-English strategies, the
+Python glass box) stays one click away.
 
-**What it is not:** it does not predict real markets and does not trade real money.
+**Who it's for:** finance professors, trading labs and investment clubs, and college students
+preparing for investing careers. **What it is not:** it does not predict real markets and does not
+trade real money. MLAB is a fictional company.
 
 ## What it does
 

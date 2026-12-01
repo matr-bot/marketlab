@@ -359,6 +359,14 @@
   gap: 24px;
 }
 
+/* The temporary missions line (D-098), until the landing is rebuilt in D-100. */
+.missionsPreview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 8px 0;
+}
+
 .footer {
   display: flex;
   justify-content: space-between;

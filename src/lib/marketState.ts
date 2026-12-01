@@ -18,6 +18,9 @@ export const MAX_HEADLINES = 50;
 export const MAX_CHAT = 50;
 /** Outcomes of the student's orders kept for the ticket's message line. */
 export const MAX_USER_EVENTS = 50;
+/** Fair-value samples kept for the mission debrief: one per sim second, an hour of them (D-098). */
+export const MAX_FAIR = 3_600;
+const FAIR_EVERY_MS = 1_000;
 
 /** A headline the page knows about, with its first-minute P&L once the worker has sent it. */
 export interface HeadlineState extends FrameHeadline {
@@ -55,6 +58,13 @@ export interface MarketState {
   readonly strategy: Omit<FrameStrategy, "newDecisions"> | null;
   /** The current strategy run's decisions, oldest first (the last MAX_DECISIONS_KEPT). */
   readonly decisions: readonly StrategyDecision[];
+  /** Fair value, at most one sample per sim second (unrounded cents), oldest first; drawn only in a mission's debrief (D-098). */
+  readonly fair: readonly FairSample[];
+}
+
+export interface FairSample {
+  readonly time: number;
+  readonly cents: number;
 }
 
 export function applyFrame(prev: MarketState | null, frame: Frame): MarketState {
@@ -71,7 +81,15 @@ export function applyFrame(prev: MarketState | null, frame: Frame): MarketState 
     exr: frame.exr ?? prev?.exr ?? null,
     userEvents: mergeUserEvents(prev?.userEvents ?? [], frame.userEvents),
     ...mergeStrategy(prev, frame.strategy),
+    fair: mergeFair(prev?.fair ?? [], frame),
   };
+}
+
+function mergeFair(have: readonly FairSample[], frame: Frame): readonly FairSample[] {
+  const last = have.at(-1);
+  if (last !== undefined && frame.time - last.time < FAIR_EVERY_MS) return have;
+  const merged = [...have, { time: frame.time, cents: frame.fairValue }];
+  return merged.length > MAX_FAIR ? merged.slice(merged.length - MAX_FAIR) : merged;
 }
 
 /** Decisions the page keeps for the STRAT panel and the glass box. */

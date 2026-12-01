@@ -27,6 +27,11 @@ export interface MarketControls {
   /** Multiples of real time. */
   readonly speed: number;
   readonly paused: boolean;
+  /**
+   * Sim ms the worker must not run past (D-098): it checks before every tick, so a mission holding at a
+   * headline's time stops one tick before the headline lands, before any agent can trade on it.
+   */
+  readonly holdAt?: number;
 }
 
 export interface MarketHandlers {
@@ -83,8 +88,13 @@ export function useMarket(run: RunSpec | null, controls: MarketControls, handler
     let timer = 0;
     let stopped = false;
     const requestFrame = () => {
-      const { speed, paused } = controlsRef.current;
-      send({ type: "frame", speed, paused });
+      const { speed, paused, holdAt } = controlsRef.current;
+      send(holdAt === undefined ? { type: "frame", speed, paused } : { type: "frame", speed, paused, holdAt });
+    };
+    // Nothing is moving while paused or held at `holdAt`.
+    const still = () => {
+      const { paused, holdAt } = controlsRef.current;
+      return paused || (holdAt !== undefined && market !== null && market.frame.time >= holdAt);
     };
 
     worker.onmessage = (event: MessageEvent<FromWorker>) => {
@@ -113,7 +123,7 @@ export function useMarket(run: RunSpec | null, controls: MarketControls, handler
       market = applyFrame(market, msg.frame);
       setStatus({ kind: "live", market });
       // Paused: nothing is moving, so check back a few times a second instead of every animation frame.
-      if (controlsRef.current.paused) timer = window.setTimeout(requestFrame, 100);
+      if (still()) timer = window.setTimeout(requestFrame, 100);
       else raf = requestAnimationFrame(requestFrame);
     };
     worker.onerror = (event) => {

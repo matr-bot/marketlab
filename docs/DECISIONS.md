@@ -2588,3 +2588,103 @@ landing, see the reorder there).
   - The production build starts every worker through Turbopack's `turbopack-worker-*` bootstrap; the
     spec intercepts that.
 - **Unchanged:** the engine, the worker and the determinism pins.
+
+## D-098 · Missions on design v2: value the news, trade the gap, get scored
+
+**Why.** MarketLab is now an event-driven investing simulator (decided 2026-12-01), and the missions
+are the product. This ports the missions patch (`~/Projects/marketlab-patches/marketlab-missions.patch`,
+used as reference only) onto design v2. Its design intent is kept; the mechanics and the look change
+where noted below.
+
+**What a mission is.** `src/lib/missions.ts` defines five missions on existing scenarios and seeds,
+with no scenario changes:
+
+| Mission | Scenario | Kind |
+| --- | --- | --- |
+| Fed surprise | rate-shock | event |
+| Accounting fraud | fraud | event |
+| Miss, then a guidance cut | earnings-miss | event |
+| Downgrade, then a beat | whipsaw | event |
+| Buy 50,000 quietly | quiet-buy | execution |
+
+Each has a setup, an objective, the evidence an analyst would have for each headline, and a lesson.
+- *Evidence is exact.* `missions.test.ts` does the arithmetic a student would do with each mission's
+  facts and requires the scenario's own fair-value change to within 0.0001, with no rounding.
+  - The patch's BEAT evidence ($7.72 → $8.07) gave +4.53% against +4.5%. It now reads "Company
+    guidance raised from $8.00 to $8.36", which is exactly +4.5%, and matches DOWN saying the
+    company's guidance did not change.
+  - The test also checks that the numbers it uses are written in the facts.
+- *MLAB stays unnamed.* The patch called it "Marlow Labs"; Marlow Industries is a real company, so
+  MLAB is "a fictional mid-cap industrial software company".
+
+**The hold: before the headline, in the worker.**
+- *How it works.* `MarketFeed.advance(ticks, holdAt)` checks before every tick and never runs a tick
+  that starts at or after `holdAt`. A scheduled headline is applied at the start of the first tick at
+  or after its time, before any agent acts, so holding at that time stops one tick before the news.
+  Nobody has seen it, and nothing has traded on it.
+  - The frame request carries `holdAt`; `useMarket` takes it as a control.
+  - Ticks not run are dropped, as when paused, so the real clock still only decides how many ticks
+    run.
+- *Where the dialog's headline comes from.* The headline is not in any frame yet, so the dialog's
+  code and text come from the mission's schedule (`schedule()`, the scenario's calendar).
+- *Why not the patch's way.* The patch held on the frame after the headline. At 8× that is up to 10
+  ticks in which the crowd could already have traded.
+- *Proof* (`feed.test.ts`, fraud seed):
+  - Asked for 1,000 ticks with `holdAt`, the clock stops exactly at the headline time, no headline
+    is applied, and no fill is stamped at or after it.
+  - Released, the headline lands on the next tick at its time, and the fills match a run that
+    never held.
+  - Stryker on `feed.ts`: 88.5%, with every mutant in the new code killed.
+  - The mission e2e checks that the clock and volume do not move while the dialog is open, and that
+    the headline is in neither the chart nor the feed until the estimate is in.
+- *Start time.* The market opens at the end of the warm-up (`MISSION_START_MS`, pinned against the
+  engine for every mission), so the page can hold from the first frame.
+
+**`Frame.fairValue`.** The value traders' belief, unrounded cents, now in every frame.
+`MarketState.fair` keeps one sample per sim second. Tested: it equals `sim.fundamental.value` and
+moves by exactly the headline's change. The terminal does not draw it.
+
+**Fair value stays out of the live feed.** The mission feed shows a headline as the news itself
+(`FRAUD · CEO arrested for accounting fraud`) and strips fair value from every other line
+(`missionFeedLine`). The test runs each mission's own market on its seed and checks:
+- no line it would show states fair value, or any fair value's dollar figure;
+- the raw lines do state it, so the test is not empty.
+
+**Score** (`missionScore.ts`, unit-tested), from the run's frames only.
+
+| Mission | Part | Points | How it is scored |
+| --- | --- | --- | --- |
+| Event | Valuation | 40 | Zero at 3 points off. |
+| Event | Trading against value | 40 | P&L marked to fair value; full marks at +100 bps of what was traded. |
+| Event | Execution | 20 | Slippage versus the arrival mid; full marks at 3 bps or less, zero at 30 or more. |
+| Execution | Completion | 50 | Share of the 50,000 bought. |
+| Execution | Cost | 50 | Full marks at 5 bps or less, zero at 60 or more. |
+
+Grades A–F at 85 / 70 / 55 / 40.
+
+**No average price.** The ticket shows shares and P&L at market. The patch's `|cash ÷ position|` is
+wrong once a student has traded both ways, and a correct average needs a cost-basis ledger in the
+engine for a number the score does not use. The debrief adds P&L at fair value.
+
+**Debrief.**
+- The grade, the three parts with the student's own figures, and the reveal chart: price, fair value
+  (the one new token, `fair`, a cool blue used nowhere else), the student's values and their fills.
+- What happened per headline: fair value's move, the overshoot from the candles, panic selling and
+  value buying from WHO.
+- The lesson, and a link to replay the same market in the Pro terminal.
+
+**Design v2 only.**
+- Plex Sans for words, Plex Mono for numbers.
+- Sizes 11 / 13 / 15 / 22, and 56 for the grade; sharp corners, the 4px grid, tone instead of boxes.
+- Amber only on the mission ticket's Send. Every other action is outlined or a quiet chip.
+- The student's value is a solid gray line: only the terminal's last price and crosshair are dashed.
+- Not taken from the patch: Geist, JetBrains Mono, its new tokens and type sizes, amber primaries,
+  and the `/engineering` move.
+
+**Routes.**
+- `/mission/<id>`, prerendered for the five missions. Any other id renders `notFound()`, a 404
+  (without `dynamicParams = false`, which logged a `NoFallbackError` on the server).
+- The landing stays at `/` with one temporary "Missions (preview)" line until it is rebuilt in D-100.
+
+**Docs.** CLAUDE.md's "What this is", product promise, positioning and missions rule now describe
+the event-driven direction (missions are never cut). The README thesis matches.

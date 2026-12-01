@@ -149,3 +149,22 @@ describe("applyFrame: the student's desk, orders and execution report", () => {
     expect(scenarioProgress(state, sellScenario).target).toMatchObject({ filled: 1_000, remaining: 0 });
   });
 });
+
+describe("applyFrame: fair value for the mission debrief (D-098)", () => {
+  it("keeps one sample per sim second, each the fair value of the frame it came from, whatever the frame rate", () => {
+    const feed = new MarketFeed(createDemoMarket(DEMO_SEED), DEMO_SEED);
+    const byTime = new Map<number, number>();
+    let state: MarketState | null = null;
+    for (let i = 0; i < 60; i++) {
+      feed.advance(i % 3); // frames of 0, 1 and 2 ticks: several frames per sim second
+      const frame = feed.frame();
+      if (!byTime.has(frame.time)) byTime.set(frame.time, frame.fairValue);
+      state = applyFrame(state, frame);
+    }
+    const fair = state!.fair;
+    expect(fair[0].time).toBe(state!.startTime);
+    expect(fair.length).toBeGreaterThanOrEqual(5);
+    for (let i = 1; i < fair.length; i++) expect(fair[i].time - fair[i - 1].time).toBeGreaterThanOrEqual(1_000);
+    for (const f of fair) expect(f.cents).toBe(byTime.get(f.time));
+  });
+});

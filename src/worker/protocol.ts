@@ -13,8 +13,11 @@ import type { RunData } from "@/lib/glassbox/python";
 export type ToWorker =
   /** Build the scenario's market for `seed` and warm it up; answered with the first frame. */
   | { readonly type: "start"; readonly seed: number; readonly scenarioId: string; readonly strategy?: StrategySpec }
-  /** Run the ticks due since the last request at `speed`× real time (none while paused); answered with a frame. */
-  | { readonly type: "frame"; readonly speed: number; readonly paused: boolean }
+  /**
+   * Run the ticks due since the last request at `speed`× real time (none while paused); answered with a
+   * frame. `holdAt` (sim ms): run no tick that starts at or after it (a mission waiting for an estimate, D-098).
+   */
+  | { readonly type: "frame"; readonly speed: number; readonly paused: boolean; readonly holdAt?: number }
   /** Apply an offline preset headline at the start of the next tick (D-048); answered with `shock`. */
   | { readonly type: "shock"; readonly code: string }
   /** Hypothetical release, through the same 3 s digest gate as a preset. */

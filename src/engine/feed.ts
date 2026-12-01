@@ -143,6 +143,12 @@ export interface Frame {
   /** Agents trading in this market (every trade comes from one of them). */
   readonly agents: number;
   readonly last: Cents | null;
+  /**
+   * Fair value now, in unrounded cents: what value traders believe the stock is worth (D-098). The
+   * terminal states it in the narrator's lines; a mission hides it while the student trades and draws
+   * it beside the price in the debrief.
+   */
+  readonly fairValue: number;
   /** Shares traded since the open. */
   readonly volume: number;
   readonly bid: Cents | null;
@@ -328,10 +334,20 @@ export class MarketFeed {
     return { start_ms: runner.startedAt, mids: runner.mids.map(([t, m]) => [t, m]), equity: [...runner.equity.values], capital: runner.capital };
   }
 
-  /** Run `ticks` ticks of the simulation, with the narrator watching each, and take in their fills. */
-  advance(ticks: number): void {
+  /**
+   * Run `ticks` ticks of the simulation, with the narrator watching each, and take in their fills.
+   *
+   * `holdAt` (sim ms, D-098): checked before every tick, never run a tick that starts at or after it. A
+   * scheduled headline is applied at the start of the first tick at or after its time, before any agent
+   * acts, so holding at a headline's time stops the market one tick before it: nobody has seen the news
+   * and nothing has traded on it. Ticks not run are dropped, as when paused (the real clock decides only
+   * how many ticks run, never what happens in them).
+   */
+  advance(ticks: number, holdAt?: number): void {
     if (!Number.isSafeInteger(ticks) || ticks < 0) throw new RangeError(`ticks must be a non-negative integer, got ${ticks}`);
+    if (holdAt !== undefined && !Number.isFinite(holdAt)) throw new RangeError(`holdAt must be a finite sim time, got ${holdAt}`);
     for (let i = 0; i < ticks; i++) {
+      if (holdAt !== undefined && this.sim.clock.now >= holdAt) break;
       this.sim.step();
       this.narrator.onTick();
     }
@@ -365,6 +381,7 @@ export class MarketFeed {
       open: this.sim.startPrice,
       agents: this.sim.agentCount,
       last: this.lastPrice,
+      fairValue: this.sim.fundamental.value,
       volume: this.volume,
       bid: book.bestBid(),
       ask: book.bestAsk(),

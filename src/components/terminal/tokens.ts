@@ -13,6 +13,8 @@
  * - `accent` (amber): ONLY the ticket's SEND button and the active panel's marker. `tokens.test.ts`
  *   pins the selectors allowed to use it. The landing page has no accent: its primary action is ink.
  * - `alert`: the PAUSED badge. Deliberately not `down`, so it never reads as a falling price.
+ * - `fair` (D-098): fair value in a mission's debrief, its line and its legend only. The one cool color,
+ *   so it never reads as up, down or the accent.
  */
 export const TOKENS = {
   /** The gutter between panels, and the page behind them. */
@@ -58,6 +60,8 @@ export const TOKENS = {
   rule: "#D8D2C6",
   paperUp: "#2E7D4F",
   paperDown: "#B23A32",
+  /** Fair value in the mission debrief (D-098). */
+  fair: "#7FA7E8",
 } as const;
 
 export type Token = keyof typeof TOKENS;

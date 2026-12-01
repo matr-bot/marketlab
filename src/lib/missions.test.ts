@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import { MarketFeed, type FrameHeadline } from "@/engine/feed";
+import type { ChatMessage } from "@/engine/narrator";
+import { createScenarioMarket } from "@/engine/scenarios";
+import { WARMUP_TICKS } from "@/engine/demoMarket";
+import { hideFairValue, MISSION_START_MS, missionById, missionFeedLine, MISSIONS, missionScenario, parseEstimate, schedule } from "./missions";
+
+describe("missions (D-098)", () => {
+  it("each runs on a real scenario, with unique ids", () => {
+    expect(MISSIONS.map((m) => m.id)).toEqual(["fed-surprise", "fraud", "earnings-miss", "whipsaw", "quiet-buy"]);
+    for (const m of MISSIONS) expect(missionScenario(m).id).toBe(m.scenarioId);
+    expect(missionById(" FRAUD ")?.id).toBe("fraud");
+    expect(missionById("nope")).toBeUndefined();
+  });
+
+  it("knows when every mission's market opens: the end of the warm-up, whatever the scenario", () => {
+    for (const m of MISSIONS) {
+      const s = missionScenario(m);
+      expect(createScenarioMarket(s, s.seed).clock.now, m.id).toBe(MISSION_START_MS);
+      expect(new MarketFeed(createScenarioMarket(s, s.seed), s.seed).frame().time, m.id).toBe(MISSION_START_MS);
+    }
+    expect(MISSION_START_MS).toBe(WARMUP_TICKS * 100);
+  });
+
+  it("gives evidence for every headline of an event mission, in the order they land; the execution mission has none", () => {
+    for (const m of MISSIONS) {
+      if (m.kind === "event") expect(m.evidence.map((e) => e.code)).toEqual(schedule(m).map((h) => h.code));
+      else expect([m.evidence, schedule(m)]).toEqual([[], []]);
+    }
+  });
+
+  it("has evidence whose arithmetic gives the engine's own fair-value change, to within 0.0001, with no rounding", () => {
+    // Each figure is the arithmetic a student does with the mission's facts (the numbers in the facts).
+    const fromEvidence: Record<string, number[]> = {
+      "fed-surprise": [-((0.75 - 0.25) / 0.25) * 0.015],
+      fraud: [7.52 / 8 - 1],
+      "earnings-miss": [1.95 / 2 - 1, 7.35 / 7.5 - 1],
+      whipsaw: [7.72 / 8 - 1, 8.36 / 8 - 1],
+    };
+    expect(Object.keys(fromEvidence).sort()).toEqual(MISSIONS.filter((m) => m.kind === "event").map((m) => m.id).sort());
+    for (const [id, expected] of Object.entries(fromEvidence)) {
+      const actual = schedule(missionById(id)!).map((h) => h.fairValuePct);
+      expect(actual).toHaveLength(expected.length);
+      expected.forEach((x, i) => expect(Math.abs(x - actual[i]), `${id} #${i}: evidence ${x}, engine ${actual[i]}`).toBeLessThan(0.0001));
+    }
+  });
+
+  it("states the numbers it uses in its facts (the arithmetic above is not invented)", () => {
+    const text = (id: string) => missionById(id)!.evidence.flatMap((e) => e.facts).join(" ");
+    for (const n of ["+0.25", "+0.75", "1.5%"]) expect(text("fed-surprise")).toContain(n);
+    for (const n of ["$8.00", "$7.52"]) expect(text("fraud")).toContain(n);
+    for (const n of ["$2.00", "$1.95", "$7.50", "$7.35"]) expect(text("earnings-miss")).toContain(n);
+    for (const n of ["$8.00", "$7.72", "$8.36"]) expect(text("whipsaw")).toContain(n);
+  });
+});
+
+describe("the live mission feed never states fair value (D-098)", () => {
+  it("hides it in every line each mission's own market produces on its seed", () => {
+    for (const m of MISSIONS) {
+      const scenario = missionScenario(m);
+      const feed = new MarketFeed(createScenarioMarket(scenario, scenario.seed), scenario.seed);
+      const chat: ChatMessage[] = [];
+      const headlines: FrameHeadline[] = [];
+      for (let t = 0; t < scenario.durationSec * 10; t += 50) {
+        feed.advance(50);
+        const f = feed.frame();
+        chat.push(...f.chat);
+        headlines.push(...f.headlines);
+      }
+      expect(headlines.map((h) => h.code), m.id).toEqual(schedule(m).map((h) => h.code));
+      const fairDollars = [...new Set(feed.sim.shocks.flatMap((s) => [s.fairValueAfter, s.fairValueBefore]))].map((c) => (c / 100).toFixed(2));
+      const lines = chat.map((c) => missionFeedLine(c, headlines));
+      expect(chat.length, m.id).toBeGreaterThan(0);
+      // Not vacuous: the narrator's own lines do state fair value in every event mission.
+      if (m.kind === "event") expect(chat.some((c) => /fair value/.test(c.text)), m.id).toBe(true);
+      for (const line of lines) {
+        expect(line, m.id).not.toMatch(/fair value|price MLAB at/i);
+        for (const d of fairDollars) expect(line, m.id).not.toContain(d);
+      }
+      // A headline reads as the news itself.
+      for (const h of schedule(m)) expect(lines, m.id).toContain(`${h.code} · ${h.headline}`);
+    }
+  }, 60_000);
+
+  it("strips the figure and leaves the rest of a line as it was", () => {
+    expect(hideFairValue("Value traders bought the overshoot: MLAB back to $175.47, fair value $175.90.")).toBe("Value traders bought the overshoot: MLAB back to $175.47.");
+    expect(hideFairValue("Panic selling has started: 2 of 20 panic sellers triggered.")).toBe("Panic selling has started: 2 of 20 panic sellers triggered.");
+  });
+});
+
+describe("parseEstimate (D-098)", () => {
+  it("reads a signed percent, with or without the sign and the % mark, within ±15", () => {
+    expect(["-6", "−6.0%", "+4.5", " 0 ", "15", "-15.0"].map(parseEstimate)).toEqual([-6, -6, 4.5, 0, 15, -15]);
+    expect(["", "abc", "15.1", "-16", "1e1", "6-", "--6", "Infinity"].map(parseEstimate)).toEqual([null, null, null, null, null, null, null, null]);
+  });
+});

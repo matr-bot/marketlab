@@ -20,11 +20,18 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   `npm run bench`
 
 ## What this is
-MarketLab is an AI-native market laboratory for learning how markets and trading strategies
-actually work. A crowd of simulated traders trades stocks in a real limit order book. Prices are
-NOT scripted or drawn by a formula — they emerge from agents trading.
+MarketLab is an event-driven investing simulator (D-098): read the news, value the stock, and trade
+the panic in a live market where your own orders move the price. A crowd of simulated traders
+trades in a real limit order book. Prices are NOT scripted or drawn by a formula — they emerge from
+agents trading.
 
-Users can:
+The product is the **missions** (`/mission/<id>`): the market holds before each headline, the
+student sets a fair value from the evidence an analyst would have, trades the gap between price
+and value against the crowd, and gets a debrief that scores valuation, trading against value and
+execution, then reveals fair value beside the price. The full **Pro terminal** (`/terminal`) stays
+one click away for open labs.
+
+In the Pro terminal, users can:
 1. Type any news headline ("Fed surprise hike 75bps") → AI converts it into structured parameter
    changes → agents react → the market moves.
 2. Describe a trading strategy in plain English → AI converts it into a validated rule spec →
@@ -37,23 +44,28 @@ It is a teaching/experimentation tool. It does NOT predict real markets and does
 money.
 
 ## Product promise
-"Learn how markets really work — the way traders and quants see them." Users should feel: "this
-is helping me get into finance / become a quant."
+"Trade the news before the crowd does." Users should feel: "this is how an analyst at an
+event-driven fund actually thinks: what is it worth, how far did the crowd overshoot, and what
+did my own trading cost?"
 
 Founder story for the pitch: an accounting student who wants to work at a hedge fund found
 nothing that taught how markets actually work, so he built the market itself and made it teach.
 
 ## Positioning
 - Target user: college finance/economics professors, trading labs, investment clubs, and
-  students interested in quant/hedge fund careers. (Say "college students", never "kids".)
-- MarketLab is the bridge between learning finance conceptually and coding quant strategies on
-  platforms like QuantConnect or WorldQuant BRAIN.
-- Pitch line: "Bloomberg shows students what markets did. QuantConnect teaches students to code
-  strategies. MarketLab lets students experiment with how markets work before they can code —
-  then exposes the math and code behind every experiment."
-- Differentiators vs no-code trading tools (Composer, Capitalise.ai) and backtesters:
-  (1) the user's own orders move the price (market impact), (2) arbitrary counterfactual events,
-  (3) glass-box teaching of rules, formulas and code.
+  students preparing for investing careers (event-driven funds, research, trading). (Say "college
+  students", never "kids".)
+- Event-driven investing, taught by doing (D-098): each mission is a real kind of market event
+  (a Fed surprise, an accounting fraud, a miss and a guidance cut, a downgrade then a beat, a large
+  order to execute quietly). Missions are seeded, so a whole class gets the same market and
+  comparable scores; they double as ready-made assignments.
+- Pitch line: "Investing is taught with finished charts. Paper trading replays prices that ignore
+  you; a chatbot can explain a panic but cannot put you inside one. MarketLab makes you value the
+  news while it lands, then trade against a crowd your own orders move."
+- Differentiators vs paper trading, chatbots and backtesters: (1) the user's own orders move the
+  price (market impact), (2) the market holds on the headline so the student values it before the
+  crowd reacts, then reveals the true fair value, (3) every move is explained from logged fills
+  (who sold, who bought), (4) glass-box teaching of rules, formulas and code in the Pro terminal.
 
 ## Contest context
 Busch School AI Vibe Coding Contest ("How Crazy Can You Get?"). Judges are software engineers:
@@ -323,17 +335,21 @@ Stretch: Cholesky decomposition for correlated multi-stock moves.
 - Full-screen glass box for the user's strategy: English → rules → formulas → Python (Python
   generated from templates, never by the LLM).
 
-## Missions (structured learning)
-Each mission = preset scenario + goal + user attempt + debrief + a line connecting it to real
-finance careers. Missions double as ready-made professor assignments. Contest build: cut unless
-ahead of the roadmap (Mission 5 first, then 1 and 3). The rest come after the contest.
-1. Make your first trade — order book and price formation (every trading role)
-2. Be the market maker — spreads, liquidity, inventory risk (market-making firms)
-3. Survive the headline — news, fair value, overreaction (event-driven funds)
-4. Stop the crash, or cause it — cascades, liquidity spirals (risk management)
-5. Buy 50,000 shares quietly — market impact, slippage, TWAP (bank execution traders)
-6. Build your first strategy — hypothesis → rules → test (quant researcher)
-7. Skill or luck? — overfitting, multi-seed testing, Sharpe (quant researcher / PM)
+## Missions (the product, D-098)
+A mission (`src/lib/missions.ts`) = an existing scenario + an investor's framing (setup, objective,
+lesson) + for each headline the evidence an analyst would have + a scored debrief. Never cut.
+Rules:
+- The evidence's arithmetic gives exactly the scenario's fair-value change (to 0.0001;
+  `missions.test.ts`): the answer key is the scenario's own shock, never a second number.
+- The worker holds the market one tick before each headline (`holdAt`, checked every tick), so no
+  agent trades on the news before the student has valued it. The dialog's headline comes from the
+  mission's schedule. Fair value never appears in the live mission feed; the debrief reveals it.
+- Scores come only from the run's frames (`missionScore.ts`): valuation 40, trading against fair
+  value 40, execution 20; the execution mission scores completion 50 and cost 50.
+- MLAB stays an unnamed fictional company (no company name that could be real).
+Shipped (D-098): Fed surprise, Accounting fraud, Miss then a guidance cut, Downgrade then a beat,
+Buy 50,000 quietly. Next: Mission 6 "Alt-data edge" (D-099, `docs/design-v2-spec.md`). Later
+ideas: be the market maker; stop the crash or cause it; skill or luck (multi-seed testing).
 
 ## Data
 - Historical daily prices for a few tickers (index ETF, NVDA, AAPL, etc.) bundled as static
@@ -386,7 +402,7 @@ New priority: everything visible. The engine is strong; judges can only grade wh
 - **Thu 10/22:** tuning; `EXR` ✅ done early. Open items in docs/LATER.md (GP trade markers, EXR
   subtotals by source, the live strategy-prompt check).
 - **Fri 10/23:** feature freeze, bug bash, demo script, backup video.
-- **Cut unless ahead:** momentum, whale, missions, full depth view, realism panel, Learn/Pro,
+- **Cut unless ahead:** momentum, whale, full depth view, realism panel, Learn/Pro,
   rewind, what-if, `ASK`, shortcut strip.
 - **If time:** Sharpe and max drawdown in `EXR` (they exist for the strategy, in STRAT and the glass
   box); a Limit Up–Limit Down band (±5% around the
@@ -394,8 +410,8 @@ New priority: everything visible. The engine is strong; judges can only grade wh
   pause), with CEO as the halt demo (D-051). When it is built, check FED on the demo seed (187) so
   the main demo never halts unexpectedly.
 
-Never cut: the market moving on screen, the headline reaction, "who moved the price?", the
-strategy agent + glass box, the execution report.
+Never cut: the missions (D-098), the market moving on screen, the headline reaction, "who moved the
+price?", the strategy agent + glass box, the execution report.
 
 ### Daily process
 - One short plan per day. Build, then one Codex review at the end of the day.

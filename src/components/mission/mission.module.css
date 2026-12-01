@@ -1,0 +1,751 @@
+/* Missions (D-098). Design v2 only: tokens from tokens.ts, Plex Sans for words, Plex Mono for numbers,
+   the type scale 11 / 13 / 15 / 22 (56 for the grade), sharp corners, a 4px grid, tone instead of boxes.
+   One amber element: the ticket's Send (`.sendBtn`). Every other action is outlined or a chip. */
+
+.page {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--data);
+  font-family: var(--font-sans);
+  font-size: var(--fs-data);
+  line-height: 1.5;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.dim {
+  color: var(--label);
+}
+
+.up {
+  color: var(--up);
+}
+
+.down {
+  color: var(--down);
+}
+
+.label {
+  display: block;
+  font-size: var(--fs-label);
+  color: var(--label);
+}
+
+.prose {
+  font-size: var(--fs-body);
+  line-height: 1.55;
+}
+
+/* ---------- top bar ---------- */
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 16px;
+  background: var(--panel-bg);
+}
+
+.brand {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--data);
+  text-decoration: none;
+}
+
+.crumb {
+  color: var(--label);
+}
+
+.crumb a {
+  color: var(--label);
+  text-decoration: none;
+}
+
+.crumb a:hover {
+  color: var(--data);
+}
+
+.simTag {
+  font-size: var(--fs-label);
+  color: var(--label);
+  background: var(--raised);
+  padding: 0 4px;
+}
+
+.controls {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.clock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 220px;
+}
+
+.track {
+  position: relative;
+  display: block;
+  flex: 1;
+  height: 4px;
+  min-width: 80px;
+  background: var(--raised);
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--label);
+}
+
+/* ---------- buttons ---------- */
+
+/* The outlined action (SECONDARY_BUTTON, D-069): every important action that is not Send. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  background: transparent;
+  border: 1px solid var(--data);
+  border-radius: 0;
+  color: var(--data);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.action:hover {
+  background: var(--raised);
+}
+
+.action:disabled {
+  border-color: var(--border);
+  color: var(--disabled);
+  cursor: not-allowed;
+  background: transparent;
+}
+
+/* A quiet text button: hover is a tonal fill (spec step B). */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 8px;
+  background: transparent;
+  border: 0;
+  color: var(--label);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip:hover,
+.chip[aria-pressed="true"] {
+  background: var(--raised);
+  color: var(--data);
+}
+
+/* The one primary action on the screen: Send. */
+.sendBtn {
+  width: 100%;
+  height: 32px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: var(--bg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sendBtn:disabled {
+  background: var(--raised);
+  border-color: var(--raised);
+  color: var(--disabled);
+  cursor: not-allowed;
+}
+
+.segmented {
+  display: inline-flex;
+}
+
+.segmented button {
+  height: 28px;
+  padding: 0 8px;
+  background: transparent;
+  border: 0;
+  color: var(--label);
+  font: inherit;
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--raised);
+  color: var(--data);
+}
+
+/* ---------- brief ---------- */
+
+.brief {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
+  gap: 2px;
+  max-width: 1120px;
+  margin: 32px auto;
+}
+
+.briefMain,
+.company {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 24px;
+  background: var(--panel-bg);
+}
+
+.title {
+  font-size: var(--fs-hero);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.objective {
+  padding: 12px 16px;
+  background: var(--raised);
+}
+
+.steps {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+}
+
+.steps b,
+.crowd b {
+  font-weight: 500;
+}
+
+.crowd {
+  display: grid;
+  gap: 4px;
+  padding-left: 16px;
+}
+
+/* ---------- live ---------- */
+
+.opening {
+  padding: 120px 24px;
+  text-align: center;
+  color: var(--label);
+}
+
+.live {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 2px;
+  min-height: calc(100vh - 48px);
+}
+
+.main,
+.side {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  min-width: 0;
+}
+
+.card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 12px;
+  background: var(--panel-bg);
+}
+
+.quote {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-hero);
+  font-weight: 600;
+}
+
+.price span {
+  font-size: var(--fs-data);
+  font-weight: 400;
+}
+
+.stats {
+  display: flex;
+  gap: 24px;
+}
+
+.stats dd,
+.kv dd {
+  font-family: var(--font-mono);
+}
+
+.chartWrap {
+  position: relative;
+  padding: 8px 0;
+  background: var(--panel-bg);
+}
+
+.chartBox {
+  width: 100%;
+  overflow: hidden;
+}
+
+.chartSvg {
+  display: block;
+}
+
+.chartPre {
+  fill: var(--raised);
+}
+
+.chartGrid {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+
+.chartAxis {
+  fill: var(--label);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+}
+
+.chartMarker {
+  stroke: var(--label);
+  stroke-width: 1;
+}
+
+.chartMarkerText {
+  fill: var(--data);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+}
+
+.chartLine {
+  fill: none;
+  stroke: var(--data);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.chartFair {
+  fill: none;
+  stroke: var(--fair);
+  stroke-width: 1.5;
+}
+
+/* The student's value: a solid gray level (only the terminal's last-price line and crosshair are dashed, D-079). */
+.chartEstimate {
+  stroke: var(--label);
+  stroke-width: 1;
+}
+
+.chartEstimateText {
+  fill: var(--label);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+}
+
+.chartLastBox {
+  fill: var(--data);
+}
+
+.chartLastText {
+  fill: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+}
+
+.fillBuy {
+  fill: var(--up);
+}
+
+.fillSell {
+  fill: var(--down);
+}
+
+.pausedTag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 0 4px;
+  background: var(--alert);
+  color: var(--alert-fg);
+  font-size: var(--fs-label);
+}
+
+.feed ol {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.feed li {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 8px;
+}
+
+/* The one-sentence empty state spans both columns. */
+.feed li.feedEmpty {
+  grid-column: 1 / -1;
+  display: block;
+}
+
+.feed li[data-kind="headline"] span:last-child {
+  font-weight: 500;
+}
+
+.feedTime {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--label);
+}
+
+.timeline {
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+
+.timeline li {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 8px;
+  background: var(--bg);
+  color: var(--label);
+}
+
+.timeline li[data-state="now"] {
+  background: var(--raised);
+  color: var(--data);
+}
+
+.timeline li[data-state="done"] {
+  color: var(--data);
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--data);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kv {
+  display: grid;
+  gap: 4px;
+}
+
+.kv div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.kv dt {
+  color: var(--label);
+}
+
+.proLink {
+  color: var(--label);
+  text-decoration: none;
+}
+
+.proLink:hover {
+  color: var(--data);
+}
+
+/* ---------- ticket ---------- */
+
+.sideToggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+.sideToggle button {
+  height: 32px;
+  background: var(--bg);
+  border: 0;
+  color: var(--label);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sideToggle button[data-side="buy"][aria-pressed="true"] {
+  background: var(--up-tint);
+  color: var(--up);
+}
+
+.sideToggle button[data-side="sell"][aria-pressed="true"] {
+  background: var(--down-tint);
+  color: var(--down);
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+.input {
+  height: 32px;
+  padding: 0 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--data);
+  font-family: var(--font-mono);
+  font-size: var(--fs-data);
+  text-align: right;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--data);
+}
+
+.chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+}
+
+.chips .chip {
+  justify-content: center;
+  font-family: var(--font-mono);
+  background: var(--bg);
+}
+
+.summary {
+  min-height: 40px;
+  color: var(--label);
+}
+
+.message {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+}
+
+/* ---------- estimate dialog ---------- */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--scrim);
+}
+
+.dialog {
+  width: min(520px, 100%);
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+}
+
+.breaking {
+  justify-self: start;
+  padding: 0 4px;
+  background: var(--alert);
+  color: var(--alert-fg);
+  font-size: var(--fs-label);
+}
+
+.headline {
+  font-size: var(--fs-hero);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.evidence {
+  display: grid;
+  gap: 4px;
+  padding: 12px 12px 12px 28px;
+  background: var(--bg);
+}
+
+.estimateRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.estimateInput {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.estimateInput .input {
+  width: 96px;
+}
+
+.slider {
+  width: 100%;
+  accent-color: var(--data);
+}
+
+.error {
+  color: var(--down);
+}
+
+/* ---------- debrief ---------- */
+
+.debrief {
+  display: grid;
+  gap: 2px;
+  max-width: 1200px;
+  margin: 24px auto;
+}
+
+.scoreHead {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 24px;
+  align-items: center;
+  padding: 20px;
+  background: var(--panel-bg);
+}
+
+.grade {
+  width: 104px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-display);
+  font-weight: 600;
+}
+
+.grade[data-grade="A"],
+.grade[data-grade="B"] {
+  color: var(--up);
+}
+
+.grade[data-grade="D"],
+.grade[data-grade="F"] {
+  color: var(--down);
+}
+
+.score {
+  font-family: var(--font-mono);
+  font-size: var(--fs-hero);
+  font-weight: 600;
+}
+
+.scoreActions {
+  display: grid;
+  gap: 4px;
+  justify-items: stretch;
+}
+
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 2px;
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  color: var(--label);
+}
+
+.legend span::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 0;
+  margin-right: 4px;
+  vertical-align: middle;
+  border-top: 2px solid var(--data);
+}
+
+.legend span[data-k="fair"]::before {
+  border-top-color: var(--fair);
+}
+
+.legend span[data-k="you"]::before {
+  border-top: 1px solid var(--label);
+}
+
+.legend span[data-k="fills"]::before {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  background: var(--up);
+}
+
+.debriefGrid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 2px;
+}
+
+.story + .story {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.story ul {
+  display: grid;
+  gap: 4px;
+  padding-left: 16px;
+}
+
+@media (max-width: 960px) {
+  .brief,
+  .live,
+  .debriefGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scoreHead {
+    grid-template-columns: auto 1fr;
+  }
+
+  .controls {
+    margin-left: 0;
+    width: 100%;
+  }
+}

@@ -31,6 +31,8 @@ function rules(css: string): Array<[string, string]> {
 const ACCENT_ALLOWED: Record<string, readonly string[]> = {
   "components/Panel.module.css": [".active"],
   "components/terminal/terminal.module.css": [".sendBtn"],
+  // The mission ticket's Send (D-098): the same one primary action, on the mission screen.
+  "components/mission/mission.module.css": [".sendBtn"],
 };
 
 describe("color tokens (D-068)", () => {
@@ -146,6 +148,11 @@ describe("color tokens (D-068)", () => {
         .map(([sel]) => `${rel(p)} ${sel}`),
     );
     expect(loud).toEqual([]);
+  });
+
+  it("draws fair value's color only in the mission stylesheet (D-098)", () => {
+    const users = UI.filter((p) => rel(p) !== TOKEN_FILE && /var\(--fair\)|TOKENS\.fair\b/.test(readFileSync(p, "utf8"))).map(rel);
+    expect(users).toEqual(["components/mission/mission.module.css"]);
   });
 
   it("has no filled white button: nothing uses the data color as a background (D-069)", () => {

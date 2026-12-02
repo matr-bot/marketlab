@@ -40,7 +40,7 @@ test("fraud: held before the headline, value it, trade it, get scored", async ({
   await expect(dialog).toBeHidden();
   // Released: the headline lands and the feed reads it as the news itself, never with fair value.
   await expect(page.getByTestId("mission-feed")).toContainText("FRAUD · CEO arrested for accounting fraud", { timeout: 10_000 });
-  await expect(page.getByTestId("mission-chart").locator("text", { hasText: "your value" })).toHaveCount(1);
+  await expect(page.getByTestId("mission-chart").getByTestId("chart-value-tag")).toHaveText("175.73"); // the student's value: a tag at the right edge (D-101)
 
   await page.getByRole("button", { name: "1K" }).click();
   await page.getByTestId("mission-send").click();
@@ -55,6 +55,11 @@ test("fraud: held before the headline, value it, trade it, get scored", async ({
   await expect(page.getByText("The reveal: price against fair value")).toBeVisible();
   await expect(page.getByTestId("chart-fair")).toHaveCount(1);
   await expect(page.getByTestId("debrief")).toContainText(/Fair value moved −6\.0%/);
+  // The low the debrief names is drawn: the chart's low–high band reaches it (D-101).
+  // "bottomed at X" after an overshoot, "fell only to X" before one: either way X is the window's lowest low.
+  const bottom = (await page.getByTestId("debrief").textContent())!.match(/(?:bottomed at|fell only to) ([\d,.]+)/)?.[1];
+  expect(bottom, "the fraud debrief names the low").toBeDefined();
+  await expect(page.getByTestId("debrief").getByTestId("chart-range")).toHaveAttribute("data-low", String(Math.round(Number(bottom!.replace(/,/g, "")) * 100)));
   expect(errors).toEqual([]);
 });
 

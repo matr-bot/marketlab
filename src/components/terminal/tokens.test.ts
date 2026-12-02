@@ -150,9 +150,11 @@ describe("color tokens (D-068)", () => {
     expect(loud).toEqual([]);
   });
 
-  it("draws fair value's color only in the mission stylesheet (D-098)", () => {
-    const users = UI.filter((p) => rel(p) !== TOKEN_FILE && /var\(--fair\)|TOKENS\.fair\b/.test(readFileSync(p, "utf8"))).map(rel);
-    expect(users).toEqual(["components/mission/mission.module.css"]);
+  it("draws fair value's and the student's value's colors only in the mission stylesheet (D-098, D-101)", () => {
+    for (const token of ["fair", "estimate"]) {
+      const users = UI.filter((p) => rel(p) !== TOKEN_FILE && new RegExp(`var\\(--${token}\\)|TOKENS\\.${token}\\b`).test(readFileSync(p, "utf8"))).map(rel);
+      expect(users, token).toEqual(["components/mission/mission.module.css"]);
+    }
   });
 
   it("has no filled white button: nothing uses the data color as a background (D-069)", () => {

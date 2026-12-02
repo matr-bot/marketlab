@@ -2856,3 +2856,29 @@ motion rule names the one fade.
   - six mission links;
   - the proof numbers equal `proof.json`, with the Pro terminal link.
 - `noFigures.test.ts` covers the new Figure component.
+
+## D-101 · Mission charts show the overshoot; review fixes before merging
+
+From an end-to-end review of the landing and the fraud mission on localhost.
+
+- **The low–high band.** The line drew 10 s closes, so the debrief's "bottomed at 172.20, 2.1% below
+  fair value" could fall inside a candle and never show.
+  - Each candle's low–high range is now a faint band (`border` tone) behind the close line, in the
+    live chart, the debrief and Figure 1.
+  - The geometry is pure (`src/lib/chartGeometry.ts`) and tested: the band's minimum is the window's
+    lowest low. On the fraud mission's own market it reaches the low the debrief names, which the
+    close line alone does not.
+  - The e2e checks that the drawn low (`data-low`) equals the price the debrief names.
+- **The student's value.**
+  - A solid line in its own muted color: the new `estimate` token, `#B48EAD`. Like `fair`, it is used
+    only in the mission stylesheet, and a test keeps it there.
+  - Its label is a tag at the right edge, like the last-price tag, and it moves clear of that tag. An
+    axis price under either tag is not drawn, and no text sits on the lines.
+- **Minimum vertical range.** Charts never draw less than ±0.5% of the price (`MIN_RANGE`), centred on
+  the data, so a 10¢ wobble in a calm market stays small. Real moves are drawn at their own size.
+  This replaces the fixed 40¢ minimum.
+- **No empty strip under the mission top bar.** The brief and the debrief had a 24–32px band of page
+  under the top bar. The page is now a grid with the 2px gutter as its gap, so content starts one
+  gutter below the bar, as in the live screen.
+- **CI.** `f644bb6`'s checks were green (`browser-determinism` was still running when this was
+  committed).

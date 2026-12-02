@@ -2,7 +2,12 @@
    the type scale 11 / 13 / 15 / 22 (56 for the grade), sharp corners, a 4px grid, tone instead of boxes.
    One amber element: the ticket's Send (`.sendBtn`). Every other action is outlined or a chip. */
 
+/* The top bar, then the content one 2px gutter below it (D-101): no empty strip of page under the bar. */
 .page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 2px;
   min-height: 100vh;
   background: var(--bg);
   color: var(--data);
@@ -202,8 +207,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
   gap: 2px;
+  width: 100%;
   max-width: 1120px;
-  margin: 32px auto;
+  margin: 0 auto 32px;
 }
 
 .briefMain,
@@ -366,23 +372,27 @@
   font-size: var(--fs-label);
 }
 
-/* The student's value: a solid gray level (only the terminal's last-price line and crosshair are dashed, D-079). */
+/* Each candle's low–high range, a faint band behind the close line (D-101): an overshoot inside a candle stays visible. */
+.chartRange {
+  fill: var(--border);
+}
+
+/* The student's value: a solid level in its own muted color, labelled by a tag at the right edge (D-101).
+   Only the terminal's last-price line and crosshair are dashed (D-079). */
 .chartEstimate {
-  stroke: var(--label);
+  stroke: var(--estimate);
   stroke-width: 1;
 }
 
-.chartEstimateText {
-  fill: var(--label);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
+.chartValueBox {
+  fill: var(--estimate);
 }
 
 .chartLastBox {
   fill: var(--data);
 }
 
-.chartLastText {
+.chartTagText {
   fill: var(--bg);
   font-family: var(--font-mono);
   font-size: var(--fs-label);
@@ -639,8 +649,9 @@
 .debrief {
   display: grid;
   gap: 2px;
+  width: 100%;
   max-width: 1200px;
-  margin: 24px auto;
+  margin: 0 auto 24px;
 }
 
 .scoreHead {
@@ -712,7 +723,7 @@
 }
 
 .legend span[data-k="you"]::before {
-  border-top: 1px solid var(--label);
+  border-top: 2px solid var(--estimate);
 }
 
 .legend span[data-k="fills"]::before {

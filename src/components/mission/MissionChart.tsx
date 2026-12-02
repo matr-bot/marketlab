@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import type { Candle } from "@/engine/feed";
+import { chartGeometry } from "@/lib/chartGeometry";
 import { formatPrice } from "@/lib/format";
 import styles from "./mission.module.css";
 
@@ -84,14 +85,8 @@ export function MissionChart({
 
   const x1 = Math.max(endTime, now);
   const x0 = startTime - preMs(startTime, x1);
-  const shown = candles.filter((c) => c.start >= x0 && c.start <= x1);
-  const points = shown.map((c) => ({ t: c.start + candleMs / 2, v: c.close }));
-  const values = [...shown.flatMap((c) => [c.low, c.high]), ...estimates.map((e) => e.cents), ...fair.map((f) => f.cents), ...fills.map((f) => f.cents)];
-  const lo = values.length > 0 ? Math.min(...values) : 0;
-  const hi = values.length > 0 ? Math.max(...values) : 1;
-  const span = Math.max(hi - lo, 40); // at least 40¢ of range, so a calm market is not drawn as a storm
-  const yLo = lo - span * 0.08;
-  const yHi = hi + span * 0.08;
+  // Scale, closes and each candle's low–high range (D-101): the band shows an overshoot that happened inside a candle.
+  const { points, band, yLo, yHi } = chartGeometry(candles, candleMs, x0, x1, [...estimates.map((e) => e.cents), ...fair.map((f) => f.cents), ...fills.map((f) => f.cents)]);
 
   const innerW = width - PAD.left - PAD.right;
   const innerH = height - PAD.top - PAD.bottom;
@@ -100,6 +95,7 @@ export function MissionChart({
   const line = (pts: readonly { t: number; v: number }[]) => pts.map((p, i) => `${i === 0 ? "M" : "L"}${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join("");
 
   const path = line(points);
+  const rangePath = band.length === 0 ? "" : `${line(band.map((b) => ({ t: b.t, v: b.hi })))}${band.map((b) => `L${X(b.t).toFixed(1)},${Y(b.lo).toFixed(1)}`).reverse().join("")}Z`;
   const fairPath = line(fair.map((f) => ({ t: f.time, v: f.cents })));
   const last = points.at(-1);
   const step = [5, 10, 25, 50, 100, 200, 250, 500, 1000].find((s) => s >= (yHi - yLo) / 4) ?? 2000;
@@ -109,10 +105,15 @@ export function MissionChart({
   const timeTicks: number[] = [];
   for (let t = startTime; t <= x1; t += tStep) timeTicks.push(t);
   const levels = estimates.map((e, i) => ({ ...e, to: i + 1 < estimates.length ? estimates[i + 1].from : x1 }));
-  // Labels never collide with the last-price tag (D-100): an axis price it would cover is not drawn, and a
-  // "your value" label that would run into it sits below its line instead of above.
-  const LABEL_H = 14;
-  const nearTag = (y: number) => last !== undefined && Math.abs(y - Y(last.v)) < LABEL_H;
+
+  // Tags at the right edge (D-101): the last price, and the student's current value in its own color. The
+  // value's tag moves clear of the price's; an axis price under either tag is not drawn; nothing sits on the lines.
+  const TAG_H = 20;
+  const lastY = last === undefined ? null : Y(last.v);
+  const current = levels.at(-1);
+  let valueY = current === undefined ? null : Y(current.cents);
+  if (valueY !== null && lastY !== null && Math.abs(valueY - lastY) < TAG_H) valueY = lastY + (valueY >= lastY ? TAG_H : -TAG_H);
+  const underTag = (y: number) => [lastY, valueY].some((t) => t !== null && Math.abs(y - t) < TAG_H * 0.7);
   const lastFair = fair.at(-1);
 
   return (
@@ -122,7 +123,7 @@ export function MissionChart({
         {ticks.map((v) => (
           <g key={v}>
             <line x1={PAD.left} x2={PAD.left + innerW} y1={Y(v)} y2={Y(v)} className={styles.chartGrid} />
-            {!nearTag(Y(v)) && (
+            {!underTag(Y(v)) && (
               <text x={width - PAD.right + 8} y={Y(v) + 4} className={styles.chartAxis}>
                 {formatPrice(v)}
               </text>
@@ -142,28 +143,32 @@ export function MissionChart({
             </text>
           </g>
         ))}
+        {rangePath !== "" && <path d={rangePath} className={styles.chartRange} data-testid="chart-range" data-low={Math.min(...band.map((b) => b.lo))} data-high={Math.max(...band.map((b) => b.hi))} />}
         {fairPath !== "" && <path d={fairPath} className={styles.chartFair} data-testid="chart-fair" />}
         {fairLabel !== undefined && lastFair !== undefined && (
-          <text x={X(lastFair.time) - 4} y={Y(lastFair.cents) + (Y(lastFair.cents) - (last === undefined ? 0 : Y(last.v)) >= 0 ? LABEL_H : -6)} textAnchor="end" className={styles.chartFairText} data-testid="chart-fair-label">
+          <text x={X(lastFair.time) - 4} y={Y(lastFair.cents) + (lastY === null || Y(lastFair.cents) >= lastY ? 14 : -6)} textAnchor="end" className={styles.chartFairText} data-testid="chart-fair-label">
             {fairLabel}
           </text>
         )}
-        <path d={path} className={styles.chartLine} />
         {levels.map((l) => (
-          <g key={l.from} data-testid="chart-estimate">
-            <line x1={X(l.from)} x2={X(l.to)} y1={Y(l.cents)} y2={Y(l.cents)} className={styles.chartEstimate} />
-            <text x={X(l.from) + 4} y={nearTag(Y(l.cents) - 4) || Y(l.cents) - LABEL_H < PAD.top ? Y(l.cents) + LABEL_H : Y(l.cents) - 4} className={styles.chartEstimateText}>
-              your value {formatPrice(l.cents)}
-            </text>
-          </g>
+          <line key={l.from} x1={X(l.from)} x2={X(l.to)} y1={Y(l.cents)} y2={Y(l.cents)} className={styles.chartEstimate} data-testid="chart-estimate" />
         ))}
+        <path d={path} className={styles.chartLine} />
         {fills.map((f, i) => (
           <circle key={i} cx={X(f.time)} cy={Y(f.cents)} r={4} className={f.side === "buy" ? styles.fillBuy : styles.fillSell} />
         ))}
-        {last !== undefined && (
+        {current !== undefined && valueY !== null && (
+          <g data-testid="chart-value-tag">
+            <rect x={width - PAD.right + 2} y={valueY - 10} width={PAD.right - 4} height={20} className={styles.chartValueBox} />
+            <text x={width - PAD.right + 8} y={valueY + 4} className={styles.chartTagText}>
+              {formatPrice(current.cents)}
+            </text>
+          </g>
+        )}
+        {last !== undefined && lastY !== null && (
           <g>
-            <rect x={width - PAD.right + 2} y={Y(last.v) - 10} width={PAD.right - 4} height={20} className={styles.chartLastBox} />
-            <text x={width - PAD.right + 8} y={Y(last.v) + 4} className={styles.chartLastText}>
+            <rect x={width - PAD.right + 2} y={lastY - 10} width={PAD.right - 4} height={20} className={styles.chartLastBox} />
+            <text x={width - PAD.right + 8} y={lastY + 4} className={styles.chartTagText}>
               {formatPrice(last.v)}
             </text>
           </g>

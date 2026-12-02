@@ -15,6 +15,7 @@
  * - `alert`: the PAUSED badge. Deliberately not `down`, so it never reads as a falling price.
  * - `fair` (D-098): fair value in a mission's debrief, its line and its legend only. The one cool color,
  *   so it never reads as up, down or the accent.
+ * - `estimate` (D-101): the student's own value on a mission chart, its line, tag and legend only.
  */
 export const TOKENS = {
   /** The gutter between panels, and the page behind them. */
@@ -62,6 +63,8 @@ export const TOKENS = {
   paperDown: "#B23A32",
   /** Fair value in the mission debrief (D-098). */
   fair: "#7FA7E8",
+  /** The student's own value on a mission chart (D-101): muted, and unlike price (white), fair value (blue), up, down or the accent. */
+  estimate: "#B48EAD",
 } as const;
 
 export type Token = keyof typeof TOKENS;

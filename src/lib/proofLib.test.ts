@@ -29,7 +29,18 @@ describe("proof numbers are computed from reports (D-085)", () => {
     expect(crossPlatformVerdict(ok.slice(1))).toBe("pending"); // a job missing
     expect(crossPlatformVerdict(ok.map((r, i) => (i === 2 ? { ...r, status: "in_progress", conclusion: null } : r)))).toBe("pending");
     expect(crossPlatformVerdict(ok.map((r, i) => (i === 4 ? { ...r, conclusion: "failure" } : r)))).toBe("failed");
-    expect(crossPlatformVerdict([...ok.slice(0, 4), { name: "browser-determinism", status: "completed", conclusion: "cancelled" }])).toBe("failed");
+    expect(crossPlatformVerdict(ok.map((r, i) => (i === 4 ? { ...r, conclusion: "timed_out" } : r)))).toBe("failed");
+  });
+
+  it("a cancelled job neither blocks the build nor earns the cross-platform claim (D-103)", () => {
+    const ok = CROSS_PLATFORM_JOBS.map((name) => ({ name, status: "completed", conclusion: "success" }));
+    const cancelled = ok.map((r) => (r.name === "determinism (macos-latest, 22)" ? { ...r, conclusion: "cancelled" } : r));
+    expect(crossPlatformVerdict(cancelled)).toBe("incomplete");
+    // Still waits while another job runs, and a real failure still blocks, whatever was cancelled.
+    expect(crossPlatformVerdict(cancelled.map((r) => (r.name === "browser-determinism" ? { ...r, status: "in_progress", conclusion: null } : r)))).toBe("pending");
+    expect(crossPlatformVerdict(cancelled.map((r) => (r.name === "browser-determinism" ? { ...r, conclusion: "failure" } : r)))).toBe("failed");
+    // A rerun that passed is listed first and decides.
+    expect(crossPlatformVerdict([{ name: "determinism (macos-latest, 22)", status: "completed", conclusion: "success" }, ...cancelled])).toBe("passed");
   });
 
   it("folds the CI evidence into the replay claim only", () => {

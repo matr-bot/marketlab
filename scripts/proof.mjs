@@ -64,7 +64,8 @@ const commit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? git("rev-parse 
 
 // Cross-platform determinism (D-091), from this commit's CI: the determinism matrix (Linux x64, macOS
 // arm64, Node 22 and 24) and browser-determinism (Chromium, Firefox, WebKit). On Vercel the build waits
-// for them (CI and the deploy start together); a failed job stops the build; if they never finish, the
+// for them (CI and the deploy start together); a failed job stops the build; if they never finish, or one
+// was cancelled (D-103: a runner that never came proves nothing either way), the build proceeds and the
 // claim stays the unit-backed one, never the cross-platform one.
 let claims = backedClaims(tests);
 const fullSha = process.env.VERCEL_GIT_COMMIT_SHA ?? git("rev-parse HEAD");

@@ -2,6 +2,7 @@ import { PRESETS, presetByCode } from "@/engine/presets";
 import { LISTED_SCENARIOS, parseSeed, scenarioById } from "@/engine/scenarios";
 import { MAX_USER_ORDER_QTY, type UserOrder } from "@/engine/simulation";
 import { INDICATORS, type Indicator } from "@/engine/economicReleases";
+import { normalizeMinus } from "@/lib/format";
 
 // The command bar (CLAUDE.md, Command bar). Keyboard first: every action in the terminal is a
 // command, and the buttons on the page just run the same ones. Known codes and commands are matched
@@ -148,7 +149,8 @@ export function parseCommand(input: string): Command {
   if (all.length === 1 && all[0].toUpperCase() === "MLAB") return { kind: "error", message: "Type a code or a headline after MLAB, e.g. MLAB FED. Type HELP for the list of commands." };
   const words = all[0].toUpperCase() === "MLAB" ? all.slice(1) : all;
   const verb = words[0].toUpperCase();
-  const args = words.slice(1);
+  // Numbers typed or pasted with the display minus (−) read like "-" (D-104); a headline keeps its own text.
+  const args = words.slice(1).map(normalizeMinus);
   const news: Command = { kind: "news", headline: input.trim().replace(/\s+/g, " ") };
   const unknown: Command = { kind: "error", message: `Unknown command "${input.trim()}". Type HELP for the list of commands.` };
   const numeric = args.length > 0 && NUMBERISH.test(args[0]);

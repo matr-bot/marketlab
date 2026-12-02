@@ -139,6 +139,10 @@ never uses a real company's name, logo or exact screens.
   (sentence case, 11–13px); IBM Plex Mono for numbers only (tabular figures, slashed zero), right-aligned so
   digits line up. No all-caps labels except acronyms (P&L, B/S, FV, MM, Max DD), the ticker MLAB and
   function codes. Full words where they fit; Qty, Px, Avg and Slip only in tight columns (D-096).
+- One minus sign (D-104): every negative number on screen uses the true minus (−), from
+  `src/engine/text.ts` (re-exported by `src/lib/format.ts`; the engine's own sentences use it too), and a
+  price in a sentence carries its $. Number inputs read − and - the same (`normalizeMinus`). The copied
+  result and the generated Python keep the ASCII hyphen.
 - 1px solid hairlines, sharp corners, no shadows, gradients or glow; dense rows, no big empty boxes.
   The chart's dashed last-price line and dotted crosshair are the only dashed lines (D-079).
 - No LIVE badge or glowing dot; the moving numbers show it is live. Status labels: a permanent

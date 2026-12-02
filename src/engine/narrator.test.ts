@@ -49,7 +49,7 @@ describe.skipIf(MUTATION_RUN)("Narrator: FED on the demo market, seed 187 (D-055
 
   it("every number comes from the engine", () => {
     const text = (k: string) => after.find((m) => m.kind === k)!.text;
-    expect(text("headline")).toBe(`FED · fair value -3.0%: value traders now price MLAB at ${price(shock.fairValueAfter)}.`);
+    expect(text("headline")).toBe(`FED · fair value −3.0%: value traders now price MLAB at ${price(shock.fairValueAfter)}.`);
     const fills = sim.engine.fills;
     const valueSold = fills.filter((f) => f.time >= shock.time && f.time < shock.time + 5_000 && f.aggressor === "sell" && f.sell.agentType === "value").reduce((t, f) => t + f.qty, 0);
     expect(text("flow")).toBe(`Value traders sold ${shares(valueSold)} shares in the first 5 s.`);

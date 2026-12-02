@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Attribution } from "@/engine/attribution";
-import { formatPrice, formatQty } from "@/lib/format";
+import { formatDollars, formatNumber, formatSignedDollars, formatSignedPct as pct, formatQty } from "@/lib/format";
 import type { MarketState } from "@/lib/marketState";
-import { money, scoreEventMission, scoreExecutionMission, scoreSignalMission, valuePnl, type ValuationCall } from "@/lib/missionScore";
+import { resultText, scoreEventMission, scoreExecutionMission, scoreSignalMission, valuePnl, type ValuationCall } from "@/lib/missionScore";
 import { clueRight, COMPANY, MISSION_START_MS, missionScenario, printDirection, schedule, type Mission } from "@/lib/missions";
 import { MissionChart } from "./MissionChart";
 import styles from "./mission.module.css";
@@ -27,8 +27,6 @@ export interface Estimate {
   readonly positionBefore: number;
 }
 
-const pct = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(1)}%`;
-
 /** The headlines that landed this run, each with its index in the mission's schedule (matched in order). */
 export function landedHeadlines(mission: Mission, market: MarketState) {
   const landed = market.headlines.filter((h) => h.time >= market.startTime);
@@ -49,15 +47,15 @@ function story(market: MarketState, time: number, until: number, fairPct: number
   const after = market.fair.find((f) => f.time > time)?.cents ?? null;
   const window = market.candles.filter((c) => c.start >= time - 10_000 && c.start < until);
   const lines: string[] = [];
-  if (before !== null && after !== null) lines.push(`Fair value moved ${pct(fairPct)}, from ${formatPrice(Math.round(before))} to ${formatPrice(Math.round(after))}.`);
+  if (before !== null && after !== null) lines.push(`Fair value moved ${pct(fairPct)}, from ${formatDollars(Math.round(before))} to ${formatDollars(Math.round(after))}.`);
   if (after !== null && window.length > 0) {
     const extreme = fairPct < 0 ? Math.min(...window.map((c) => c.low)) : Math.max(...window.map((c) => c.high));
     const gap = (extreme - after) / after;
     const past = (fairPct < 0 && gap < 0) || (fairPct > 0 && gap > 0);
     lines.push(
       past
-        ? `The price ${fairPct < 0 ? "bottomed" : "peaked"} at ${formatPrice(extreme)}, ${Math.abs(gap * 100).toFixed(1)}% ${fairPct < 0 ? "below" : "above"} fair value. That gap is the overreaction an investor can trade.`
-        : `The price ${fairPct < 0 ? "fell" : "rose"} only to ${formatPrice(extreme)} and never passed fair value: no overshoot this time.`,
+        ? `The price ${fairPct < 0 ? "bottomed" : "peaked"} at ${formatDollars(extreme)}, ${Math.abs(gap * 100).toFixed(1)}% ${fairPct < 0 ? "below" : "above"} fair value. That gap is the overreaction an investor can trade.`
+        : `The price ${fairPct < 0 ? "fell" : "rose"} only to ${formatDollars(extreme)} and never passed fair value: no overshoot this time.`,
     );
   }
   if (who !== undefined) {
@@ -98,7 +96,7 @@ export function Debrief({ mission, market, estimates, calls, who, onRetry, nextM
   const fills = (market.exr?.orders ?? []).map((o) => ({ time: o.time, cents: o.avgPrice, side: o.side }));
 
   const copy = async () => {
-    const text = [`MarketLab · ${mission.title} (seed ${scenario.seed})`, `Score ${score.total}/100 · grade ${score.grade}`, ...score.parts.map((p) => `${p.label}: ${p.points}/${p.max}. ${p.detail}`)].join("\n");
+    const text = resultText(mission.title, scenario.seed, score);
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -251,17 +249,17 @@ export function Debrief({ mission, market, estimates, calls, who, onRetry, nextM
             </div>
             <div>
               <dt>P&amp;L at the market price</dt>
-              <dd>{money(market.desk.pnl)}</dd>
+              <dd>{formatSignedDollars(market.desk.pnl)}</dd>
             </div>
             {mission.kind !== "execution" && (
               <div>
                 <dt>P&amp;L at fair value</dt>
-                <dd>{money(valuePnl(market.desk, fairNow))}</dd>
+                <dd>{formatSignedDollars(valuePnl(market.desk, fairNow))}</dd>
               </div>
             )}
             <div>
               <dt>Execution cost</dt>
-              <dd>{totals?.slippageBps == null ? "—" : `${totals.slippageBps.toFixed(1)} bps`}</dd>
+              <dd>{totals?.slippageBps == null ? "—" : `${formatNumber(totals.slippageBps, 1)} bps`}</dd>
             </div>
           </dl>
           <span className={styles.label}>The lesson</span>

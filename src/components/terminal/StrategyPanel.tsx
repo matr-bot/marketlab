@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { FrameStrategy } from "@/engine/feed";
 import { formatSimTime } from "@/engine/simClock";
 import { ENTRY_RULES, STRATEGY_LIMITS, type EntryRule, type StrategyDecision, type StrategySpec } from "@/engine/strategy";
-import { formatDollars, formatQty } from "@/lib/format";
+import { formatDollars, formatNumber, formatQty, parseNumberInput } from "@/lib/format";
 import { describeRules, RULE_LABELS } from "@/lib/glassbox/english";
 import { dollars } from "@/lib/glassbox/formulas";
 import { Explain } from "./Learn";
@@ -226,7 +226,7 @@ export function StrategyPanel({
         </div>
         <div title={SHARPE_NOTE}>
           <dt>Sharpe</dt>
-          <dd data-testid="strat-sharpe">{sh === null ? "—" : sh.sharpe.toFixed(2)}</dd>
+          <dd data-testid="strat-sharpe">{sh === null ? "—" : formatNumber(sh.sharpe, 2)}</dd>
         </div>
         <div title="The largest fall in the strategy's equity from a running peak.">
           <dt>Max DD</dt>
@@ -266,9 +266,9 @@ function PreviewField({ field, draft, onEdit, onStart, onCancel, explain }: { fi
         placeholder={field.optional ? "off" : ""}
         onChange={(e) => {
           setTyping(e.target.value);
-          const t = e.target.value.trim();
-          if (t === "" && field.optional) onEdit(field.set(draft, null));
-          else if (t !== "" && Number.isFinite(Number(t))) onEdit(field.set(draft, Number(t)));
+          const n = parseNumberInput(e.target.value);
+          if (e.target.value.trim() === "" && field.optional) onEdit(field.set(draft, null));
+          else if (n !== null) onEdit(field.set(draft, n));
         }}
         onBlur={() => setTyping(null)}
         onKeyDown={(e) => {

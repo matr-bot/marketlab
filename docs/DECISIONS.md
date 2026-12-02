@@ -2922,3 +2922,50 @@ stopped CI's own browser-determinism build before any browser test ran. The code
   and the build waits. A rerun that passes is listed first, so it decides.
 - **Test** (`proofLib.test.ts`): the cancelled case, the cancelled job alongside one still running or
   one that failed, and a passing rerun of the cancelled job.
+
+## D-104 · Review fixes: size counts in the score, missions fit a phone, one minus sign
+
+From the code and design review of 2026-12-02 (its PR A fix list). Two findings were taken differently
+from the review's suggestion; both are recorded below.
+
+- **Size counts in the score.** In an event mission, one share bought at the bottom earned full Trading
+  (40) and Execution (20): trading was scored in bps of what was traded, and one share pays almost no
+  slippage. A perfect estimate plus one share scored 100.
+  - Trading and Execution now scale with the shares traded, full at 1,000 (`SIZE_FULL_SHARES`) and linear
+    below, as Mission 6's positioning already did.
+  - The same hole existed in two places the review did not name. Alt-data Execution (20) is scaled the
+    same way. The execution mission gave the full 50 Cost points for buying 1 of 50,000 shares (a C);
+    Cost is now earned on the share of the target filled.
+  - Tests: one share scores 0 on every one of these parts; the scale is linear up to 1,000 shares.
+  - A part scaled down by size says so in its detail line, so "0 / 40" beside "294 bps on what you
+    traded" doesn't read like a bug: "You traded 1 share; full points need 1,000, so this part is scaled
+    to 0." Said only when size cost points, never when the part earned nothing for another reason (bought
+    above value, high slippage). Unit-tested for Trading, Execution, Positioning and Cost.
+- **Whole points.** Every part is a whole number, and the total is the sum of the parts shown.
+- **Missions fit a phone.** At 390px and 482px the live page was 800px wide and the clue dialog's
+  "Ignore it" was off screen. The mission's columns were grids with an automatic track, which grew to the
+  chart's first width (an assumed 800px); the same cause as Figure 1 in D-100. The columns are now
+  `minmax(0, 1fr)`, the chart measures its box before its first paint and assumes no width, and the
+  Bid/Ask/Volume row wraps. e2e at 390px: the fraud brief, live screen, estimate dialog and debrief, and
+  alt-data version 2's clue dialog, with every dialog button on screen.
+- **Two P&L numbers, labelled rather than merged** (the review suggested either). Positioning measures the
+  bet: the shares held from the price when the market held to fair value after the print. "P&L at fair
+  value" also counts what the orders cost and every later trade. Merging them would hide the execution
+  cost the mission teaches, so the positioning line now names its measure: "From the price when the market
+  held to fair value after the print, that position made $7,410."
+- **One minus sign.** Every negative number on screen uses the true minus (−), terminal panels included,
+  and a price in a sentence carries its $ ("from $187.13 to $175.90").
+  - The formatters live in `src/engine/text.ts`, re-exported by `src/lib/format.ts`. The review asked for
+    `src/lib/format.ts`, but the engine writes the narrator, feed and release sentences and has never
+    imported `src/lib`; one implementation in the engine keeps that boundary.
+  - The duplicate `pct` (Debrief, missionScore), `mmss` (MissionRunner) and `money` helpers are gone.
+  - Every number input reads − and - the same (`normalizeMinus`): the estimate dialog, the mission ticket
+    and the command bar (both through `parseCommand`; a headline keeps its own text), and the strategy
+    builder's fields (`parseNumberInput`). Unit tests check that "−6" and "-6" parse the same.
+  - "Copy result for your professor" keeps the ASCII hyphen (`resultText`), so pasted numbers are numbers
+    in Excel and Google Sheets; a unit test checks the copied text. The generated Python keeps it too.
+- **Dialogs trap focus.** While the estimate or clue dialog is open, everything behind it is `inert`, so
+  Tab stays in the dialog, and Finish and debrief is disabled (it skipped the estimate and scored 0 for
+  valuation). The e2e tabs through the dialog and checks that focus never leaves it.
+- **Not taken:** the review's bug 6, price tags that are a fixed width, is in `docs/LATER.md`; at about
+  $187 no price reaches the width.

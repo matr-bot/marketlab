@@ -4,10 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Attribution } from "@/engine/attribution";
 import type { UserOrder, UserQueueResult } from "@/engine/simulation";
-import { formatPercent, formatPrice, formatQty } from "@/lib/format";
+import { formatElapsed as mmss, formatNumber, formatPercent, formatPrice, formatQty, formatSignedDollars as money, formatSignedPct } from "@/lib/format";
 import { describeFailure } from "@/lib/marketFailure";
 import { COMPANY, MISSION_START_MS, missionById, missionFeedLine, missionScenario, nextMission, schedule, stops, type Mission, type Stop } from "@/lib/missions";
-import { money } from "@/lib/missionScore";
 import { sessionLink } from "@/lib/sessionLink";
 import { formatUserEvent } from "@/lib/userMessages";
 import { useMarket } from "../terminal/useMarket";
@@ -29,7 +28,6 @@ import styles from "./mission.module.css";
 
 const SPEEDS = [1, 2, 4, 8] as const;
 const NOOP = () => undefined;
-const mmss = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, s) % 60).padStart(2, "0")}`;
 
 export function MissionRunner({ missionId }: { missionId: string }) {
   const mission = missionById(missionId) as Mission;
@@ -137,9 +135,14 @@ export function MissionRunner({ missionId }: { missionId: string }) {
     setEstimates((m) => new Map(m).set(index, { index, time: at, estimatePct: pct, baseCents: market.frame.last ?? market.frame.open, positionBefore: market.desk.position }));
   };
 
+  // While a dialog waits for the student, everything behind it is inert (D-104): Tab stays in the dialog,
+  // and nothing behind it, Finish and debrief included, can be reached, clicked or skipped to.
+  const blocked = awaiting !== null;
+
   return (
     <Shell
       mission={mission}
+      inert={blocked}
       bar={
         <div className={styles.controls}>
           <div className={styles.clock} aria-label="Time in the mission">
@@ -161,7 +164,7 @@ export function MissionRunner({ missionId }: { missionId: string }) {
           <button type="button" className={styles.chip} aria-pressed={userPaused} onClick={() => setUserPaused((p) => !p)}>
             {userPaused ? "Resume" : "Pause"}
           </button>
-          <button type="button" className={styles.action} onClick={() => setFinished(true)} data-testid="mission-finish">
+          <button type="button" className={styles.action} onClick={() => setFinished(true)} disabled={blocked} data-testid="mission-finish">
             Finish and debrief
           </button>
         </div>
@@ -169,7 +172,7 @@ export function MissionRunner({ missionId }: { missionId: string }) {
     >
       <div className={styles.live}>
         <section className={styles.main}>
-          <div className={`${styles.card} ${styles.quote}`}>
+          <div className={`${styles.card} ${styles.quote}`} inert={blocked}>
             <div>
               <span className={styles.label}>{COMPANY.ticker}</span>
               <div className={styles.price} data-testid="mission-price">
@@ -209,7 +212,7 @@ export function MissionRunner({ missionId }: { missionId: string }) {
             {userPaused && awaiting === null && <span className={styles.pausedTag}>Paused</span>}
           </div>
 
-          <section className={`${styles.card} ${styles.feed}`} aria-label="What's happening" data-testid="mission-feed">
+          <section className={`${styles.card} ${styles.feed}`} aria-label="What's happening" data-testid="mission-feed" inert={blocked}>
             <span className={styles.label}>What&apos;s happening</span>
             <ol>
               {feed.length === 0 ? (
@@ -229,7 +232,7 @@ export function MissionRunner({ missionId }: { missionId: string }) {
           </section>
         </section>
 
-        <aside className={styles.side}>
+        <aside className={styles.side} inert={blocked}>
           <section className={styles.card}>
             <span className={styles.label}>Your objective</span>
             <p>{mission.objective}</p>
@@ -254,7 +257,7 @@ export function MissionRunner({ missionId }: { missionId: string }) {
                     <li key={`h${s.index}`} data-state={state}>
                       <span className={styles.code}>{h.code}</span>
                       <span>{e !== undefined || now ? h.headline : `Due at ${mmss(h.atSec)}`}</span>
-                      <span className={styles.mono}>{e === undefined ? "" : `${e.estimatePct >= 0 ? "+" : "−"}${Math.abs(e.estimatePct * 100).toFixed(1)}%`}</span>
+                      <span className={styles.mono}>{e === undefined ? "" : formatSignedPct(e.estimatePct)}</span>
                     </li>
                   );
                 })}
@@ -270,7 +273,7 @@ export function MissionRunner({ missionId }: { missionId: string }) {
                   </div>
                   <div>
                     <dt>Cost so far</dt>
-                    <dd>{market.exr?.totals.slippageBps == null ? "—" : `${market.exr.totals.slippageBps.toFixed(1)} bps`}</dd>
+                    <dd>{market.exr?.totals.slippageBps == null ? "—" : `${formatNumber(market.exr.totals.slippageBps, 1)} bps`}</dd>
                   </div>
                 </dl>
               )
@@ -314,10 +317,10 @@ export function MissionRunner({ missionId }: { missionId: string }) {
   );
 }
 
-function Shell({ mission, bar, children }: { mission: Mission; bar?: ReactNode; children: ReactNode }) {
+function Shell({ mission, bar, inert = false, children }: { mission: Mission; bar?: ReactNode; inert?: boolean; children: ReactNode }) {
   return (
     <div className={styles.page}>
-      <header className={styles.top}>
+      <header className={styles.top} inert={inert}>
         <Link href="/" className={styles.brand}>
           MarketLab
         </Link>

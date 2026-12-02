@@ -238,3 +238,24 @@ describe("parseCommand: SHOCK on a rise adds no panic unless asked (QA #9)", () 
     expect(parseCommand("SHOCK 2 2")).toMatchObject({ fairValuePct: 0.02, panicSensitivity: 2 });
   });
 });
+
+// D-104: displays show the true minus (−), so a number typed or pasted back from them must read like "-".
+describe("the command bar and the ticket read − and - the same", () => {
+  it("SHOCK, releases and orders parse identically with either sign", () => {
+    for (const [a, b] of [
+      ["SHOCK −6", "SHOCK -6"],
+      ["SHOCK −6%", "SHOCK -6%"],
+      ["SHOCK −2.5 1.5 120", "SHOCK -2.5 1.5 120"],
+      ["RATES −0.25", "RATES -0.25"],
+      ["JOBS −50K", "JOBS -50K"],
+      ["BUY −500", "BUY -500"], // the ticket's text: an error either way, and the same one
+      ["SELL 500 @ −187.25", "SELL 500 @ -187.25"],
+    ]) expect(parseCommand(a)).toEqual(parseCommand(b));
+    expect(parseCommand("SHOCK −6")).toMatchObject({ kind: "customShock" });
+    expect(parseCommand("RATES −0.25")).toEqual({ kind: "release", indicator: "RATES", actual: -0.25 });
+  });
+
+  it("a headline keeps its own text", () => {
+    expect(parseCommand("Margins fall −6% on weak demand")).toEqual({ kind: "news", headline: "Margins fall −6% on weak demand" });
+  });
+});

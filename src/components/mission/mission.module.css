@@ -264,9 +264,12 @@
   min-height: calc(100vh - 48px);
 }
 
+/* minmax(0, 1fr): a column never grows to its content's width, so the chart cannot push the page past a
+   phone's screen (D-104). */
 .main,
 .side {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   align-content: start;
   min-width: 0;
@@ -304,7 +307,8 @@
 
 .stats {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
 }
 
 .stats dd,

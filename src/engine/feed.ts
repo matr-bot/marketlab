@@ -9,6 +9,7 @@ import { presetByCode } from "./presets";
 import type { StrategyDecision, StrategySpec } from "./strategy";
 import { USER_ID, type Desk, type Simulation, type UserEvent, type UserOrder, type UserQueueResult } from "./simulation";
 import type { AgentType, Cents, DepthLevel, Side } from "./types";
+import { signedPct } from "./text";
 
 // What the worker sends the page (D-037). The engine may produce many fills per frame; the feed
 // coalesces everything since the last frame into ONE plain, structured-cloneable object: quotes,
@@ -81,7 +82,7 @@ export type PresetResult = { readonly ok: true; readonly code: string; readonly 
 
 /** What clamping changed, in words: "fair value +999.0% → +20.0%" (QA #9). */
 function cappedFields(raw: ShockParams, applied: ShockParams): string[] {
-  const pct = (x: number) => `${x > 0 ? "+" : ""}${(x * 100).toFixed(1)}%`;
+  const pct = (x: number) => signedPct(x);
   const out: string[] = [];
   if (raw.fairValuePct !== applied.fairValuePct) out.push(`fair value ${pct(raw.fairValuePct)} → ${pct(applied.fairValuePct)}`);
   if (raw.panicSensitivity !== applied.panicSensitivity) out.push(`panic ${raw.panicSensitivity}× → ${applied.panicSensitivity}×`);
@@ -298,9 +299,8 @@ export class MarketFeed {
     } catch {
       return { ok: false, message: "A shock needs real numbers: fair-value change, panic sensitivity, duration and the two multipliers." };
     }
-    const pct = (shock.fairValuePct * 100).toFixed(1);
     const extra = `${shock.volatilityMultiplier !== 1 ? `, volatility ${shock.volatilityMultiplier}×` : ""}${shock.liquidityMultiplier !== 1 ? `, liquidity ${shock.liquidityMultiplier}×` : ""}`;
-    const headline = `Custom shock: fair value ${shock.fairValuePct > 0 ? "+" : ""}${pct}%, panic ${shock.panicSensitivity}×${extra} for ${shock.durationSec} s`;
+    const headline = `Custom shock: fair value ${signedPct(shock.fairValuePct)}, panic ${shock.panicSensitivity}×${extra} for ${shock.durationSec} s`;
     const r = this.sim.applyShock(shock, "CUSTOM", headline);
     if (!r.ok) return { ok: false, message: r.message };
     const capped = cappedFields(raw, shock);

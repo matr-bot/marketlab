@@ -162,12 +162,12 @@ test("a custom headline: the AI's params preview, Enter applies, the price react
   await expect(page.getByTestId("command-reply")).toHaveText("NEWS · Chip supplier halts all deliveries to MLAB");
   await expect.poll(price, { timeout: 10_000, intervals: [250] }).toBeLessThanOrEqual(before * 0.99);
 
-  await expect(page.getByTestId("chat").locator("[data-kind=headline]")).toContainText("Chip supplier halts all deliveries to MLAB · fair value -4.0%");
+  await expect(page.getByTestId("chat").locator("[data-kind=headline]")).toContainText("Chip supplier halts all deliveries to MLAB · fair value −4.0%");
   await expect(page.getByTestId("who-summary")).toHaveText(/^\d+% of (selling|buying) came from [a-z ]+\.$/);
   // WHO (D-076): five fixed rows, % of all aggressive volume summing to 100, NET = buying − selling.
   // One snapshot of the table: the live window rolls between separate reads.
   const { rows, net } = await page.getByTestId("who").evaluate((who) => {
-    const num = (t: string | null) => Number(t!.replace(/,/g, ""));
+    const num = (t: string | null) => Number(t!.replace(/,/g, "").replace("\u2212", "-")); // net shows the display minus (D-104)
     const trs = [...who.querySelectorAll("tbody tr")] as HTMLTableRowElement[];
     return {
       rows: trs.map((r) => ({ label: r.cells[0].textContent, sell: num(r.cells[1].textContent), buy: num(r.cells[2].textContent), pct: num(r.cells[3].textContent) })),

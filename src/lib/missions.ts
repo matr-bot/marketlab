@@ -1,5 +1,6 @@
 import { WARMUP_TICKS } from "@/engine/demoMarket";
 import { scenarioById, type Scenario } from "@/engine/scenarios";
+import { normalizeMinus } from "@/lib/format";
 
 // Missions (D-098): the event-driven investing layer on top of the scenarios. A scenario is the market
 // (seed and scheduled headlines); a mission is the job a student does in it, the way an analyst would:
@@ -296,7 +297,7 @@ export const ESTIMATE_LIMIT_PCT = 15;
 
 /** A typed fair-value change in percent ("-6", "−6.0%", "+4.5"), or null when it is not a number within the limit. */
 export function parseEstimate(text: string): number | null {
-  const t = text.trim().replace(/%$/, "").replace("−", "-").replace(/^\+/, "").trim();
+  const t = normalizeMinus(text).trim().replace(/%$/, "").replace(/^\+/, "").trim();
   if (!/^-?\d+(\.\d+)?$/.test(t)) return null;
   const n = Number(t);
   return Math.abs(n) <= ESTIMATE_LIMIT_PCT ? n : null;

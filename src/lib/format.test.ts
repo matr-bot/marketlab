@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAvgPrice, formatCompact, formatBps, formatCentsPerShare, formatChange, formatDollars, formatDollarsX2, formatElapsed, formatInterval, formatMid, formatMidX2, formatPercent, formatPrice, formatQty } from "./format";
+import { formatAvgPrice, formatCompact, formatBps, formatCentsPerShare, formatChange, formatDollars, formatDollarsX2, formatElapsed, formatInterval, formatMid, formatMidX2, formatPercent, formatPrice, formatQty, parseNumberInput } from "./format";
 
 describe("display formatting: exact cents, never rounded", () => {
   it.each([
@@ -8,20 +8,20 @@ describe("display formatting: exact cents, never rounded", () => {
     [5, "0.05"],
     [0, "0.00"],
     [123_456_789, "1,234,567.89"],
-    [-120, "-1.20"],
+    [-120, "−1.20"],
   ])("formatPrice(%s) = %s", (cents, text) => {
     expect(formatPrice(cents)).toBe(text);
   });
 
   it("signs changes", () => {
-    expect([formatChange(35), formatChange(-120), formatChange(0)]).toEqual(["+0.35", "-1.20", "0.00"]);
+    expect([formatChange(35), formatChange(-120), formatChange(0)]).toEqual(["+0.35", "−1.20", "0.00"]);
   });
 
   it("formats percent change to two decimals with a sign, and never shows -0.00%", () => {
     expect(formatPercent(35, 18_700)).toBe("+0.19%");
-    expect(formatPercent(-120, 18_700)).toBe("-0.64%");
+    expect(formatPercent(-120, 18_700)).toBe("−0.64%");
     expect(formatPercent(0, 18_700)).toBe("0.00%");
-    expect(formatPercent(-1, 18_700)).toBe("-0.01%"); // -0.0053% rounds to -0.01%
+    expect(formatPercent(-1, 18_700)).toBe("−0.01%"); // -0.0053% rounds to -0.01%
     expect(formatPercent(-1, 1_000_000)).toBe("0.00%"); // -0.0001% rounds to zero: no sign
   });
 
@@ -35,6 +35,7 @@ describe("display formatting: exact cents, never rounded", () => {
 
   it("formats share counts with separators", () => {
     expect([formatQty(1_340), formatQty(1_204_300), formatQty(7)]).toEqual(["1,340", "1,204,300", "7"]);
+    expect([formatQty(-32_851), formatCompact(-221_500)]).toEqual(["−32,851", "−221.5K"]); // the true minus (D-104)
     expect([0, 9_999, 10_000, 221_500, 221_549, 999_949, 999_950, 1_204_300, 12_345_678].map(formatCompact)).toEqual(["0", "9,999", "10.0K", "221.5K", "221.5K", "999.9K", "1.00M", "1.20M", "12.35M"]);
   });
 });
@@ -42,11 +43,11 @@ describe("display formatting: exact cents, never rounded", () => {
 describe("dollars, averages, per-share cost, basis points and elapsed time", () => {
   it("formatDollars: sign, thousands separators, always two decimals", () => {
     expect(formatDollars(1234)).toBe("$12.34");
-    expect(formatDollars(-310)).toBe("-$3.10");
+    expect(formatDollars(-310)).toBe("−$3.10");
     expect(formatDollars(0)).toBe("$0.00");
     expect(formatDollars(1234, true)).toBe("+$12.34");
     expect(formatDollars(0, true)).toBe("$0.00");
-    expect(formatDollars(-5, true)).toBe("-$0.05");
+    expect(formatDollars(-5, true)).toBe("−$0.05");
     expect(formatDollars(123_456_789)).toBe("$1,234,567.89");
   });
 
@@ -58,13 +59,13 @@ describe("dollars, averages, per-share cost, basis points and elapsed time", () 
 
   it("formatCentsPerShare and formatBps: fixed decimals, a dash for unknown, no negative zero", () => {
     expect(formatCentsPerShare(1.3333)).toBe("1.33");
-    expect(formatCentsPerShare(-0.5)).toBe("-0.50");
+    expect(formatCentsPerShare(-0.5)).toBe("−0.50");
     expect(formatCentsPerShare(-0.001)).toBe("0.00");
     expect(formatCentsPerShare(null)).toBe("—");
     expect(formatBps(0.713)).toBe("0.7");
     expect(formatBps(12)).toBe("12.0");
     expect(formatBps(-0.02)).toBe("0.0");
-    expect(formatBps(-3.14)).toBe("-3.1");
+    expect(formatBps(-3.14)).toBe("−3.1");
     expect(formatBps(null)).toBe("—");
   });
 
@@ -79,8 +80,8 @@ describe("formatDollarsX2: exact dollars from half-cents", () => {
     expect(formatDollarsX2(401)).toBe("$2.005");
     expect(formatDollarsX2(0)).toBe("$0.00");
     expect(formatDollarsX2(1)).toBe("$0.005");
-    expect(formatDollarsX2(-3)).toBe("-$0.015");
-    expect(formatDollarsX2(-200)).toBe("-$1.00");
+    expect(formatDollarsX2(-3)).toBe("−$0.015");
+    expect(formatDollarsX2(-200)).toBe("−$1.00");
     expect(formatDollarsX2(123_456_789)).toBe("$617,283.945");
   });
 
@@ -96,5 +97,15 @@ describe("formatMidX2: one way to show a mid (QA #7)", () => {
   it("a whole cent with two decimals, a half cent with three", () => {
     expect([formatMidX2(37_410), formatMidX2(37_409), formatMidX2(36_311)]).toEqual(["187.05", "187.045", "181.555"]);
     expect(formatMid(18_704, 18_705)).toBe(formatMidX2(37_409));
+  });
+});
+
+// D-104: the strategy builder's fields read a typed "−6" like "-6".
+describe("parseNumberInput: the strategy builder's number fields", () => {
+  it("reads − and - the same", () => {
+    expect(parseNumberInput("−6")).toBe(-6);
+    expect(parseNumberInput("-6")).toBe(-6);
+    expect(["−0.5", "-0.5", " 12 ", "1e3"].map(parseNumberInput)).toEqual([-0.5, -0.5, 12, 1000]);
+    expect(["", "  ", "abc", "6%"].map(parseNumberInput)).toEqual([null, null, null, null]);
   });
 });

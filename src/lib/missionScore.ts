@@ -1,5 +1,6 @@
 import type { ExecutionTotals } from "@/engine/executionReport";
 import type { Desk } from "@/engine/simulation";
+import { ascii, formatNumber, formatQty, formatSignedDollars, formatSignedPct as pct } from "@/lib/format";
 
 // The mission debrief's score (D-098). Pure: everything comes from the frames the page already holds.
 // An event mission has three parts, each answering one question a portfolio manager would ask:
@@ -7,6 +8,9 @@ import type { Desk } from "@/engine/simulation";
 //   Trading (40):   did you trade at good prices relative to value? (P&L marked to fair value)
 //   Execution (20): what did your own orders cost? (slippage versus the arrival mid, D-010)
 // The execution mission scores completion (50) and cost (50) instead.
+// Size counts (D-104): points for how well you traded are earned on a real position, so trading and
+// execution scale with the shares traded up to SIZE_FULL_SHARES, and the execution mission's cost with the
+// share of the target filled. One share at the bottom earns almost nothing. Parts are whole points.
 
 export interface ScorePart {
   readonly key: "valuation" | "trading" | "execution" | "completion" | "cost" | "clues" | "positioning";
@@ -40,11 +44,26 @@ export const EXEC_ZERO_BPS = 30;
 /** The execution mission's cost part: the same, with its own bounds. */
 export const COST_FULL_BPS = 5;
 export const COST_ZERO_BPS = 60;
+/** Shares traded (both sides) at which trading and execution can earn full points; linear below. */
+export const SIZE_FULL_SHARES = 1_000;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 /** 1 at or below `full`, 0 at or above `zero`, a straight line between. */
 const falling = (x: number, full: number, zero: number) => clamp01((zero - x) / (zero - full));
-const pct = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(1)}%`;
+/** 1 at SIZE_FULL_SHARES traded or more, a straight line to 0 below. */
+const sizeFactor = (totals: ExecutionTotals | null) => (totals === null ? 0 : Math.min(1, totals.qty / SIZE_FULL_SHARES));
+const sharesText = (n: number) => `${formatQty(n)} ${Math.abs(n) === 1 ? "share" : "shares"}`;
+
+/**
+ * A part's detail, with the reason when size cut its points: without it, "0 / 40" beside "294 bps on what
+ * you traded" reads like a bug. Said only when the part would have earned more at full size.
+ */
+function scaledBy(detail: string, unscaled: number, points: number, reason: string): string {
+  return whole(unscaled) > whole(points) ? `${detail} ${reason}, so this part is scaled to ${whole(points)}.` : detail;
+}
+
+/** "You traded 1 share; full points need 1,000" — the reason for a part scaled by shares traded. */
+const tradedReason = (qty: number) => `You traded ${sharesText(qty)}; full points need ${formatQty(SIZE_FULL_SHARES)}`;
 
 export function gradeOf(total: number): MissionScore["grade"] {
   if (total >= 85) return "A";
@@ -79,17 +98,22 @@ export function scoreEventMission(calls: readonly ValuationCall[], desk: Desk, t
   const traded = totals !== null && totals.qty > 0 ? totals.notional : 0;
   const vPnl = valuePnl(desk, fairValue);
   const bps = traded > 0 ? (vPnl / traded) * 10_000 : 0;
-  const trading = traded > 0 ? 40 * clamp01(bps / TRADING_FULL_BPS) : 0;
-  const tradingText = traded > 0 ? `Marked to fair value you made ${money(vPnl)}, ${bps.toFixed(0)} bps on what you traded.` : "You didn't trade, so there was no gap between price and value to earn.";
+  const tradingFull = traded > 0 ? 40 * clamp01(bps / TRADING_FULL_BPS) : 0;
+  const trading = tradingFull * sizeFactor(totals);
+  const tradingText =
+    traded > 0
+      ? scaledBy(`Marked to fair value you made ${money(vPnl)}, ${formatNumber(bps, 0)} bps on what you traded.`, tradingFull, trading, tradedReason(totals!.qty))
+      : "You didn't trade, so there was no gap between price and value to earn.";
 
   const slip = totals?.slippageBps ?? null;
-  const execution = traded > 0 && slip !== null ? 20 * falling(slip, EXEC_FULL_BPS, EXEC_ZERO_BPS) : 0;
-  const execText = traded > 0 && slip !== null ? `Your orders paid ${slip.toFixed(1)} bps versus the mid when each arrived.` : "No orders, so no execution cost to grade.";
+  const execFull = traded > 0 && slip !== null ? 20 * falling(slip, EXEC_FULL_BPS, EXEC_ZERO_BPS) : 0;
+  const execution = execFull * sizeFactor(totals);
+  const execText = traded > 0 && slip !== null ? scaledBy(`Your orders paid ${formatNumber(slip, 1)} bps versus the mid when each arrived.`, execFull, execution, tradedReason(totals!.qty)) : "No orders, so no execution cost to grade.";
 
   return finish([
-    { key: "valuation", label: "Valuation", points: round1(valuation), max: 40, detail: calls.length === 0 ? "No headline landed before the debrief." : callText },
-    { key: "trading", label: "Trading against value", points: round1(trading), max: 40, detail: tradingText },
-    { key: "execution", label: "Execution", points: round1(execution), max: 20, detail: execText },
+    { key: "valuation", label: "Valuation", points: whole(valuation), max: 40, detail: calls.length === 0 ? "No headline landed before the debrief." : callText },
+    { key: "trading", label: "Trading against value", points: whole(trading), max: 40, detail: tradingText },
+    { key: "execution", label: "Execution", points: whole(execution), max: 20, detail: execText },
   ]);
 }
 
@@ -97,10 +121,21 @@ export function scoreExecutionMission(target: { readonly qty: number; readonly s
   const filled = Math.min(target.qty, Math.max(0, target.side === "buy" ? desk.position : -desk.position));
   const completion = 50 * (filled / target.qty);
   const slip = totals?.slippageBps ?? null;
-  const cost = filled > 0 && slip !== null ? 50 * falling(slip, COST_FULL_BPS, COST_ZERO_BPS) : 0;
+  const costFull = filled > 0 && slip !== null ? 50 * falling(slip, COST_FULL_BPS, COST_ZERO_BPS) : 0;
+  const cost = costFull * (filled / target.qty);
+  const verb = target.side === "buy" ? "bought" : "sold";
   return finish([
-    { key: "completion", label: "Completion", points: round1(completion), max: 50, detail: `You ${target.side === "buy" ? "bought" : "sold"} ${filled.toLocaleString("en-US")} of ${target.qty.toLocaleString("en-US")} shares.` },
-    { key: "cost", label: "Cost", points: round1(cost), max: 50, detail: slip === null || filled === 0 ? "No fills, so no cost to grade." : `You paid ${slip.toFixed(1)} bps versus the mid when each order arrived.` },
+    { key: "completion", label: "Completion", points: whole(completion), max: 50, detail: `You ${target.side === "buy" ? "bought" : "sold"} ${formatQty(filled)} of ${formatQty(target.qty)} shares.` },
+    {
+      key: "cost",
+      label: "Cost",
+      points: whole(cost),
+      max: 50,
+      detail:
+        slip === null || filled === 0
+          ? "No fills, so no cost to grade."
+          : scaledBy(`You paid ${formatNumber(slip, 1)} bps versus the mid when each order arrived.`, costFull, cost, `You ${verb} ${formatQty(filled)} of ${formatQty(target.qty)} shares; full points need all of them`),
+    },
   ]);
 }
 
@@ -134,27 +169,42 @@ export interface PrePrint {
  * - "restraint" (mixed signals): full for a position within ±RESTRAINT_FULL_SHARES, none at RESTRAINT_ZERO_SHARES.
  */
 export function positioningPoints(rule: "result" | "restraint", pre: PrePrint, max = 30): number {
+  return positioningParts(rule, pre, max).points;
+}
+
+/** Positioning's points, and (by result) what the same bet would have earned at full size. */
+function positioningParts(rule: "result" | "restraint", pre: PrePrint, max: number): { points: number; unscaled: number } {
   const size = Math.abs(pre.position);
-  if (rule === "restraint") return max * falling(size, RESTRAINT_FULL_SHARES, RESTRAINT_ZERO_SHARES);
-  if (size === 0) return 0;
+  if (rule === "restraint") {
+    const points = max * falling(size, RESTRAINT_FULL_SHARES, RESTRAINT_ZERO_SHARES);
+    return { points, unscaled: points };
+  }
+  if (size === 0) return { points: 0, unscaled: 0 };
   const bps = ((pre.position * (pre.fairAfter - pre.priceBefore)) / (size * pre.priceBefore)) * 10_000;
-  return max * clamp01(bps / POSITION_FULL_BPS) * Math.min(1, size / POSITION_FULL_SHARES);
+  const unscaled = max * clamp01(bps / POSITION_FULL_BPS);
+  return { points: unscaled * Math.min(1, size / POSITION_FULL_SHARES), unscaled };
 }
 
 export function scoreSignalMission(clues: readonly ClueCall[], rule: "result" | "restraint", pre: PrePrint | null, call: ValuationCall | null, totals: ExecutionTotals | null): MissionScore {
   const correct = clues.filter((c) => c.trusted !== null && c.trusted === c.right).length;
   const cluePoints = clues.length === 0 ? 0 : (20 * correct) / clues.length;
 
-  const positioning = pre === null ? 0 : positioningPoints(rule, pre);
+  const pos = pre === null ? { points: 0, unscaled: 0 } : positioningParts(rule, pre, 30);
+  const positioning = pos.points;
   const held = pre === null ? 0 : pre.position;
   const posText =
     pre === null
       ? "The print did not land before the debrief."
       : rule === "restraint"
-        ? `You went into a mixed-signal print holding ${held.toLocaleString("en-US")} shares; small positions score best when the clues disagree.`
+        ? `You went into a mixed-signal print holding ${formatQty(held)} shares; small positions score best when the clues disagree.`
         : held === 0
           ? "You went into the print flat, so there was nothing for the clues to earn."
-          : `You went into the print holding ${held.toLocaleString("en-US")} shares; marked to fair value after it, that position ${pre.position * (pre.fairAfter - pre.priceBefore) >= 0 ? "made" : "lost"} ${money(Math.abs(pre.position * (pre.fairAfter - pre.priceBefore))).slice(1)}.`;
+          : scaledBy(
+              `You went into the print holding ${sharesText(held)}. From the price when the market held to fair value after the print, that position ${pre.position * (pre.fairAfter - pre.priceBefore) >= 0 ? "made" : "lost"} ${money(Math.abs(pre.position * (pre.fairAfter - pre.priceBefore))).slice(1)}.`,
+              pos.unscaled,
+              positioning,
+              `You held ${sharesText(Math.abs(held))}; full points need ${formatQty(POSITION_FULL_SHARES)}`,
+            );
 
   const err = call === null ? null : errorPp(call);
   const valuation = err === null ? 0 : 30 * falling(err, 0, VALUATION_ZERO_PP);
@@ -162,26 +212,33 @@ export function scoreSignalMission(clues: readonly ClueCall[], rule: "result" | 
 
   const traded = totals !== null && totals.qty > 0;
   const slip = totals?.slippageBps ?? null;
-  const execution = traded && slip !== null ? 20 * falling(slip, EXEC_FULL_BPS, EXEC_ZERO_BPS) : 0;
+  const execFull = traded && slip !== null ? 20 * falling(slip, EXEC_FULL_BPS, EXEC_ZERO_BPS) : 0;
+  const execution = execFull * sizeFactor(totals);
   return finish([
-    { key: "clues", label: "Clue calls", points: round1(cluePoints), max: 20, detail: `${correct} of ${clues.length} calls right: trust the clues that held, ignore the ones that did not.` },
-    { key: "positioning", label: "Positioning", points: round1(positioning), max: 30, detail: posText },
-    { key: "valuation", label: "Valuation", points: round1(valuation), max: 30, detail: valText },
-    { key: "execution", label: "Execution", points: round1(execution), max: 20, detail: traded && slip !== null ? `Your orders paid ${slip.toFixed(1)} bps versus the mid when each arrived.` : "No orders, so no execution cost to grade." },
+    { key: "clues", label: "Clue calls", points: whole(cluePoints), max: 20, detail: `${correct} of ${clues.length} calls right: trust the clues that held, ignore the ones that did not.` },
+    { key: "positioning", label: "Positioning", points: whole(positioning), max: 30, detail: posText },
+    { key: "valuation", label: "Valuation", points: whole(valuation), max: 30, detail: valText },
+    { key: "execution", label: "Execution", points: whole(execution), max: 20, detail: traded && slip !== null ? scaledBy(`Your orders paid ${formatNumber(slip, 1)} bps versus the mid when each arrived.`, execFull, execution, tradedReason(totals!.qty)) : "No orders, so no execution cost to grade." },
   ]);
 }
 
+/** The total is the sum of the whole points shown, so the parts always add up to it. */
 function finish(parts: ScorePart[]): MissionScore {
-  const total = Math.round(parts.reduce((s, p) => s + p.points, 0));
+  const total = parts.reduce((s, p) => s + p.points, 0);
   return { total, grade: gradeOf(total), parts };
 }
 
-function round1(x: number): number {
-  return Math.round(x * 10) / 10;
+function whole(x: number): number {
+  return Math.round(x);
 }
 
 /** Cents as signed whole dollars: "+$1,234", "−$56". */
-export function money(cents: number): string {
-  const d = Math.round(cents / 100);
-  return `${d >= 0 ? "+" : "−"}$${Math.abs(d).toLocaleString("en-US")}`;
+const money = formatSignedDollars;
+
+/**
+ * The result a student copies for their professor (D-104): plain lines with the ASCII hyphen, never the
+ * display minus, so a pasted "-6.0%" or "-$56" is a number in Excel and Google Sheets.
+ */
+export function resultText(title: string, seed: number, score: MissionScore): string {
+  return ascii([`MarketLab · ${title} (seed ${seed})`, `Score ${score.total}/100 · grade ${score.grade}`, ...score.parts.map((p) => `${p.label}: ${p.points}/${p.max}. ${p.detail}`)].join("\n"));
 }

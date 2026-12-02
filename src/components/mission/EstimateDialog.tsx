@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { formatPrice } from "@/lib/format";
+import { formatNumber, formatPrice } from "@/lib/format";
 import { ESTIMATE_LIMIT_PCT, parseEstimate, type ScheduledHeadline } from "@/lib/missions";
 import styles from "./mission.module.css";
 
@@ -56,7 +56,7 @@ export function EstimateDialog({ headline, evidence, base, onSubmit }: { headlin
           max={LIMIT}
           step={0.1}
           value={parsed ?? 0}
-          onChange={(e) => setText(Number(e.target.value).toFixed(1))}
+          onChange={(e) => setText(formatNumber(Number(e.target.value), 1))}
           className={styles.slider}
           aria-label="Change in fair value, percent"
         />

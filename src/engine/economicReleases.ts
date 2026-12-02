@@ -1,4 +1,5 @@
 import type { ShockParams } from "./fundamental";
+import { MINUS, signed, signedPct } from "./text";
 
 /** Hypothetical MLAB releases. Values are percentage points, except JOBS in thousands. */
 export const INDICATORS = ["CPI", "JOBS", "GDP", "RATES"] as const;
@@ -53,13 +54,13 @@ export function makeEconomicRelease(indicator: Indicator, actual = RELEASE_CALIB
 }
 
 export function releaseValue(indicator: Indicator, value: number): string {
-  if (indicator === "JOBS") return `${value}K`;
-  if (indicator === "RATES") return `${value >= 0 ? "+" : ""}${value.toFixed(2)}`;
-  return `${value.toFixed(1)}%`;
+  if (indicator === "JOBS") return `${value < 0 ? MINUS : ""}${Math.abs(value)}K`;
+  if (indicator === "RATES") return signed(value, 2);
+  return `${value < 0 ? MINUS : ""}${Math.abs(value).toFixed(1)}%`;
 }
 
 export function fairValueChange(pct: number): string {
-  return `${pct > 0 ? "+" : ""}${(pct * 100).toFixed(1)}%`;
+  return signedPct(pct);
 }
 
 /** Price moves are percentage points; fair value is a fraction. Classify from the unrounded peak. */

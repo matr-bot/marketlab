@@ -74,10 +74,13 @@ export function MissionChart({
   fairLabel?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(800);
+  // The chart is drawn to its box's width, measured before the first paint (D-104). It never assumes a
+  // width: a guess wider than a phone pushed the page past the screen.
+  const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
     const el = box.current;
     if (el === null) return;
+    setWidth(Math.max(240, Math.floor(el.getBoundingClientRect().width)));
     const ro = new ResizeObserver(([e]) => setWidth(Math.max(240, Math.floor(e.contentRect.width))));
     ro.observe(el);
     return () => ro.disconnect();
@@ -139,6 +142,8 @@ export function MissionChart({
   const valueY = place(current === undefined ? null : Y(current.cents));
   const fairY = place(lastFair === undefined ? null : Y(lastFair.cents));
   const underTag = (y: number) => placed.some((t) => Math.abs(y - t) < TAG_H * 0.7);
+
+  if (width === 0) return <div ref={box} className={styles.chartBox} style={{ height }} data-testid="mission-chart" />;
 
   return (
     <div ref={box} className={styles.chartBox} style={{ height }} data-testid="mission-chart">

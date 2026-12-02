@@ -52,6 +52,10 @@ test("at phone width nothing runs past the screen: the page never scrolls sidewa
   await page.goto("/");
   await expect(page.getByTestId("figure")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  // …and the figure fits too: its chart is drawn to the frame's width, not wider.
+  await expect(page.getByTestId("mission-chart")).toBeVisible();
+  const [frame, chart] = await Promise.all([page.getByTestId("replay").evaluate((e) => e.clientWidth), page.getByTestId("mission-chart").locator("svg").evaluate((e) => e.getBoundingClientRect().width)]);
+  expect(chart).toBeLessThanOrEqual(frame);
 });
 
 test("the missions: six, each linking to its page; Alt-data edge once, to its first version", async ({ page }) => {

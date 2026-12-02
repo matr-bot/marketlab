@@ -166,6 +166,8 @@
 
 .figureFrame {
   display: grid;
+  /* minmax(0, 1fr): the chart measures its box, so the box must not grow to the chart's first width. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   border: 1px solid var(--ink);
   background: var(--bg);
@@ -462,10 +464,6 @@
   .section {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
-  }
-
-  .figureFrame {
-    overflow-x: auto;
   }
 
   .pitch,

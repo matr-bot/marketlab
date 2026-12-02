@@ -2882,3 +2882,25 @@ From an end-to-end review of the landing and the fraud mission on localhost.
   gutter below the bar, as in the live screen.
 - **CI.** `f644bb6`'s checks were green (`browser-determinism` was still running when this was
   committed).
+
+## D-102 · The chart never moves before the news
+
+From a review of Figure 1 on localhost: the price line and the band started falling left of the RATES
+marker. Closes sat at each candle's middle and were joined diagonally, so the line sloped into the slot
+before the headline. That reads as trading before the news, which the hold (D-098) rules out.
+
+- **Closes at the candle's end.** A close is known only when its candle ends, so it is plotted there.
+  The line starts at the first candle's open; a still-open candle is drawn up to the latest frame, not
+  to its end.
+- **One bar per candle.** The low–high range (D-101) is a bar over the candle's own slot, not an
+  interpolated band.
+- **A headline inside a slot** (the fraud headline lands at 25 s, inside the 20–30 s candle): the line
+  holds the last close before it flat up to the marker, and that slot's bar starts at the marker. A
+  headline on a slot boundary (the rate shock at 30 s) splits nothing.
+- **Fair value is a step.** It holds until news moves it, so it never slopes into a headline either.
+- **Fair value's tag.** The "Fair value" label is now a tag at the right edge in the fair color, like
+  the price and value tags, clear of the bars; the tags step apart when they would overlap. In the
+  debrief the tag shows the fair price.
+- **Test** (`chartGeometry.test.ts`, on the fraud and rate-shock markets): a run that held at the
+  headline is the pre-headline market. Every point and bar the full run draws left of the marker is one
+  the held run drew too, no bar reaches past the marker, and the line reaches the marker unchanged.

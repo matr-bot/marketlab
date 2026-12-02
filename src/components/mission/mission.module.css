@@ -366,13 +366,13 @@
   stroke-width: 1.5;
 }
 
-.chartFairText {
+/* Fair value's tag at the right edge, like the price's and the student's (D-102). */
+.chartFairBox {
   fill: var(--fair);
-  font-family: var(--font-sans);
-  font-size: var(--fs-label);
 }
 
-/* Each candle's low–high range, a faint band behind the close line (D-101): an overshoot inside a candle stays visible. */
+/* Each candle's low–high range, one faint bar per candle behind the close line (D-101, D-102): an overshoot
+   inside a candle stays visible, and no bar reaches left of a headline. */
 .chartRange {
   fill: var(--border);
 }
@@ -395,6 +395,12 @@
 .chartTagText {
   fill: var(--bg);
   font-family: var(--font-mono);
+  font-size: var(--fs-label);
+}
+
+.chartTagWord {
+  fill: var(--bg);
+  font-family: var(--font-sans);
   font-size: var(--fs-label);
 }
 

@@ -54,6 +54,7 @@ test("fraud: held before the headline, value it, trade it, get scored", async ({
   await expect(page.locator("[data-part=valuation]")).toContainText("FRAUD: you said −6.0%, actual −6.0%");
   await expect(page.getByText("The reveal: price against fair value")).toBeVisible();
   await expect(page.getByTestId("chart-fair")).toHaveCount(1);
+  await expect(page.getByTestId("debrief").getByTestId("chart-fair-tag")).toHaveText(/^\d{3}\.\d{2}$/); // fair value's own tag, whole cents (D-102)
   await expect(page.getByTestId("debrief")).toContainText(/Fair value moved −6\.0%/);
   // The low the debrief names is drawn: the chart's low–high band reaches it (D-101).
   // "bottomed at X" after an overshoot, "fell only to X" before one: either way X is the window's lowest low.

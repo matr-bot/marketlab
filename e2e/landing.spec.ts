@@ -37,7 +37,7 @@ test("Figure 1 replays the rate shock from the real engine, price against fair v
   await page.goto("/");
   await expect(page.getByTestId("figure-caption")).toContainText("Figure 1 — Rate shock, seed 187, replayed live.");
   const figure = page.getByTestId("figure");
-  await expect(figure.getByTestId("chart-fair-label")).toHaveText("Fair value");
+  await expect(figure.getByTestId("chart-fair-tag")).toHaveText("Fair value");
   await expect(figure.getByTestId("chart-fair")).toHaveCount(1);
   await expect(page.getByTestId("replay-log")).toContainText("RATES +0.75", { timeout: 20_000 });
   await expect(figure).toHaveAttribute("data-loop", "1", { timeout: 40_000 }); // a new loop: a RERUN of the same market

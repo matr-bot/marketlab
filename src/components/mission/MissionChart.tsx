@@ -55,7 +55,7 @@ export function MissionChart({
   fairLabel,
 }: {
   candles: readonly Candle[];
-  /** The candles' length (each point sits at its candle's middle). */
+  /** The candles' length (each close is plotted at its candle's end, D-102). */
   candleMs: number;
   /** Sim ms the mission opened. */
   startTime: number;
@@ -70,7 +70,7 @@ export function MissionChart({
   fills?: readonly ChartFill[];
   height?: number;
   label: string;
-  /** Name the fair-value line at its right end (the landing's Figure 1, D-100). */
+  /** The fair-value tag's text in place of its price (the landing's Figure 1, D-100). */
   fairLabel?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -85,8 +85,17 @@ export function MissionChart({
 
   const x1 = Math.max(endTime, now);
   const x0 = startTime - preMs(startTime, x1);
-  // Scale, closes and each candle's low–high range (D-101): the band shows an overshoot that happened inside a candle.
-  const { points, band, yLo, yHi } = chartGeometry(candles, candleMs, x0, x1, [...estimates.map((e) => e.cents), ...fair.map((f) => f.cents), ...fills.map((f) => f.cents)]);
+  // Scale, closes at each candle's end and one low–high bar per candle (D-101, D-102): the bars show an
+  // overshoot inside a candle, and nothing is drawn moving left of a headline marker.
+  const { points, band, yLo, yHi } = chartGeometry(
+    candles,
+    candleMs,
+    x0,
+    x1,
+    [...estimates.map((e) => e.cents), ...fair.map((f) => f.cents), ...fills.map((f) => f.cents)],
+    markers.map((m) => m.time),
+    now,
+  );
 
   const innerW = width - PAD.left - PAD.right;
   const innerH = height - PAD.top - PAD.bottom;
@@ -95,8 +104,9 @@ export function MissionChart({
   const line = (pts: readonly { t: number; v: number }[]) => pts.map((p, i) => `${i === 0 ? "M" : "L"}${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join("");
 
   const path = line(points);
-  const rangePath = band.length === 0 ? "" : `${line(band.map((b) => ({ t: b.t, v: b.hi })))}${band.map((b) => `L${X(b.t).toFixed(1)},${Y(b.lo).toFixed(1)}`).reverse().join("")}Z`;
-  const fairPath = line(fair.map((f) => ({ t: f.time, v: f.cents })));
+  const rangePath = band.map((b) => `M${X(b.t0).toFixed(1)},${Y(b.hi).toFixed(1)}H${X(b.t1).toFixed(1)}V${Y(b.lo).toFixed(1)}H${X(b.t0).toFixed(1)}Z`).join("");
+  // Fair value is a step: it holds until the next news moves it, so it never slopes into a headline.
+  const fairPath = fair.map((f, i) => (i === 0 ? `M${X(f.time).toFixed(1)},${Y(f.cents).toFixed(1)}` : `H${X(f.time).toFixed(1)}V${Y(f.cents).toFixed(1)}`)).join("");
   const last = points.at(-1);
   const step = [5, 10, 25, 50, 100, 200, 250, 500, 1000].find((s) => s >= (yHi - yLo) / 4) ?? 2000;
   const ticks: number[] = [];
@@ -106,15 +116,29 @@ export function MissionChart({
   for (let t = startTime; t <= x1; t += tStep) timeTicks.push(t);
   const levels = estimates.map((e, i) => ({ ...e, to: i + 1 < estimates.length ? estimates[i + 1].from : x1 }));
 
-  // Tags at the right edge (D-101): the last price, and the student's current value in its own color. The
-  // value's tag moves clear of the price's; an axis price under either tag is not drawn; nothing sits on the lines.
+  // Tags at the right edge (D-101, D-102), each in its line's color: the last price, the student's current
+  // value and fair value. The last price keeps its place; the others step clear of the tags already placed.
+  // An axis price under a tag is not drawn; nothing sits on the lines or the bars.
   const TAG_H = 20;
   const lastY = last === undefined ? null : Y(last.v);
   const current = levels.at(-1);
-  let valueY = current === undefined ? null : Y(current.cents);
-  if (valueY !== null && lastY !== null && Math.abs(valueY - lastY) < TAG_H) valueY = lastY + (valueY >= lastY ? TAG_H : -TAG_H);
-  const underTag = (y: number) => [lastY, valueY].some((t) => t !== null && Math.abs(y - t) < TAG_H * 0.7);
   const lastFair = fair.at(-1);
+  const placed: number[] = lastY === null ? [] : [lastY];
+  const place = (y: number | null) => {
+    if (y === null) return null;
+    // Step away from the first tag it would cover, and keep going that way until it covers none.
+    let at = y;
+    let dir = 0;
+    for (let hit = placed.find((p) => Math.abs(at - p) < TAG_H); hit !== undefined; hit = placed.find((p) => Math.abs(at - p) < TAG_H)) {
+      if (dir === 0) dir = y >= hit ? 1 : -1;
+      at = hit + dir * TAG_H;
+    }
+    placed.push(at);
+    return at;
+  };
+  const valueY = place(current === undefined ? null : Y(current.cents));
+  const fairY = place(lastFair === undefined ? null : Y(lastFair.cents));
+  const underTag = (y: number) => placed.some((t) => Math.abs(y - t) < TAG_H * 0.7);
 
   return (
     <div ref={box} className={styles.chartBox} style={{ height }} data-testid="mission-chart">
@@ -145,11 +169,6 @@ export function MissionChart({
         ))}
         {rangePath !== "" && <path d={rangePath} className={styles.chartRange} data-testid="chart-range" data-low={Math.min(...band.map((b) => b.lo))} data-high={Math.max(...band.map((b) => b.hi))} />}
         {fairPath !== "" && <path d={fairPath} className={styles.chartFair} data-testid="chart-fair" />}
-        {fairLabel !== undefined && lastFair !== undefined && (
-          <text x={X(lastFair.time) - 4} y={Y(lastFair.cents) + (lastY === null || Y(lastFair.cents) >= lastY ? 14 : -6)} textAnchor="end" className={styles.chartFairText} data-testid="chart-fair-label">
-            {fairLabel}
-          </text>
-        )}
         {levels.map((l) => (
           <line key={l.from} x1={X(l.from)} x2={X(l.to)} y1={Y(l.cents)} y2={Y(l.cents)} className={styles.chartEstimate} data-testid="chart-estimate" />
         ))}
@@ -162,6 +181,14 @@ export function MissionChart({
             <rect x={width - PAD.right + 2} y={valueY - 10} width={PAD.right - 4} height={20} className={styles.chartValueBox} />
             <text x={width - PAD.right + 8} y={valueY + 4} className={styles.chartTagText}>
               {formatPrice(current.cents)}
+            </text>
+          </g>
+        )}
+        {lastFair !== undefined && fairY !== null && (
+          <g data-testid="chart-fair-tag">
+            <rect x={width - PAD.right + 2} y={fairY - 10} width={PAD.right - 4} height={20} className={styles.chartFairBox} />
+            <text x={width - PAD.right + 8} y={fairY + 4} className={fairLabel === undefined ? styles.chartTagText : styles.chartTagWord}>
+              {fairLabel ?? formatPrice(Math.round(lastFair.cents))}
             </text>
           </g>
         )}

@@ -93,8 +93,9 @@ describe("color tokens (D-068)", () => {
 
   it("loads only the three faces of D-094 (no Inter, Geist, Roboto or JetBrains Mono)", () => {
     const layout = readFileSync(join(ROOT, "app", "layout.tsx"), "utf8");
-    const imported = /import\s*\{([^}]*)\}\s*from\s*"next\/font\/google"/.exec(layout)![1].split(",").map((s) => s.trim()).sort();
-    expect(imported).toEqual(["IBM_Plex_Mono", "IBM_Plex_Sans", "Newsreader"]);
+    // The font files in the repo (D-105): one family per face.
+    const files = [...layout.matchAll(/path: "\.\/fonts\/([a-z-]+?)-latin-\d+-normal\.woff2"/g)].map((m) => m[1]);
+    expect([...new Set(files)].sort()).toEqual(["ibm-plex-mono", "ibm-plex-sans", "newsreader"]);
     const everywhere = UI.filter((p) => !/\.test\./.test(p)).filter((p) => /\b(Inter|Geist|Roboto|JetBrains)\b/.test(readFileSync(p, "utf8")));
     expect(everywhere.map(rel)).toEqual([]);
   });

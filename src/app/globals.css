@@ -49,6 +49,14 @@ input {
   font: inherit;
 }
 
+/* Only weights 400, 500 and 600 are loaded, all upright (D-105): bold, strong and table headers default
+   to 700, which the browser would fake, so they use the heaviest weight we load. */
+b,
+strong,
+th {
+  font-weight: 600;
+}
+
 /* Thin dark scrollbars where a dialog scrolls; none inside panels, which still scroll (wheel, keys). */
 * {
   scrollbar-width: thin;

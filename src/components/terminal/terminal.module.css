@@ -179,12 +179,12 @@
 
 .brand {
   color: var(--data);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .ticker {
   color: var(--data);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .simTag {
@@ -202,14 +202,14 @@
   color: var(--alert-fg);
   background: var(--alert);
   font-size: var(--fs-label);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   padding: 4px 4px 0;
 }
 
 .last {
   font-size: var(--fs-hero);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--data);
 }
 
@@ -396,7 +396,7 @@
 
 .prompt {
   color: var(--label);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .commandInput {
@@ -460,7 +460,6 @@
 
 .newsReason {
   color: var(--label);
-  font-style: italic;
 }
 
 .newsHint {
@@ -587,7 +586,7 @@
 
 .whoSummary {
   color: var(--data);
-  font-weight: 700;
+  font-weight: 600;
   padding: 4px 0 4px;
 }
 
@@ -598,7 +597,7 @@
 
 .headlineItem {
   color: var(--label);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ---------- tables (TAPE, BOOK) ---------- */
@@ -1034,7 +1033,7 @@
   background: var(--accent);
   border: 1px solid var(--accent);
   color: var(--bg);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -1083,7 +1082,7 @@
 
 .scnTitle {
   color: var(--data);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--fs-data);
 }
 
@@ -1114,7 +1113,7 @@
 
 .headlineCode {
   color: var(--data);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .headlineText {
@@ -1169,7 +1168,7 @@
   padding: 4px 8px;
   border-bottom: 1px solid var(--border);
   color: var(--label);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dialogBody {
@@ -1488,7 +1487,7 @@
 }
 
 .wsLast {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .wsPriceChart {

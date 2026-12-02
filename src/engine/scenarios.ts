@@ -18,6 +18,8 @@ export interface ScenarioShock {
   readonly headline: string;
   readonly shock: ShockParams;
   readonly release?: EconomicRelease;
+  /** An in-line result, meant not to move the price much (Alt-data edge version 3, D-099); the scenario tests read it. */
+  readonly inLine?: true;
 }
 
 /** A measurable goal: trade this much, and the debrief reports the cost. */
@@ -155,11 +157,11 @@ export const SCENARIOS: readonly Scenario[] = [
   // never reach the engine and move nothing. Unlisted, so the terminal's menus do not give the version away.
   altData("alt-data-1", 4108, 0.05, "Earnings beat estimates"),
   altData("alt-data-2", 4109, -0.04, "Earnings miss estimates as margins fall"),
-  altData("alt-data-3", 4110, 0.005, "Earnings in line with estimates"),
+  altData("alt-data-3", 4110, 0.005, "Earnings in line with estimates", true),
 ];
 
 /** One Alt-data edge version: a calm market, one earnings print at 2:00, and five minutes after it to trade. */
-function altData(id: string, seed: number, fairValuePct: number, headline: string): Scenario {
+function altData(id: string, seed: number, fairValuePct: number, headline: string, inLine?: true): Scenario {
   return {
     id,
     title: "Alt-data edge",
@@ -167,7 +169,7 @@ function altData(id: string, seed: number, fairValuePct: number, headline: strin
     task: "Decide which clues to trust, position before the print, value the earnings when they land, and compare what the clues said with what happened.",
     teaches: "Alternative data, signal versus noise",
     seed,
-    shocks: [{ atSec: 120, code: "EARN", headline, shock: { fairValuePct, panicSensitivity: fairValuePct < 0 ? 1 : 0.6, durationSec: 240, volatilityMultiplier: 1, liquidityMultiplier: 1 } }],
+    shocks: [{ atSec: 120, code: "EARN", headline, shock: { fairValuePct, panicSensitivity: fairValuePct < 0 ? 1 : 0.6, durationSec: 240, volatilityMultiplier: 1, liquidityMultiplier: 1 }, ...(inLine ? { inLine } : {}) }],
     durationSec: 420,
     listed: false,
   };

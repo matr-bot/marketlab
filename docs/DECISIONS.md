@@ -2728,8 +2728,9 @@ one earnings print, EARN, at 2:00.
 - The versions run 7 minutes like the fraud mission, not 5. After version 2's miss the book is
   one-sided for about 6 seconds on every seed tried (a liquidity vacuum, as after fraud); over 5
   minutes that was 2% of ticks, the scenario test's limit.
-- An in-line print (+0.5%) is exempt from the scenario test that a headline moves the price more
-  than 1% within a minute; not moving much is the point.
+- An in-line print is flagged on its shock (`inLine: true`, version 3's +0.5%). The scenario test
+  that a headline moves the price more than 1% within a minute skips only flagged shocks, and
+  requires the flag exactly when the change is under 1%, so nothing is exempt by accident.
 
 **Right and wrong are computed, never typed.**
 - The print's direction comes from the scenario's own shock: up at +1% or more, down at −1% or

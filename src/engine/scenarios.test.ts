@@ -138,8 +138,10 @@ describe("each scenario plays out as its brief says", () => {
   it("negative headlines pull the price down by more than 1% within a minute, positive ones push it up", () => {
     for (const s of SCENARIOS.filter((x) => x.id !== "macro-day" && x.id !== "demo")) {
       for (const sh of s.shocks) {
-        // An in-line print (Alt-data edge version 3, +0.5%) is meant not to move the price much.
-        if (Math.abs(sh.shock.fairValuePct) < 0.01) continue;
+        // A shock flagged in line (Alt-data edge version 3) is meant not to move the price much; the flag and
+        // the size must agree, so nothing is exempt by accident.
+        expect(sh.inLine === true, `${s.id}/${sh.code} inLine`).toBe(Math.abs(sh.shock.fairValuePct) < 0.01);
+        if (sh.inLine) continue;
         const before = midAt(s.id, sh.atSec - 1);
         const after = midAt(s.id, sh.atSec + 60);
         const move = (after - before) / before;

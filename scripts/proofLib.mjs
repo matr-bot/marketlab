@@ -61,19 +61,26 @@ export const CROSS_PLATFORM_JOBS = ["determinism (ubuntu-latest, 22)", "determin
 export const CROSS_PLATFORM_LABEL = "DETERMINISTIC · identical on Linux/macOS · Chromium/Firefox/WebKit";
 
 /**
- * The cross-platform verdict from a commit's GitHub check runs: "passed" when every required job
- * finished successfully, "failed" when any finished otherwise, "pending" when any is missing or running.
+ * The cross-platform verdict from a commit's GitHub check runs:
+ * - "failed" when any required job finished otherwise than successfully or cancelled: it blocks the build;
+ * - "pending" when any is missing or still running (and none failed): the build waits;
+ * - "incomplete" when all finished but one or more were cancelled (a runner that never came, D-103): the
+ *   build proceeds like one whose jobs were still running at the deadline, without the cross-platform claim;
+ * - "passed" when every one succeeded.
  * @param {Array<{ name: string, status: string, conclusion: string | null }>} runs
  */
 export function crossPlatformVerdict(runs) {
   let pending = false;
+  let cancelled = false;
   for (const job of CROSS_PLATFORM_JOBS) {
     // A job re-run leaves several runs with one name: the latest (last listed by the API first) decides.
     const run = runs.find((r) => r.name === job);
     if (run === undefined || run.status !== "completed") pending = true;
+    else if (run.conclusion === "cancelled") cancelled = true;
     else if (run.conclusion !== "success") return "failed";
   }
-  return pending ? "pending" : "passed";
+  if (pending) return "pending";
+  return cancelled ? "incomplete" : "passed";
 }
 
 /**

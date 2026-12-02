@@ -2904,3 +2904,21 @@ before the headline. That reads as trading before the news, which the hold (D-09
 - **Test** (`chartGeometry.test.ts`, on the fraud and rate-shock markets): a run that held at the
   headline is the pre-headline market. Every point and bar the full run draws left of the marker is one
   the held run drew too, no bar reaches past the marker, and the line reaches the marker unchanged.
+
+## D-103 · A cancelled CI job doesn't block the deploy
+
+The production deploy of the design v2 merge (`eb9658e`) failed. GitHub never gave the
+`determinism (macos-latest, 22)` job a runner, so it was cancelled after 15 minutes without running a
+step. The proof gate (D-091) counted the cancellation as a failure, refused to build on Vercel, and
+stopped CI's own browser-determinism build before any browser test ran. The code was identical to
+`ff3ac30`, whose CI had passed in full.
+
+- **A cancelled job is treated like one still running at the deadline.** `crossPlatformVerdict` returns
+  `"incomplete"` once every required job has finished and at least one was cancelled. The build
+  proceeds, and the live proof states only the claims that passed: the unit-backed replay claim, never
+  the cross-platform one.
+- **A failed job still blocks.** Any other conclusion except success (failure, timed out) gives
+  `"failed"` and stops the build. While another job is still running, the verdict stays `"pending"`
+  and the build waits. A rerun that passes is listed first, so it decides.
+- **Test** (`proofLib.test.ts`): the cancelled case, the cancelled job alongside one still running or
+  one that failed, and a passing rerun of the cancelled job.

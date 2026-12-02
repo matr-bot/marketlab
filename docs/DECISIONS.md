@@ -2937,6 +2937,10 @@ from the review's suggestion; both are recorded below.
     same way. The execution mission gave the full 50 Cost points for buying 1 of 50,000 shares (a C);
     Cost is now earned on the share of the target filled.
   - Tests: one share scores 0 on every one of these parts; the scale is linear up to 1,000 shares.
+  - A part scaled down by size says so in its detail line, so "0 / 40" beside "294 bps on what you
+    traded" doesn't read like a bug: "You traded 1 share; full points need 1,000, so this part is scaled
+    to 0." Said only when size cost points, never when the part earned nothing for another reason (bought
+    above value, high slippage). Unit-tested for Trading, Execution, Positioning and Cost.
 - **Whole points.** Every part is a whole number, and the total is the sum of the parts shown.
 - **Missions fit a phone.** At 390px and 482px the live page was 800px wide and the clue dialog's
   "Ignore it" was off screen. The mission's columns were grids with an automatic track, which grew to the

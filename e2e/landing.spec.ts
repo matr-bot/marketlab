@@ -47,6 +47,13 @@ test("Figure 1 replays the rate shock from the real engine, price against fair v
   await expect(agents.locator("li[data-type=panic]")).toContainText("Granovetter, M. (1978)");
 });
 
+test("at phone width nothing runs past the screen: the page never scrolls sideways", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByTestId("figure")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test("the missions: six, each linking to its page; Alt-data edge once, to its first version", async ({ page }) => {
   await page.goto("/");
   const links = page.getByTestId("missions").getByRole("link");
@@ -66,7 +73,7 @@ test("Proof shows exactly the numbers in proof.json, and its claims with the tes
   else await expect(stats.locator("[data-stat=mutation]")).toHaveCount(0);
   for (const c of proof.claims) {
     const row = page.getByTestId("proof-claims").locator(`[data-claim=${c.id}]`);
-    await expect(row).toContainText(c.label);
+    await expect(row).toContainText(c.label.charAt(0) + c.label.slice(1).toLowerCase());
     for (const t of c.tests) await expect(row).toContainText(`${t.name} ✓`); // named, from proof.json
   }
   expect(proof.unit.failed).toBe(0);

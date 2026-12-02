@@ -457,6 +457,17 @@
     padding-right: 16px;
   }
 
+  /* One column at phone width: twelve columns and their gaps are wider than the screen. */
+  .hero,
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .figureFrame {
+    overflow-x: auto;
+  }
+
   .pitch,
   .lead {
     grid-column: 1 / -1;

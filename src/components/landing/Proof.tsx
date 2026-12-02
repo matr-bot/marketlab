@@ -28,6 +28,8 @@ interface ProofData {
 }
 
 const day = (iso: string) => iso.slice(0, 10);
+/** proof.json's claim labels ("DETERMINISTIC REPLAY") in the page's sentence case (D-096, D-100). */
+const sentence = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 
 /**
  * PROOF (D-085): every number comes from public/proof.json, computed from the test and mutation
@@ -75,7 +77,7 @@ export function Proof({ terminal }: { terminal: string }) {
       <ul className={styles.claims} data-testid="proof-claims">
         {proof.claims.map((c) => (
           <li key={c.id} data-claim={c.id}>
-            <span className={styles.claimLabel}>{c.label}</span>
+            <span className={styles.claimLabel}>{sentence(c.label)}</span>
             <span>
               {c.tests.map((t) => (
                 <span key={t.title} className={styles.claimTest} title={`${t.file}: ${t.title}`}>
@@ -110,7 +112,7 @@ export function Proof({ terminal }: { terminal: string }) {
           )}
           {proof.claims.map((c) => (
             <p key={c.id}>
-              <span className={styles.dim}>{c.label} </span>
+              <span className={styles.dim}>{sentence(c.label)}. </span>
               {c.tests.map((t) => `${t.file}: “${t.title}”`).join(" · ")}
             </p>
           ))}

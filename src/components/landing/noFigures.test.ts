@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 // and no number literal as a JSX child. Attributes (tabIndex={0}) and code (slice(0, 10)) are not
 // figures on the page.
 
-const FILES = ["Landing.tsx", "Proof.tsx", "HeroReplay.tsx"];
+const FILES = ["Landing.tsx", "Proof.tsx", "Figure.tsx"];
 
 /** Visible figures in a TSX source: [kind, text] for each digit a reader could see. */
 function figures(source: string): string[] {

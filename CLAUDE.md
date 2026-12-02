@@ -72,13 +72,17 @@ Busch School AI Vibe Coding Contest ("How Crazy Can You Get?"). Judges are softw
 correctness, robustness and clear architecture matter more than feature count. Anything shown on
 screen must be true to what the engine actually did.
 
-## The 90-second demo story (everything serves this)
-1. IDEA — student types a strategy: "Buy after a quick 3% drop because panic sellers overshoot."
-2. MARKET — a judge types any headline live; the crowd reacts; the strategy trades through it.
-3. REALITY CHECK — execution report: intended price (the arrival mid) vs actual average fill
-   (slippage, split into spread cost and impact cost) and P&L.
-4. REVEAL — BACKTEST opens the STRATEGY workspace: English → rules → formulas with real numbers →
-   Python, beside the equity curve.
+## The 90-second demo story (everything serves this; D-100)
+1. 0–15 s · PITCH — the landing: "Read the news. Value the stock. Trade the panic." Figure 1 replays
+   the rate shock from the real engine, the price overshooting the fair-value line.
+2. 15–45 s · FRAUD MISSION — the market holds one tick before "CEO arrested for accounting fraud";
+   the student works the evidence ($8.00 → $7.52), estimates −6%, resumes, and buys the panic.
+3. 45–65 s · DEBRIEF — the reveal: the fair-value line beside the price, the overshoot below it, who
+   dumped and who bought, and the grade.
+4. 65–80 s · ALT-DATA, VERSION 2 — the trucks clue says up, the print misses; the clue check marks it
+   misleading: a signal, not proof.
+5. 80–90 s · PRO TERMINAL — one click to the full terminal, and one generated proof line (tests passed,
+   from proof.json).
 
 ## Non-goals (do not build unless explicitly asked)
 - Real-money trading, brokerage connections, live market data dependencies
@@ -104,7 +108,7 @@ This section is the spec. It replaces the earlier amber-label design. The overha
 | 5.5b ✅ | Chart: crosshair + OHLCV, dashed last, ~12 axis labels, markers with hover text, double-click zoom (D-079) |
 | 5.5c ✅ | Keymap (Space, F1-F4, TKT letters) with hints in controls, `.mmm` timestamps (D-080) |
 | 5.5d ✅ | TAPE prices fully up/down; BOOK cents bright, dollars gray (D-081) |
-| 6 ✅ | Landing page at `/` (replay hero, problem, how it works, generated proof, launcher); terminal at `/terminal` (D-082 to D-085) |
+| 6 ✅ | Landing page at `/` (replay hero, problem, how it works, generated proof, launcher); terminal at `/terminal` (D-082 to D-085). Rebuilt as financial press in D-100 |
 | 7 ✅ | Workspaces: TRADE · STRATEGY (rule builder, live glass box, equity curve per sim second) (D-086) |
 
 Functions that have not shipped are not drawn: no placeholder panels, never a blank or fake state.
@@ -187,19 +191,22 @@ red test fails the build) into `public/proof.json`; the mutation score is the co
 last `npm run test:mutation` run (`data/proof/mutation.json`), dated. `noFigures.test.ts` fails on any
 figure typed into the landing components.
 
-### Launcher (`/`)
-Not a marketing page: no hero, gradients, adjectives, feature cards or emoji. Same tokens and font,
-anchored top-left, keyboard-driven (arrows + Enter). Scenario list, seed (random by default,
-editable), Learn mode, START SESSION (the one amber element). Footer: agents · limit order book ·
-deterministic replay, version and short git SHA, HELP. Selections pass to `/terminal` as URL params;
-old `/?scn=&seed=` links redirect there.
+### Landing (`/`, D-100, design v2 step C)
+Financial press on paper: paper and ink tokens, a Newsreader headline, Plex Sans for words and Plex Mono
+for figures, a 12-column grid, 96px between sections with thin rules, no amber, and one 300ms fade on
+the hero at load (no scroll reveals). In order: the pitch (ink "Start the first mission", the Pro
+terminal as a text link); Figure 1, the real engine replaying the rate shock with price against fair
+value and a caption from data (the trader models one click away under it); how a mission works; the
+missions (`MISSION_LIST`); why it is not a chatbot or paper trading; for classes; the generated proof.
+Static. No launcher: scenario, seed and Learn mode live in the terminal (SESSION, `SCN`, `SEED`,
+`?learn=1`), and old `/?scn=&seed=` links still redirect to `/terminal`.
 
 ### Numbers must move like a real market
 - Price movement comes ONLY from engine trades, never from UI animation or fake data.
 - The stock starts around $187 with penny ticks.
 - The tick flash (last price, changed book levels, 150ms, up/down background) is the only animation
-  in the app (D-078). No neutral highlights, sliding, counting-up, fades or transitions; the drawer
-  and tabs open instantly.
+  in the app (D-078), apart from the landing's one 300ms fade on load (D-100). No neutral highlights,
+  sliding, counting-up, fades or transitions; the drawer and tabs open instantly.
 - The tape and book update exactly when trades and orders happen; exact prices and sizes, never
   rounded.
 

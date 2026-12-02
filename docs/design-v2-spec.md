@@ -43,7 +43,7 @@ Motion: tick flash 150ms, drawer 120ms ease-out, slight background lift on hover
 - D-098: the missions, ported onto design v2 (the event-driven direction, decided 2026-12-01).
 - D-099: Mission 6, "Alt-data edge" (below).
 - D-100: step C, the landing as financial press, written for the event-driven pitch, with a missions
-  section that links to the real mission pages.
+  section that links to the real mission pages (done). Design v2 is complete.
 
 Reordered on 2026-12-01 (it was C then D, then the missions) so the landing is built once, after the
 missions exist. Mission 6 was added the same day as D-099, which moved the landing to D-100.

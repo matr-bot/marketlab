@@ -51,6 +51,7 @@ export function MissionChart({
   fills = [],
   height = 320,
   label,
+  fairLabel,
 }: {
   candles: readonly Candle[];
   /** The candles' length (each point sits at its candle's middle). */
@@ -68,6 +69,8 @@ export function MissionChart({
   fills?: readonly ChartFill[];
   height?: number;
   label: string;
+  /** Name the fair-value line at its right end (the landing's Figure 1, D-100). */
+  fairLabel?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(800);
@@ -106,6 +109,11 @@ export function MissionChart({
   const timeTicks: number[] = [];
   for (let t = startTime; t <= x1; t += tStep) timeTicks.push(t);
   const levels = estimates.map((e, i) => ({ ...e, to: i + 1 < estimates.length ? estimates[i + 1].from : x1 }));
+  // Labels never collide with the last-price tag (D-100): an axis price it would cover is not drawn, and a
+  // "your value" label that would run into it sits below its line instead of above.
+  const LABEL_H = 14;
+  const nearTag = (y: number) => last !== undefined && Math.abs(y - Y(last.v)) < LABEL_H;
+  const lastFair = fair.at(-1);
 
   return (
     <div ref={box} className={styles.chartBox} style={{ height }} data-testid="mission-chart">
@@ -114,9 +122,11 @@ export function MissionChart({
         {ticks.map((v) => (
           <g key={v}>
             <line x1={PAD.left} x2={PAD.left + innerW} y1={Y(v)} y2={Y(v)} className={styles.chartGrid} />
-            <text x={width - PAD.right + 8} y={Y(v) + 4} className={styles.chartAxis}>
-              {formatPrice(v)}
-            </text>
+            {!nearTag(Y(v)) && (
+              <text x={width - PAD.right + 8} y={Y(v) + 4} className={styles.chartAxis}>
+                {formatPrice(v)}
+              </text>
+            )}
           </g>
         ))}
         {timeTicks.map((t) => (
@@ -133,11 +143,16 @@ export function MissionChart({
           </g>
         ))}
         {fairPath !== "" && <path d={fairPath} className={styles.chartFair} data-testid="chart-fair" />}
+        {fairLabel !== undefined && lastFair !== undefined && (
+          <text x={X(lastFair.time) - 4} y={Y(lastFair.cents) + (Y(lastFair.cents) - (last === undefined ? 0 : Y(last.v)) >= 0 ? LABEL_H : -6)} textAnchor="end" className={styles.chartFairText} data-testid="chart-fair-label">
+            {fairLabel}
+          </text>
+        )}
         <path d={path} className={styles.chartLine} />
         {levels.map((l) => (
           <g key={l.from} data-testid="chart-estimate">
             <line x1={X(l.from)} x2={X(l.to)} y1={Y(l.cents)} y2={Y(l.cents)} className={styles.chartEstimate} />
-            <text x={X(l.from) + 4} y={Y(l.cents) - 4} className={styles.chartEstimateText}>
+            <text x={X(l.from) + 4} y={nearTag(Y(l.cents) - 4) || Y(l.cents) - LABEL_H < PAD.top ? Y(l.cents) + LABEL_H : Y(l.cents) - 4} className={styles.chartEstimateText}>
               your value {formatPrice(l.cents)}
             </text>
           </g>

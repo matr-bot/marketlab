@@ -2785,3 +2785,74 @@ one earnings print, EARN, at 2:00.
   - a position before the print, then the EARN estimate;
   - the debrief marks the trucks clue "Misleading" and scores "1 of 3 calls right";
   - the versions are absent from the NEWS picker, and `?scn=alt-data-2` still opens.
+
+## D-100 · Design v2, step C: the landing as financial press
+
+The last step of design v2 (`docs/design-v2-spec.md`), written for the event-driven direction.
+
+**Look.**
+- Paper and ink from the D-094 tokens. No amber; a test counts zero accent-colored elements.
+- Type:
+  - a Newsreader headline (56px, 36px at phone width, −2% tracking, sentence case);
+  - Plex Sans for words, Plex Mono for figures;
+  - sizes 56 / 22 / 15 / 13 / 11 (15 for body text, as D-094 approved).
+- A 12-column grid, 96px between sections with a thin rule, sharp corners.
+- One 300ms fade on the hero at load, and no scroll reveals. The geometry test now allows exactly two
+  animations: this fade and the terminal's delayed "Starting agents" reveal.
+
+**Content, in order.**
+1. The pitch: "Read the news. Value the stock. Trade the panic.", with the crowd's size from the agent
+   list.
+   - The primary action, "Start the first mission", is an ink-filled button.
+   - The Pro terminal is a text link.
+2. Figure 1, set on the page as a dark object in a thin ink frame.
+   - It is the real engine replaying the rate shock on seed 187, looping.
+   - The chart is the missions' line chart, with the fair-value line drawn and labelled, so the figure
+     shows the price overshooting fair value: the product's idea in one picture.
+   - Below the chart: WHO and the desk's own lines.
+   - Caption, from data: "Figure 1 — Rate shock, seed 187, replayed live."
+   - *Why the rate shock, not fraud.* The replay's desk log states the fair-value change. Showing fraud
+     would give away the centerpiece mission's answer; the rate shock is the Intro mission, so the
+     spoiler costs little.
+   - Under it, collapsed: who the traders are, with the published model and citation behind each type.
+     The old landing was the only place showing them, and the market should stay a glass box.
+3. How a mission works: Value it / Trade it / Debrief.
+4. The missions: six from `MISSION_LIST`, with Alt-data edge once, linking to version 1.
+5. Why it is not a chatbot or paper trading. Three claims, each true of the build:
+   - your orders move the price;
+   - you value the news before the crowd reacts;
+   - every move is explained from the fill log.
+6. For classes.
+7. Proof: the generated figures, in sentence case, and a link to the Pro terminal.
+
+**Removed.**
+- The session launcher (scenario list, seed, Learn checkbox). Those live in the terminal (SESSION,
+  `SCN`, `SEED`, `?learn=1`), and old `/?scn=&seed=` links still redirect to `/terminal`.
+- `/` is now static: there is no random seed per visit.
+- The temporary "Missions (preview)" line from D-098.
+
+**Mission chart labels.**
+- A price label on the axis that the last-price tag would cover is not drawn.
+- A "your value" label that would collide with the tag, or with the top of the plot, sits below its
+  line.
+- The chart can label its fair-value line (`fairLabel`), in the `fair` color, which is still used
+  only in the mission stylesheet.
+
+**CI fix on the way.** CI failed on `f4404d0` in two places:
+- The every-scenario determinism test timed out at 5 s, because D-099 added three markets. It now has
+  a 30 s timeout (separate commit).
+- `browser-determinism` could not download the Google fonts at build time. It was a one-off: the
+  `smoke` job built the same commit, and the previous push passed.
+
+**CLAUDE.md.** The 90-second demo story follows the new outline (pitch, fraud mission, debrief reveal,
+Alt-data version 2, Pro terminal and one proof line). A Landing section replaces Launcher, and the
+motion rule names the one fade.
+
+**Tests.**
+- `e2e/landing.spec.ts`, rewritten:
+  - the headline in Newsreader, the ink primary on paper, no amber;
+  - exactly one 0.3s animation;
+  - Figure 1's caption and fair-value label, the replay looping, the models opening in place;
+  - six mission links;
+  - the proof numbers equal `proof.json`, with the Pro terminal link.
+- `noFigures.test.ts` covers the new Figure component.

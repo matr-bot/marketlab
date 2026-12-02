@@ -50,10 +50,13 @@ describe("terminal geometry (D-078)", () => {
     expect(bad).toEqual([]);
   });
 
-  it("has no CSS transitions; the only keyframes are the delayed Starting agents reveal (0s, it does not move)", () => {
+  it("has no CSS transitions; the only animations are the delayed Starting agents reveal (0s) and the landing's one 300ms fade on load (D-100)", () => {
     const decls = declarations();
     expect(decls.filter(([, , prop]) => prop.startsWith("transition"))).toEqual([]);
     const animated = decls.filter(([, , prop]) => prop === "animation" || prop === "animation-name");
-    expect(animated.map(([, sel, , v]) => `${sel} ${v}`)).toEqual([".opening appear 0s linear 1s forwards"]);
+    expect(animated.map(([file, sel, , v]) => `${file} ${sel} ${v}`).sort()).toEqual([
+      "components/landing/landing.module.css .hero heroIn 300ms ease-out both",
+      "components/terminal/terminal.module.css .opening appear 0s linear 1s forwards",
+    ]);
   });
 });

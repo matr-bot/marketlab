@@ -360,6 +360,12 @@
   stroke-width: 1.5;
 }
 
+.chartFairText {
+  fill: var(--fair);
+  font-family: var(--font-sans);
+  font-size: var(--fs-label);
+}
+
 /* The student's value: a solid gray level (only the terminal's last-price line and crosshair are dashed, D-079). */
 .chartEstimate {
   stroke: var(--label);

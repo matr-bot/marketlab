@@ -34,7 +34,7 @@ const day = (iso: string) => iso.slice(0, 10);
  * reports when the site was built; this file contains no figure. Without the file the section is not
  * drawn. Each claim is shown only if the tests behind it passed in that build.
  */
-export function Proof() {
+export function Proof({ terminal }: { terminal: string }) {
   const [proof, setProof] = useState<ProofData | null>(null);
   useEffect(() => {
     let live = true;
@@ -52,22 +52,22 @@ export function Proof() {
   const decisions = blob("docs/DECISIONS.md");
   return (
     <section className={styles.section} aria-labelledby="proof" data-testid="proof">
-      <h2 id="proof" className={styles.h2}>
-        PROOF
+      <h2 id="proof" className={styles.sectionTitle}>
+        Proof
       </h2>
-      <p className={styles.sentence}>Every number here is computed from the test and mutation reports when the site is built.</p>
+      <p className={styles.lead}>Every number here is computed from the test and mutation reports when the site is built. None is typed by hand.</p>
       <div className={styles.stats} data-testid="proof-stats">
         <span data-stat="unit">
-          <b>{formatQty(unit.passed)}</b> UNIT TESTS PASSED
+          <b>{formatQty(unit.passed)}</b> unit tests passed
         </span>
         {browser !== null && (
           <span data-stat="browser">
-            <b>{formatQty(browser.listed)}</b> BROWSER TESTS · CI
+            <b>{formatQty(browser.listed)}</b> browser tests · CI
           </span>
         )}
         {mutation !== null && mutation.score !== null && (
           <span data-stat="mutation">
-            MUTATION <b>{mutation.score.toFixed(1)}%</b> · ENGINE
+            <b>{mutation.score.toFixed(1)}%</b> mutation score · engine
           </span>
         )}
       </div>
@@ -93,17 +93,17 @@ export function Proof() {
         </summary>
         <div className={styles.layerBody}>
           <p>
-            <span className={styles.dim}>UNIT </span>Vitest, run by this build at {proof.commit ?? "an unknown commit"} on {day(proof.generatedAt)}: {formatQty(unit.passed)} passed, {formatQty(unit.skipped)} skipped,{" "}
+            <span className={styles.dim}>Unit tests. </span>Vitest, run by this build at {proof.commit ?? "an unknown commit"} on {day(proof.generatedAt)}: {formatQty(unit.passed)} passed, {formatQty(unit.skipped)} skipped,{" "}
             {formatQty(unit.failed)} failed, across {formatQty(unit.files)} files. A failing test fails the build.
           </p>
           {browser !== null && (
             <p>
-              <span className={styles.dim}>BROWSER </span>Playwright, {formatQty(browser.listed)} tests listed by this build; CI runs them against a production build on every push.
+              <span className={styles.dim}>Browser tests. </span>Playwright, {formatQty(browser.listed)} tests listed by this build; CI runs them against a production build on every push.
             </p>
           )}
           {mutation !== null && mutation.score !== null && (
             <p>
-              <span className={styles.dim}>MUTATION </span>Stryker on {mutation.scope}, run on {day(mutation.ranAt)} at {mutation.commit}: of {formatQty(mutation.mutants)} mutants in {formatQty(mutation.files)} files, {formatQty(mutation.killed)} killed and{" "}
+              <span className={styles.dim}>Mutation testing. </span>Stryker on {mutation.scope}, run on {day(mutation.ranAt)} at {mutation.commit}: of {formatQty(mutation.mutants)} mutants in {formatQty(mutation.files)} files, {formatQty(mutation.killed)} killed and{" "}
               {formatQty(mutation.timeout)} timed out (detected), {formatQty(mutation.survived)} survived, {formatQty(mutation.noCoverage)} had no coverage. Too slow for a deploy build, so this is the last run, dated.
               {mutation.uncommitted.length > 0 && <> The run included uncommitted engine files: {mutation.uncommitted.join(", ")}.</>}
             </p>
@@ -119,7 +119,7 @@ export function Proof() {
       <p className={styles.links}>
         {proof.repo !== null && (
           <a className={styles.link} href={proof.repo} data-testid="proof-repo">
-            SOURCE ↗
+            Source ↗
           </a>
         )}
         {decisions !== null && (
@@ -129,6 +129,9 @@ export function Proof() {
         )}
         <a className={styles.link} href="/proof.json">
           proof.json ↗
+        </a>
+        <a className={styles.link} href={terminal} data-testid="proof-terminal">
+          Open the Pro terminal
         </a>
       </p>
     </section>

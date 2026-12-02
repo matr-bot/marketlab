@@ -1,0 +1,92 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { formatSimTime } from "@/engine/simClock";
+import { scenarioById } from "@/engine/scenarios";
+import { formatElapsed } from "@/lib/format";
+import { MissionChart } from "../mission/MissionChart";
+import { Time } from "../terminal/Time";
+import { useMarket } from "../terminal/useMarket";
+import { WhoPanel } from "../terminal/WhoPanel";
+import styles from "./landing.module.css";
+
+/** The run replayed (D-084, D-100): the rate shock, the Intro mission, so the fair value its log states spoils little. */
+const SCENARIO = scenarioById("rate-shock")!;
+/** The figure's number on the page: a label, not a stat (D-085). */
+const FIGURE_NO = 1;
+/** Sim time after the open when the loop starts again: 30 s calm, the hike, 60 s of crash and recovery. */
+const LOOP_MS = 90_000;
+/** 4× real time: a loop of about 22 s. */
+const SPEED = 4;
+/** Desk lines in the log. */
+const LOG_LINES = 5;
+const noop = () => undefined;
+const HANDLERS = { onShockResult: noop, onOrderResult: noop, onWho: noop, onRunData: noop };
+
+/**
+ * Figure 1 (D-100): the dark replay set on the paper page like a figure in a newspaper. A looping replay
+ * of the rate shock from the real engine in a worker: the price against fair value (the product's idea in
+ * one picture: the news moves value by a known amount, the crowd moves the price further), who traded, and
+ * the desk's own lines. Same seed and no inputs, so every loop is the same market; a new loop is a RERUN.
+ */
+export function Figure({ seed }: { seed: number }) {
+  const [loop, setLoop] = useState(0);
+  const { status } = useMarket({ seed, scenarioId: SCENARIO.id, runId: loop, strategy: null }, { speed: SPEED, paused: false }, HANDLERS);
+  const market = status.kind === "live" ? status.market : null;
+  const done = market !== null && market.frame.time - market.startTime >= LOOP_MS;
+  useEffect(() => {
+    if (!done) return;
+    const t = window.setTimeout(() => setLoop((n) => n + 1), 0);
+    return () => window.clearTimeout(t);
+  }, [done]);
+  const log = market === null ? [] : market.chat.filter((c) => c.time >= market.startTime).slice(-LOG_LINES).reverse();
+
+  return (
+    <figure className={styles.figure} data-testid="figure" data-loop={loop}>
+      <div className={styles.figureFrame} data-testid="replay" aria-label={`Replay of the ${SCENARIO.title.toLowerCase()} scenario, seed ${seed}`}>
+        <div className={styles.figureHead}>
+          <span>
+            {SCENARIO.title} · seed {seed}
+          </span>
+          <span className={styles.mono}>{market === null ? "" : formatSimTime(market.frame.time).slice(0, 8)}</span>
+        </div>
+        <div className={styles.figureChart}>
+          {market !== null && (
+            <MissionChart
+              candles={market.candles}
+              candleMs={market.frame.candleMs}
+              startTime={market.startTime}
+              endTime={market.startTime + LOOP_MS}
+              now={market.frame.time}
+              markers={market.headlines.filter((h) => h.time >= market.startTime)}
+              fair={market.fair}
+              fairLabel="Fair value"
+              height={260}
+              label="Price against fair value through the rate shock"
+            />
+          )}
+        </div>
+        <div className={styles.figureBottom}>
+          <div className={styles.figureWho}>{market !== null && <WhoPanel who={market.frame.who} />}</div>
+          <ol className={styles.figureLog} data-testid="replay-log" aria-live="off">
+            {log.length === 0 ? (
+              <li className={styles.figureDim}>Calm so far. The headline lands at {formatElapsed(SCENARIO.shocks[0].atSec)}.</li>
+            ) : (
+              log.map((c) => (
+                <li key={c.seq} data-kind={c.kind}>
+                  <span className={styles.mono}>
+                    <Time ms={c.time} />
+                  </span>
+                  <span>{c.text}</span>
+                </li>
+              ))
+            )}
+          </ol>
+        </div>
+      </div>
+      <figcaption className={styles.caption} data-testid="figure-caption">
+        Figure {FIGURE_NO} — {SCENARIO.title}, seed {seed}, replayed live. The white line is the price; the blue line is fair value, what value traders believe the stock is worth.
+      </figcaption>
+    </figure>
+  );
+}

@@ -74,13 +74,7 @@ test("the execution mission has no headlines to value: buy, then the debrief sco
   expect(errors).toEqual([]);
 });
 
-test("the landing links each mission (temporary, until D-100), and an unknown mission is a 404", async ({ page }) => {
-  await page.goto("/");
-  const links = page.getByTestId("missions-preview").getByRole("link");
-  await expect(links).toHaveCount(6); // Alt-data edge once, by its first version (D-099)
-  await expect(links.first()).toHaveAttribute("href", "/mission/fed-surprise");
-  await links.first().click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fed surprise");
+test("an unknown mission is a 404", async ({ page }) => {
   const res = await page.goto("/mission/not-a-mission");
   expect(res?.status()).toBe(404);
 });

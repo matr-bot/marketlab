@@ -121,7 +121,9 @@ describe("links: ?scn=<id>&seed=<n>", () => {
   });
 });
 
-describe("each scenario plays out as its brief says", () => {
+// Every test here builds and runs every scenario's market: about 1 s locally, but over 5 s on a loaded CI
+// runner (the 5 s default timed out on 16651f3). One timeout for the block, not one test at a time.
+describe("each scenario plays out as its brief says", { timeout: 30_000 }, () => {
   it("opens already trading with no headline yet, and is deterministic: the same link gives the same market", () => {
     for (const s of SCENARIOS) {
       const a = createScenarioMarket(s);
@@ -133,7 +135,7 @@ describe("each scenario plays out as its brief says", () => {
       expect(fingerprint({ fills: a.engine.fills, bids: a.engine.book.depth("buy") })).toBe(fingerprint({ fills: b.engine.fills, bids: b.engine.book.depth("buy") }));
       expect(a.shocks.map((x) => x.label)).toEqual(s.shocks.filter((x) => x.atSec <= 90).map((x) => x.code));
     }
-  }, 30_000); // every scenario's market built twice and run 900 ticks: well over 5 s on CI runners (D-099 added three)
+  }); // every scenario's market built twice and run 900 ticks (D-099 added three): the block's 30 s timeout
 
   it("negative headlines pull the price down by more than 1% within a minute, positive ones push it up", () => {
     for (const s of SCENARIOS.filter((x) => x.id !== "macro-day" && x.id !== "demo")) {

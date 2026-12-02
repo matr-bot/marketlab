@@ -30,7 +30,7 @@ describe("display formatting: exact cents, never rounded", () => {
   });
 
   it("labels candle intervals", () => {
-    expect([formatInterval(10_000), formatInterval(60_000), formatInterval(300_000), formatInterval(90_000), formatInterval(500)]).toEqual(["10S", "1M", "5M", "90S", "0.5S"]);
+    expect([formatInterval(10_000), formatInterval(60_000), formatInterval(300_000), formatInterval(90_000), formatInterval(500)]).toEqual(["10s", "1m", "5m", "90s", "0.5s"]);
   });
 
   it("formats share counts with separators", () => {

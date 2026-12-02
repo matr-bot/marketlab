@@ -20,11 +20,18 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   `npm run bench`
 
 ## What this is
-MarketLab is an AI-native market laboratory for learning how markets and trading strategies
-actually work. A crowd of simulated traders trades stocks in a real limit order book. Prices are
-NOT scripted or drawn by a formula — they emerge from agents trading.
+MarketLab is an event-driven investing simulator (D-098): read the news, value the stock, and trade
+the panic in a live market where your own orders move the price. A crowd of simulated traders
+trades in a real limit order book. Prices are NOT scripted or drawn by a formula — they emerge from
+agents trading.
 
-Users can:
+The product is the **missions** (`/mission/<id>`): the market holds before each headline, the
+student sets a fair value from the evidence an analyst would have, trades the gap between price
+and value against the crowd, and gets a debrief that scores valuation, trading against value and
+execution, then reveals fair value beside the price. The full **Pro terminal** (`/terminal`) stays
+one click away for open labs.
+
+In the Pro terminal, users can:
 1. Type any news headline ("Fed surprise hike 75bps") → AI converts it into structured parameter
    changes → agents react → the market moves.
 2. Describe a trading strategy in plain English → AI converts it into a validated rule spec →
@@ -37,36 +44,45 @@ It is a teaching/experimentation tool. It does NOT predict real markets and does
 money.
 
 ## Product promise
-"Learn how markets really work — the way traders and quants see them." Users should feel: "this
-is helping me get into finance / become a quant."
+"Trade the news before the crowd does." Users should feel: "this is how an analyst at an
+event-driven fund actually thinks: what is it worth, how far did the crowd overshoot, and what
+did my own trading cost?"
 
 Founder story for the pitch: an accounting student who wants to work at a hedge fund found
 nothing that taught how markets actually work, so he built the market itself and made it teach.
 
 ## Positioning
 - Target user: college finance/economics professors, trading labs, investment clubs, and
-  students interested in quant/hedge fund careers. (Say "college students", never "kids".)
-- MarketLab is the bridge between learning finance conceptually and coding quant strategies on
-  platforms like QuantConnect or WorldQuant BRAIN.
-- Pitch line: "Bloomberg shows students what markets did. QuantConnect teaches students to code
-  strategies. MarketLab lets students experiment with how markets work before they can code —
-  then exposes the math and code behind every experiment."
-- Differentiators vs no-code trading tools (Composer, Capitalise.ai) and backtesters:
-  (1) the user's own orders move the price (market impact), (2) arbitrary counterfactual events,
-  (3) glass-box teaching of rules, formulas and code.
+  students preparing for investing careers (event-driven funds, research, trading). (Say "college
+  students", never "kids".)
+- Event-driven investing, taught by doing (D-098): each mission is a real kind of market event
+  (a Fed surprise, an accounting fraud, a miss and a guidance cut, a downgrade then a beat, a large
+  order to execute quietly). Missions are seeded, so a whole class gets the same market and
+  comparable scores; they double as ready-made assignments.
+- Pitch line: "Investing is taught with finished charts. Paper trading replays prices that ignore
+  you; a chatbot can explain a panic but cannot put you inside one. MarketLab makes you value the
+  news while it lands, then trade against a crowd your own orders move."
+- Differentiators vs paper trading, chatbots and backtesters: (1) the user's own orders move the
+  price (market impact), (2) the market holds on the headline so the student values it before the
+  crowd reacts, then reveals the true fair value, (3) every move is explained from logged fills
+  (who sold, who bought), (4) glass-box teaching of rules, formulas and code in the Pro terminal.
 
 ## Contest context
 Busch School AI Vibe Coding Contest ("How Crazy Can You Get?"). Judges are software engineers:
 correctness, robustness and clear architecture matter more than feature count. Anything shown on
 screen must be true to what the engine actually did.
 
-## The 90-second demo story (everything serves this)
-1. IDEA — student types a strategy: "Buy after a quick 3% drop because panic sellers overshoot."
-2. MARKET — a judge types any headline live; the crowd reacts; the strategy trades through it.
-3. REALITY CHECK — execution report: intended price (the arrival mid) vs actual average fill
-   (slippage, split into spread cost and impact cost) and P&L.
-4. REVEAL — BACKTEST opens the STRATEGY workspace: English → rules → formulas with real numbers →
-   Python, beside the equity curve.
+## The 90-second demo story (everything serves this; D-100)
+1. 0–15 s · PITCH — the landing: "Read the news. Value the stock. Trade the panic." Figure 1 replays
+   the rate shock from the real engine, the price overshooting the fair-value line.
+2. 15–45 s · FRAUD MISSION — the market holds one tick before "CEO arrested for accounting fraud";
+   the student works the evidence ($8.00 → $7.52), estimates −6%, resumes, and buys the panic.
+3. 45–65 s · DEBRIEF — the reveal: the fair-value line beside the price, the overshoot below it, who
+   dumped and who bought, and the grade.
+4. 65–80 s · ALT-DATA, VERSION 2 — the trucks clue says up, the print misses; the clue check marks it
+   misleading: a signal, not proof.
+5. 80–90 s · PRO TERMINAL — one click to the full terminal, and one generated proof line (tests passed,
+   from proof.json).
 
 ## Non-goals (do not build unless explicitly asked)
 - Real-money trading, brokerage connections, live market data dependencies
@@ -92,7 +108,7 @@ This section is the spec. It replaces the earlier amber-label design. The overha
 | 5.5b ✅ | Chart: crosshair + OHLCV, dashed last, ~12 axis labels, markers with hover text, double-click zoom (D-079) |
 | 5.5c ✅ | Keymap (Space, F1-F4, TKT letters) with hints in controls, `.mmm` timestamps (D-080) |
 | 5.5d ✅ | TAPE prices fully up/down; BOOK cents bright, dollars gray (D-081) |
-| 6 ✅ | Landing page at `/` (replay hero, problem, how it works, generated proof, launcher); terminal at `/terminal` (D-082 to D-085) |
+| 6 ✅ | Landing page at `/` (replay hero, problem, how it works, generated proof, launcher); terminal at `/terminal` (D-082 to D-085). Rebuilt as financial press in D-100 |
 | 7 ✅ | Workspaces: TRADE · STRATEGY (rule builder, live glass box, equity curve per sim second) (D-086) |
 
 Functions that have not shipped are not drawn: no placeholder panels, never a blank or fake state.
@@ -111,7 +127,7 @@ never uses a real company's name, logo or exact screens.
   BUY/SELL toggle when selected. TAPE's side column is a neutral gray B/S (D-067, refined by D-068).
 - Accent amber `#F5A623`: ONLY the active panel's border, the one primary action on a screen (TKT
   SEND; START SESSION on the launcher) and the command-line cursor. `tokens.test.ts` enforces it.
-- PAUSED: a white-on-red `● PAUSED` badge (`alert`), never amber and never the price-down red.
+- PAUSED: a white-on-red `● Paused` badge (`alert`), never amber and never the price-down red.
 - Buttons (D-069): primary = amber fill, one per screen; secondary = outlined (transparent, 1px
   `#E6E6E6` border and text, square, `#1F1F1F` hover) for STRAT START, BACKTEST, the launcher's
   secondary actions, and STOP while a strategy runs; everything else a quiet gray chip. No filled
@@ -119,14 +135,18 @@ never uses a real company's name, logo or exact screens.
 - Focus ring white; text selection gray; hover rows `#141414`.
 
 ### Look
-- One monospace font everywhere, tabular figures; numbers right-aligned so digits line up.
+- Design v2 (`docs/design-v2-spec.md`, D-094 onward): IBM Plex Sans for labels, buttons and panel names
+  (sentence case, 11–13px); IBM Plex Mono for numbers only (tabular figures, slashed zero), right-aligned so
+  digits line up. No all-caps labels except acronyms (P&L, B/S, FV, MM, Max DD), the ticker MLAB and
+  function codes. Full words where they fit; Qty, Px, Avg and Slip only in tight columns (D-096).
 - 1px solid hairlines, sharp corners, no shadows, gradients or glow; dense rows, no big empty boxes.
   The chart's dashed last-price line and dotted crosshair are the only dashed lines (D-079).
 - No LIVE badge or glowing dot; the moving numbers show it is live. Status labels: a permanent
-  SIMULATED badge, and PAUSED while paused.
+  Simulated badge, and Paused while paused.
 - Fictional ticker MLAB (D-041), never a real symbol.
-- The market is already running when the terminal opens (calm regime, demo seed); a brief "OPENING
-  MARKET" state covers a slow warm-up.
+- The market is already running when the terminal opens (calm regime, demo seed); a brief "Starting 77
+  agents…" state covers a slow start (hidden for the first second). An empty area is one quiet sentence;
+  "—" only for a single missing value inside a row. A crash names what failed and offers Restart (D-097).
 
 ### Layout (target, D-068 onward)
 ```
@@ -140,7 +160,8 @@ never uses a real company's name, logo or exact screens.
 │ drawer STRATEGY │ DESK NEWS (collapsed by default; open = strategy pane | DESK or NEWS pane)             │
 └──────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
-- Panel titles are 11px gray uppercase (`TAPE`, `WHO · 60S`); no numbered boxes.
+- Panel titles are 11px gray sentence case with the function code as a gray mono hint (`Tape TAPE`,
+  `Who traded WHO … 60s`); no numbered boxes (D-096).
 - EXR is the ticket's FILLS tab (D-075); OPEN lists resting orders. STRAT,
   CHAT and NEWS share the bottom drawer (D-074, D-077): a shock opens it compact (DESK alone, five
   lines, newest on top); STRATEGY opened by hand (or NEWS) shows the strategy pane beside DESK or NEWS.
@@ -149,7 +170,7 @@ never uses a real company's name, logo or exact screens.
   headline; the side not showing carries an unread count.
 - Function codes: `GP`, `BOOK`, `TAPE`, `WHO` focus their panel; `TKT`, `EXR` select the ticket tab;
   `STRAT`, `CHAT`, `NEWS` open their drawer tab (replaces D-066's panel swapping).
-- Playback (PAUSE / 1X 2X 4X 8X │ SESSION HELP) is a compact segmented control on the status strip;
+- Playback (Pause / 1× 2× 4× 8× │ Session Help) is a compact segmented control on the status strip;
   the selected speed is white on `#1F1F1F`. Scenario and seed are in the SESSION popover and on the
   launcher, so any run can still be reproduced.
 - Workspaces (D-086): TRADE (⌥1) is the terminal; STRATEGY (⌥2, or BACKTEST / F4) is the rule builder,
@@ -157,7 +178,7 @@ never uses a real company's name, logo or exact screens.
   per sim second from the engine, metrics, the strategy's fills in BPS, the price in the corner).
 - No scrolling ticker crawl and no bottom hint bar: TAPE and the command line cover them.
 - Keyboard first (D-080): every primary action has a key, shown inside the control in label gray
-  (`SEND ↵`, `PAUSE ␣`, `HELP F1`); single letters only inside TKT; HELP lists the keymap.
+  (`Send ↵`, `Pause ␣`, `Help F1`); single letters only inside TKT; HELP lists the keymap.
 
 ### Learn mode
 `?learn=1` (a checkbox on the launcher). Every sentence removed from the default view lives in
@@ -170,19 +191,22 @@ red test fails the build) into `public/proof.json`; the mutation score is the co
 last `npm run test:mutation` run (`data/proof/mutation.json`), dated. `noFigures.test.ts` fails on any
 figure typed into the landing components.
 
-### Launcher (`/`)
-Not a marketing page: no hero, gradients, adjectives, feature cards or emoji. Same tokens and font,
-anchored top-left, keyboard-driven (arrows + Enter). Scenario list, seed (random by default,
-editable), Learn mode, START SESSION (the one amber element). Footer: agents · limit order book ·
-deterministic replay, version and short git SHA, HELP. Selections pass to `/terminal` as URL params;
-old `/?scn=&seed=` links redirect there.
+### Landing (`/`, D-100, design v2 step C)
+Financial press on paper: paper and ink tokens, a Newsreader headline, Plex Sans for words and Plex Mono
+for figures, a 12-column grid, 96px between sections with thin rules, no amber, and one 300ms fade on
+the hero at load (no scroll reveals). In order: the pitch (ink "Start the first mission", the Pro
+terminal as a text link); Figure 1, the real engine replaying the rate shock with price against fair
+value and a caption from data (the trader models one click away under it); how a mission works; the
+missions (`MISSION_LIST`); why it is not a chatbot or paper trading; for classes; the generated proof.
+Static. No launcher: scenario, seed and Learn mode live in the terminal (SESSION, `SCN`, `SEED`,
+`?learn=1`), and old `/?scn=&seed=` links still redirect to `/terminal`.
 
 ### Numbers must move like a real market
 - Price movement comes ONLY from engine trades, never from UI animation or fake data.
 - The stock starts around $187 with penny ticks.
 - The tick flash (last price, changed book levels, 150ms, up/down background) is the only animation
-  in the app (D-078). No neutral highlights, sliding, counting-up, fades or transitions; the drawer
-  and tabs open instantly.
+  in the app (D-078), apart from the landing's one 300ms fade on load (D-100). No neutral highlights,
+  sliding, counting-up, fades or transitions; the drawer and tabs open instantly.
 - The tape and book update exactly when trades and orders happen; exact prices and sizes, never
   rounded.
 
@@ -318,17 +342,24 @@ Stretch: Cholesky decomposition for correlated multi-stock moves.
 - Full-screen glass box for the user's strategy: English → rules → formulas → Python (Python
   generated from templates, never by the LLM).
 
-## Missions (structured learning)
-Each mission = preset scenario + goal + user attempt + debrief + a line connecting it to real
-finance careers. Missions double as ready-made professor assignments. Contest build: cut unless
-ahead of the roadmap (Mission 5 first, then 1 and 3). The rest come after the contest.
-1. Make your first trade — order book and price formation (every trading role)
-2. Be the market maker — spreads, liquidity, inventory risk (market-making firms)
-3. Survive the headline — news, fair value, overreaction (event-driven funds)
-4. Stop the crash, or cause it — cascades, liquidity spirals (risk management)
-5. Buy 50,000 shares quietly — market impact, slippage, TWAP (bank execution traders)
-6. Build your first strategy — hypothesis → rules → test (quant researcher)
-7. Skill or luck? — overfitting, multi-seed testing, Sharpe (quant researcher / PM)
+## Missions (the product, D-098)
+A mission (`src/lib/missions.ts`) = an existing scenario + an investor's framing (setup, objective,
+lesson) + for each headline the evidence an analyst would have + a scored debrief. Never cut.
+Rules:
+- The evidence's arithmetic gives exactly the scenario's fair-value change (to 0.0001;
+  `missions.test.ts`): the answer key is the scenario's own shock, never a second number.
+- The worker holds the market one tick before each headline (`holdAt`, checked every tick), so no
+  agent trades on the news before the student has valued it. The dialog's headline comes from the
+  mission's schedule. Fair value never appears in the live mission feed; the debrief reveals it.
+- Scores come only from the run's frames (`missionScore.ts`): valuation 40, trading against fair
+  value 40, execution 20; the execution mission scores completion 50 and cost 50.
+- MLAB stays an unnamed fictional company (no company name that could be real).
+Shipped (D-098): Fed surprise, Accounting fraud, Miss then a guidance cut, Downgrade then a beat,
+Buy 50,000 quietly. D-099: Mission 6 "Alt-data edge", three authored versions on their own seeds
+(fictional clues that hold the market; right, one misleading, mixed), unlisted in the terminal.
+Alt-data clues are always fictional, authored mission data, never real data, and the brief and
+debrief say they can be wrong. Later ideas: be the market maker; stop the crash or cause it; skill
+or luck (multi-seed testing).
 
 ## Data
 - Historical daily prices for a few tickers (index ETF, NVDA, AAPL, etc.) bundled as static
@@ -381,7 +412,7 @@ New priority: everything visible. The engine is strong; judges can only grade wh
 - **Thu 10/22:** tuning; `EXR` ✅ done early. Open items in docs/LATER.md (GP trade markers, EXR
   subtotals by source, the live strategy-prompt check).
 - **Fri 10/23:** feature freeze, bug bash, demo script, backup video.
-- **Cut unless ahead:** momentum, whale, missions, full depth view, realism panel, Learn/Pro,
+- **Cut unless ahead:** momentum, whale, full depth view, realism panel, Learn/Pro,
   rewind, what-if, `ASK`, shortcut strip.
 - **If time:** Sharpe and max drawdown in `EXR` (they exist for the strategy, in STRAT and the glass
   box); a Limit Up–Limit Down band (±5% around the
@@ -389,8 +420,8 @@ New priority: everything visible. The engine is strong; judges can only grade wh
   pause), with CEO as the halt demo (D-051). When it is built, check FED on the demo seed (187) so
   the main demo never halts unexpectedly.
 
-Never cut: the market moving on screen, the headline reaction, "who moved the price?", the
-strategy agent + glass box, the execution report.
+Never cut: the missions (D-098), the market moving on screen, the headline reaction, "who moved the
+price?", the strategy agent + glass box, the execution report.
 
 ### Daily process
 - One short plan per day. Build, then one Codex review at the end of the day.

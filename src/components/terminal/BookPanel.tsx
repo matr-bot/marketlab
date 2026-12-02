@@ -15,7 +15,7 @@ export const ROW_H = 20;
  * Levels to show per side: as many as fit in `height` (header and spread rows take one row each).
  * Both sides show the same number, capped by the thinner side, so the spread stays centered. If a
  * side is empty (a one-sided book in a crash), the other side still shows its levels and the empty
- * side shows one "NO BIDS" / "NO ASKS" row, never a blank panel.
+ * side shows one "No bids" / "No asks" row, never a blank panel.
  */
 export function levelsPerSide(height: number, asks: number, bids: number): { asks: number; bids: number } {
   const fit = Math.max(1, Math.floor((height - 2 * ROW_H) / (2 * ROW_H)));
@@ -103,30 +103,30 @@ export function BookPanel({ frame }: { frame: Frame }) {
   return (
     <div ref={boxRef} className={styles.bookPanel} data-testid="book" data-levels={Math.min(n.asks, n.bids)}>
       <div className={`${styles.bookRow} ${styles.bookHead}`}>
-        <span className={styles.label}>ORDERS</span>
-        <span className={styles.label}>QTY</span>
-        <span className={styles.label}>PX</span>
+        <span className={styles.label}>Orders</span>
+        <span className={styles.label}>Qty</span>
+        <span className={styles.label}>Px</span>
       </div>
       <div className={styles.bookAsks}>
-        {frame.asks.length === 0 && height > 0 && <div className={`${styles.bookRow} ${styles.bookEmpty}`}>NO ASKS <Explain id="book.vacuum" inline /></div>}
+        {frame.asks.length === 0 && height > 0 && <div className={`${styles.bookRow} ${styles.bookEmpty}`}>No asks <Explain id="book.vacuum" inline /></div>}
         {asks.map((l) => (
           <Level key={`a${l.price}`} level={l} side="ASK" maxQty={maxQty} mine={mineAt("sell", l.price)} />
         ))}
       </div>
       <div className={`${styles.bookRow} ${styles.bookSpread}`}>
-        <span>SPREAD</span>
+        <span>Spread</span>
         <span>{spread === null ? "—" : formatPrice(spread)}</span>
-        <span>{frame.bid === null || frame.ask === null ? "" : `MID ${formatMid(frame.bid, frame.ask)}`}</span>
+        <span>{frame.bid === null || frame.ask === null ? "" : `Mid ${formatMid(frame.bid, frame.ask)}`}</span>
       </div>
       <div className={styles.bookBids}>
-        {frame.bids.length === 0 && height > 0 && <div className={`${styles.bookRow} ${styles.bookEmpty}`}>NO BIDS <Explain id="book.vacuum" inline /></div>}
+        {frame.bids.length === 0 && height > 0 && <div className={`${styles.bookRow} ${styles.bookEmpty}`}>No bids <Explain id="book.vacuum" inline /></div>}
         {bids.map((l) => (
           <Level key={`b${l.price}`} level={l} side="BID" maxQty={maxQty} mine={mineAt("buy", l.price)} />
         ))}
       </div>
       {beyond.length > 0 && (
         <div className={`${styles.bookRow} ${styles.bookBeyond}`} data-testid="book-beyond" title={beyond.map((o) => `Your ${o.side} order: ${formatQty(o.qty)} @ ${formatPrice(o.price)}, beyond the levels shown`).join("\n")}>
-          YOUR {beyond.slice(0, 1).map((o) => `${o.side === "buy" ? "BUY" : "SELL"} ${formatQty(o.qty)} @ ${formatPrice(o.price)}`)}
+          Your {beyond.slice(0, 1).map((o) => `${o.side === "buy" ? "buy" : "sell"} ${formatQty(o.qty)} @ ${formatPrice(o.price)}`)}
           {beyond.length > 1 ? ` +${beyond.length - 1} more` : ""} · further out
         </div>
       )}

@@ -18,7 +18,7 @@ export function TicketDesk({ tab, onTab, frame, exr, fillsUnread, lastEvent, pau
   const open = frame.desk.openOrders;
   const tabButton = (t: TicketTab, count: number) => (
     <button key={t} type="button" role="tab" aria-selected={tab === t} className={`${styles.drawerTab} ${tab === t ? styles.drawerTabOn : ""}`} data-testid={`ticket-tab-${t}`} onClick={() => onTab(t)}>
-      {t}
+      {t === "ORDER" ? "Order" : t === "FILLS" ? "Fills" : "Open"}
       {count > 0 && <span className={styles.drawerCount}>{count}</span>}
     </button>
   );

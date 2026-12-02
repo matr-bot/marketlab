@@ -19,9 +19,9 @@ export function TapePanel({ tape }: { tape: readonly FrameTrade[] }) {
       <table className={styles.table} data-testid="tape">
         <thead>
           <tr>
-            <th>TIME</th>
-            <th>PX</th>
-            <th>QTY</th>
+            <th>Time</th>
+            <th>Px</th>
+            <th>Qty</th>
             <th title="The side that crossed the spread: B a buyer lifted the ask, S a seller hit the bid.">B/S</th>
           </tr>
         </thead>

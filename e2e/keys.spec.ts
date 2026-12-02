@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { computed } from "./colors";
 
 // D-080: the keymap. Space and F-keys anywhere (not while typing in a field), the ticket's letters with
 // focus inside TKT, and the key shown inside each control.
@@ -14,7 +15,7 @@ test("Space pauses and resumes; F1 HELP, F2 SESSION, F3 drawer", async ({ page }
 
   await page.keyboard.press("F1");
   await expect(page.getByTestId("help")).toBeVisible();
-  await expect(page.getByTestId("help-keys")).toContainText("PAUSE / RUN");
+  await expect(page.getByTestId("help-keys")).toContainText("Pause / run");
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("help")).toHaveCount(0);
 
@@ -42,7 +43,7 @@ test("Space types a space in the command bar instead of pausing", async ({ page 
 test("the ticket's letters: B S M L with focus in TKT, and each control shows its key", async ({ page }) => {
   await page.goto("/terminal?seed=187");
   await expect(page.getByTestId("last-price")).toBeVisible();
-  await expect(page.getByTestId("ticket-buy")).toHaveText("BUYB");
+  await expect(page.getByTestId("ticket-buy")).toHaveText("BuyB");
   await expect(page.getByTestId("ticket-send")).toContainText("↵");
   await expect(page.getByTestId("playback-pause")).toContainText("␣");
   await page.getByTestId("ticket-qty").click();
@@ -63,5 +64,5 @@ test("timestamps show milliseconds in gray", async ({ page }) => {
   await page.goto("/terminal?seed=187");
   const cell = page.getByTestId("tape").locator("tbody tr").first().locator("td").first();
   await expect(cell).toHaveText(/^\d\d:\d\d:\d\d\.\d{3}$/);
-  expect(await cell.locator("span").evaluate((el) => [el.textContent, getComputedStyle(el).color])).toEqual([expect.stringMatching(/^\.\d{3}$/), "rgb(122, 122, 122)"]);
+  expect(await cell.locator("span").evaluate((el) => [el.textContent, getComputedStyle(el).color])).toEqual([expect.stringMatching(/^\.\d{3}$/), computed("label")]);
 });

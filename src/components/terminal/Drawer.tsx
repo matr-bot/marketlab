@@ -61,12 +61,12 @@ export function Drawer({
     <section className={`${panel.panel} ${styles.drawer} ${active ? panel.active : ""}`} aria-label="Strategy, desk chat and news" data-panel="DRAWER" data-testid="drawer" data-open={open || undefined} data-mode={mode} data-active={active || undefined} onMouseDown={onActivate}>
       <header className={styles.drawerHead} role="tablist">
         <button type="button" role="tab" aria-selected={full} className={`${styles.drawerTab} ${full ? styles.drawerTabOn : ""}`} data-testid="drawer-tab-STRAT" onClick={onOpenStrategy} title="Your strategy (STRAT)">
-          STRATEGY
-          {strategyRunning && <span className={styles.drawerCount}>RUN</span>}
+          Strategy
+          {strategyRunning && <span className={styles.drawerCount}>Running</span>}
         </button>
         <span className={styles.drawerSep} aria-hidden />
-        {tab("DESK", "DESK")}
-        {tab("NEWS", "NEWS")}
+        {tab("DESK", "Desk")}
+        {tab("NEWS", "News")}
         <span className={styles.spacer} />
         <button type="button" className={styles.drawerToggle} aria-expanded={open} data-testid="drawer-toggle" onClick={onToggle} title={open ? "Collapse the drawer" : "Open the drawer"}>
           {open ? "▾" : "▴"}

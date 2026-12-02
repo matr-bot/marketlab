@@ -38,19 +38,19 @@ test("the demo: a strategy in plain English trades through FED, shows in EXR, an
   await expect(page.getByTestId("strat-rules")).toContainText("Buy 500 shares when the mid is 3% below its highest point of the last 60 s.");
   await page.getByTestId("strat-start").click();
   await expect(strat).toHaveAttribute("data-phase", "live");
-  await expect(page.getByTestId("strat-status")).toContainText("RUNNING · FLAT");
+  await expect(page.getByTestId("strat-status")).toContainText("Running · flat");
 
   // 2. MARKET: a headline hits; the strategy buys the drop.
   await page.keyboard.type("FED");
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("command-reply")).toHaveText("RATES · Fed surprise hike 75bps");
-  await expect(page.getByTestId("strat-last")).toContainText("ENTRY: BUY 500", { timeout: 20_000 });
+  await expect(page.getByTestId("strat-last")).toContainText("Entry: buy 500", { timeout: 20_000 });
   await expect(page.getByTestId("strat-position")).toHaveText("+500");
 
   // 3. REALITY CHECK: the strategy's order in EXR (the ticket's FILLS tab, D-075), with its cost split.
   await page.getByTestId("ticket-tab-FILLS").click();
   await expect(page.getByTestId("exr-src").first()).toHaveText("STRAT");
-  await expect(page.getByTestId("exr-total")).toContainText("SPREAD");
+  await expect(page.getByTestId("exr-total")).toContainText("Spread");
 
   // 4. REVEAL: BACKTEST opens the STRATEGY workspace (D-086): English → rules → formulas with real numbers → Python.
   await page.getByTestId("strat-reveal").click();
@@ -58,7 +58,7 @@ test("the demo: a strategy in plain English trades through FED, shows in EXR, an
   await expect(glass).toBeVisible();
   await expect(page.getByTestId("glass-english")).toContainText(IDEA);
   await expect(page.getByTestId("glass-english")).toContainText("Panic selling overshoots fair value");
-  await expect(page.getByTestId("glass-rules")).toContainText("BUY AFTER A DROP");
+  await expect(page.getByTestId("glass-rules")).toContainText("Buy after a drop");
   await expect(glass.locator("[data-formula=ENTRY]")).toContainText(/\d\d:\d\d:\d\d\.\d{3}: \d+\.\d+ ≤ \d+\.\d+ × 0\.97 = \d+\.\d+ → BUY 500/);
   await expect(glass.locator("[data-formula=SHARPE]")).toContainText("one-second returns");
   await expect(page.getByTestId("glass-code")).toContainText("ENTRY_PCT = 0.03");
@@ -76,7 +76,7 @@ test("with no network, simple phrasing is understood offline and labelled so, ne
   await page.keyboard.press("Enter");
   const strat = page.getByTestId("strat");
   await expect(strat).toHaveAttribute("data-phase", "preview");
-  await expect(strat).toContainText("UNDERSTOOD OFFLINE · NOT THE AI");
+  await expect(strat).toContainText("Understood offline · not the AI");
   await expect(strat).not.toContainText("AI's reason");
   await expect(page.getByTestId("command-reply")).toContainText("understood offline");
   await page.keyboard.press("Enter"); // the empty command bar starts the previewed strategy

@@ -22,7 +22,7 @@ test("hovering a candle shows its OHLCV; a click still picks it for WHO", async 
   const hovered = await ohlcv.getAttribute("data-start");
   await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.3);
   await expect(chart).toHaveAttribute("data-selected", hovered!);
-  await expect(page.locator("[data-panel=WHO] header")).toContainText("ESC");
+  await expect(page.locator("[data-panel=WHO] header")).toContainText("Esc");
 });
 
 test("a headline marker shows its full headline on hover; double-click zooms the price axis, again resets", async ({ page }) => {

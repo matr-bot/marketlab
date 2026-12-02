@@ -48,11 +48,11 @@ export function StrategyWorkspace({
   return (
     <main className={styles.workspace} data-testid="strategy-workspace">
       <section className={`${styles.wsPane} ${styles.wsBuilder}`} aria-label="Rule builder" data-pane="builder">
-        <header className={styles.wsHead}>RULES</header>
+        <header className={styles.wsHead}>Rules</header>
         <div className={styles.wsBody}>{builder}</div>
       </section>
       <section className={styles.wsPane} aria-label="Glass box" data-pane="glass">
-        <header className={styles.wsHead}>GLASS BOX · RULES → FORMULAS → PYTHON</header>
+        <header className={styles.wsHead}>Glass box · rules → formulas → Python</header>
         <div className={`${styles.wsBody} ${styles.wsScroll}`}>{glass}</div>
       </section>
       <section className={styles.wsPane} aria-label="Results" data-pane="results">
@@ -70,39 +70,48 @@ export function StrategyWorkspace({
             <PriceChart candles={candles} candleMs={frame.candleMs} last={frame.last} headlines={headlines} readout={false} />
           </div>
         </div>
-        <header className={styles.wsHead}>RESULTS</header>
+        <header className={styles.wsHead}>Results</header>
         <div className={`${styles.wsBody} ${styles.wsScroll}`}>
-          <EquityCurve equity={equity} />
-          <dl className={styles.stratStats} data-testid="ws-stats">
-            <div>
-              <dt>P&amp;L</dt>
-              <dd>{strategy === null ? "—" : formatDollars(strategy.pnl, true)}</dd>
-            </div>
-            <div title={SHARPE_NOTE}>
-              <dt>SHARPE</dt>
-              <dd>{sh === null ? "—" : sh.sharpe.toFixed(2)}</dd>
-            </div>
-            <div>
-              <dt>MAX DD</dt>
-              <dd>{dd === null ? "—" : formatDollars(-Math.round(dd.drawdown))}</dd>
-            </div>
-            <div>
-              <dt>TRADES</dt>
-              <dd>{strategy === null ? "—" : formatQty(strategy.trades)}</dd>
-            </div>
-            <div>
-              <dt>N</dt>
-              <dd>{sh === null ? "—" : formatQty(sh.n)}</dd>
-            </div>
-          </dl>
-          <Explain id="strat.sharpe" />
-          <div className={styles.wsHeadInline}>
-            <span className={styles.label}>FILLS · STRAT</span>
-            <span className={styles.label}>BPS</span>
-          </div>
-          <div className={styles.wsFills}>
-            <ExecPanel exr={stratOrders} showTotals={false} />
-          </div>
+          {strategy === null ? (
+            // One quiet sentence instead of five dashed metrics (D-097).
+            <p className={styles.dim} data-testid="ws-empty">
+              No strategy has run yet.
+            </p>
+          ) : (
+            <>
+              <EquityCurve equity={equity} />
+              <dl className={styles.stratStats} data-testid="ws-stats">
+                <div>
+                  <dt>P&amp;L</dt>
+                  <dd>{formatDollars(strategy.pnl, true)}</dd>
+                </div>
+                <div title={SHARPE_NOTE}>
+                  <dt>Sharpe</dt>
+                  <dd>{sh === null ? "—" : sh.sharpe.toFixed(2)}</dd>
+                </div>
+                <div>
+                  <dt>Max DD</dt>
+                  <dd>{dd === null ? "—" : formatDollars(-Math.round(dd.drawdown))}</dd>
+                </div>
+                <div>
+                  <dt>Trades</dt>
+                  <dd>{formatQty(strategy.trades)}</dd>
+                </div>
+                <div>
+                  <dt>N</dt>
+                  <dd>{sh === null ? "—" : formatQty(sh.n)}</dd>
+                </div>
+              </dl>
+              <Explain id="strat.sharpe" />
+              <div className={styles.wsHeadInline}>
+                <span className={styles.label}>Fills · STRAT</span>
+                <span className={styles.label}>bps</span>
+              </div>
+              <div className={styles.wsFills}>
+                <ExecPanel exr={stratOrders} showTotals={false} empty="No strategy fills yet." />
+              </div>
+            </>
+          )}
         </div>
       </section>
     </main>

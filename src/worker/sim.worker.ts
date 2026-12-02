@@ -30,7 +30,7 @@ scope.onmessage = (event) => {
       if (feed === null || pacer === null) throw new Error("frame requested before start");
       const now = performance.now();
       // Paused: no ticks run, and the time spent paused is not caught up afterwards.
-      feed.advance(msg.paused ? 0 : pacer.ticksFor(now - lastRequestAt, msg.speed));
+      feed.advance(msg.paused ? 0 : pacer.ticksFor(now - lastRequestAt, msg.speed), msg.holdAt);
       lastRequestAt = now;
       scope.postMessage({ type: "frame", frame: feed.frame() });
     } else if (msg.type === "shock") {

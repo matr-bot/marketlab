@@ -41,12 +41,12 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
     order !== null
       ? null
       : qty.trim() === ""
-        ? { label: "ENTER QTY", reason: "Enter a number of shares." }
+        ? { label: "Enter shares", reason: "Enter a number of shares." }
         : cmd === null
-          ? { label: "ENTER PX", reason: "Enter a limit price." }
+          ? { label: "Enter a price", reason: "Enter a limit price." }
           : cmd.kind === "error"
-            ? { label: cmd.message.includes("is not a price") ? "INVALID PX" : "INVALID QTY", reason: cmd.message }
-            : { label: "INVALID QTY", reason: `"${qty.trim().slice(0, 12)}" is not a number of shares: use a whole number, like 500 or 5K.` };
+            ? { label: cmd.message.includes("is not a price") ? "Invalid price" : "Invalid shares", reason: cmd.message }
+            : { label: "Invalid shares", reason: `"${qty.trim().slice(0, 12)}" is not a number of shares: use a whole number, like 500 or 5K.` };
   const mid = frame.bid !== null && frame.ask !== null ? (frame.bid + frame.ask) / 2 : null;
 
   const send = () => {
@@ -86,24 +86,24 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
   } else if (order.type === "market") {
     const e = estimateMarketFill(side === "buy" ? frame.asks : frame.bids, order.qty, side, mid);
     if (e.avgPrice === null) {
-      preview = "NO LIQUIDITY";
+      preview = "No liquidity";
       explain = <Explain id="tkt.empty" />;
     } else {
       const bps = e.slippageCents === null || mid === null ? null : (e.slippageCents / mid) * 10_000;
-      const cost = bps === null ? "" : ` · SLIP ${formatBps(bps)} BPS`;
-      const short = e.shortBy === 0 ? "" : e.bookExhausted ? ` · ${formatQty(e.filledQty)}/${formatQty(order.qty)} AVAILABLE` : ` · ${formatQty(e.shortBy)} BEYOND BOOK SHOWN`;
-      preview = `EST AVG ${formatAvgPrice(e.avgPrice)}${cost}${short}`;
+      const cost = bps === null ? "" : ` · slippage ${formatBps(bps)} bps`;
+      const short = e.shortBy === 0 ? "" : e.bookExhausted ? ` · ${formatQty(e.filledQty)}/${formatQty(order.qty)} available` : ` · ${formatQty(e.shortBy)} beyond book shown`;
+      preview = `Est avg price ${formatAvgPrice(e.avgPrice)}${cost}${short}`;
       if (e.slippageCents !== null) explain = <Explain id="tkt.estimate">Estimated cost {formatCentsPerShare(e.slippageCents)}¢ per share versus the mid, walking the book on screen the way the matching engine will.</Explain>;
     }
   } else {
     const crosses = side === "buy" ? frame.ask !== null && order.price >= frame.ask : frame.bid !== null && order.price <= frame.bid;
     if (!crosses) {
-      preview = `RESTS @ ${formatPrice(order.price)}`;
+      preview = `Rests @ ${formatPrice(order.price)}`;
       explain = <Explain id="tkt.rests">Rests in the book at {formatPrice(order.price)} and fills only if the market trades to it.</Explain>;
     } else {
       const levels = (side === "buy" ? frame.asks : frame.bids).filter((l) => (side === "buy" ? l.price <= order.price : l.price >= order.price));
       const e = estimateMarketFill(levels, order.qty, side, mid);
-      preview = `CROSSES · EST ${formatQty(e.filledQty)} @ ${e.avgPrice === null ? "—" : formatAvgPrice(e.avgPrice)}${e.shortBy > 0 ? ` · ${formatQty(e.shortBy)} RESTS @ ${formatPrice(order.price)}` : ""}`;
+      preview = `Crosses · est ${formatQty(e.filledQty)} @ ${e.avgPrice === null ? "—" : formatAvgPrice(e.avgPrice)}${e.shortBy > 0 ? ` · ${formatQty(e.shortBy)} rests @ ${formatPrice(order.price)}` : ""}`;
     }
   }
 
@@ -112,19 +112,19 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
     <div className={styles.ticket} data-testid="ticket" onKeyDown={onKeyDown}>
       <Explain id="tkt.simulated" />
       <div className={styles.quoteRow} data-testid="ticket-quote">
-        <span className={styles.label}>BID</span>
+        <span className={styles.label}>Bid</span>
         <span className={styles.num}>{frame.bid === null ? "—" : formatPrice(frame.bid)}</span>
         <span className={styles.dim}>×{frame.bids.length > 0 ? formatQty(frame.bids[0].qty) : "—"}</span>
-        <span className={styles.label}>ASK</span>
+        <span className={styles.label}>Ask</span>
         <span className={styles.num}>{frame.ask === null ? "—" : formatPrice(frame.ask)}</span>
         <span className={styles.dim}>×{frame.asks.length > 0 ? formatQty(frame.asks[0].qty) : "—"}</span>
-        <span className={styles.label}>MID</span>
+        <span className={styles.label}>Mid</span>
         <span className={styles.num}>{frame.bid === null || frame.ask === null ? "—" : formatMid(frame.bid, frame.ask)}</span>
       </div>
 
       <dl className={styles.deskGrid}>
         <div title="Shares you hold: positive is long, negative is short.">
-          <dt>POSITION</dt>
+          <dt>Position</dt>
           <dd data-testid="ticket-position">{desk.position > 0 ? "+" : ""}{formatQty(desk.position)}</dd>
         </div>
         <div title="Cash from your trades plus your shares valued at the mid price. Crossing the spread shows up here as an immediate small loss.">
@@ -132,7 +132,7 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
           <dd data-testid="ticket-pnl">{formatDollars(desk.pnl, true)}</dd>
         </div>
         <div title="The price your shares are valued at: the mid of the best bid and ask.">
-          <dt>MARK</dt>
+          <dt>Mark</dt>
           <dd>{Number.isInteger(desk.mark * 2) ? formatMidX2(desk.mark * 2) : formatAvgPrice(desk.mark)}</dd>
         </div>
       </dl>
@@ -148,7 +148,7 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
               data-testid={`ticket-${s}`}
               onClick={() => chooseSide(s)}
             >
-              {s.toUpperCase()}
+              {s === "buy" ? "Buy" : "Sell"}
               <KeyHint k={s === "buy" ? "B" : "S"} />
             </button>
           ))}
@@ -164,7 +164,7 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
               title={t === "market" ? "Trades now at the best prices available, however far that takes the price." : "Trades only at your price or better; otherwise it waits in the book."}
               onClick={() => chooseType(t)}
             >
-              {t === "market" ? "MKT" : "LMT"}
+              {t === "market" ? "Market" : "Limit"}
               <KeyHint k={t === "market" ? "M" : "L"} />
             </button>
           ))}
@@ -173,7 +173,7 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
 
       <div className={styles.formRow}>
         <label className={styles.field}>
-          <span className={styles.label}>QTY</span>
+          <span className={styles.label}>Shares</span>
           <input
             className={styles.input}
             data-testid="ticket-qty"
@@ -196,7 +196,7 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
       {type === "limit" && (
         <div className={styles.formRow}>
           <label className={styles.field}>
-            <span className={styles.label}>PX</span>
+            <span className={styles.label}>Price</span>
             <input
               className={styles.input}
               data-testid="ticket-price"
@@ -210,10 +210,10 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
             />
           </label>
           <button type="button" className={styles.chip} onClick={() => fillPrice(frame.bid)}>
-            BID
+            Bid
           </button>
           <button type="button" className={styles.chip} onClick={() => fillPrice(frame.ask)}>
-            ASK
+            Ask
           </button>
         </div>
       )}
@@ -224,12 +224,12 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
       </div>
 
       <button type="button" className={styles.sendBtn} disabled={order === null} data-testid="ticket-send" title={blocked?.reason} onClick={send}>
-        {order === null ? "SEND" : `SEND ${side.toUpperCase()} ${formatQty(order.qty)} ${order.type === "market" ? "MKT" : `@ ${formatPrice(order.price)}`}`}
+        {order === null ? "Send" : `Send ${side} ${formatQty(order.qty)} ${order.type === "market" ? "at market" : `@ ${formatPrice(order.price)}`}`}
         <KeyHint k="↵" />
       </button>
       {paused && (
         <div className={styles.note} data-testid="ticket-paused">
-          queued — market paused
+          Queued · market paused
           <Explain id="tkt.paused" />
         </div>
       )}
@@ -246,20 +246,20 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
   );
 }
 
-/** OPEN (D-075): the student's resting limit orders, newest last, with CANCEL ALL. */
+/** OPEN (D-075): the student's resting limit orders, newest last, with Cancel all. */
 export function OpenOrders({ orders, onCommand }: { orders: Frame["desk"]["openOrders"]; onCommand: (text: string) => void }) {
   return (
     <div className={styles.openOrders} data-testid="open-orders">
       {orders.length === 0 ? (
-        <div className={styles.dim}>—</div>
+        <div className={styles.dim}>No resting orders.</div>
       ) : (
         <>
           <table className={styles.table}>
             <thead>
               <tr>
                 <th>B/S</th>
-                <th>QTY</th>
-                <th>PX</th>
+                <th>Shares</th>
+                <th>Price</th>
               </tr>
             </thead>
             <tbody>
@@ -274,7 +274,7 @@ export function OpenOrders({ orders, onCommand }: { orders: Frame["desk"]["openO
           </table>
           <div className={styles.formRow}>
             <button type="button" className={styles.chip} data-testid="ticket-cancel" onClick={() => onCommand("CANCEL")}>
-              CANCEL ALL
+              Cancel all
             </button>
           </div>
         </>

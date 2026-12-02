@@ -5,10 +5,10 @@ import { formatQty } from "@/lib/format";
 // box, generated from the spec the engine runs, so the words always say what the code does.
 
 export const RULE_LABELS: Record<EntryRule, string> = {
-  buyAfterDrop: "BUY AFTER A DROP",
-  buyAfterRise: "BUY AFTER A RISE",
-  sellAfterRise: "SELL SHORT AFTER A RISE",
-  sellAfterDrop: "SELL SHORT AFTER A DROP",
+  buyAfterDrop: "Buy after a drop",
+  buyAfterRise: "Buy after a rise",
+  sellAfterRise: "Sell short after a rise",
+  sellAfterDrop: "Sell short after a drop",
 };
 
 /** A fraction as a percent with no trailing zeros: 0.03 → "3%", 0.025 → "2.5%". */

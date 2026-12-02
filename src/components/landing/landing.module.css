@@ -1,367 +1,485 @@
-/* The landing page (D-083): the terminal's tokens and font, anchored top-left, no gradients, no
-   illustrations, no cards. Amber only on OPEN TERMINAL. */
+/* The landing page (D-100, design v2 step C): financial press on paper. Paper and ink from tokens.ts,
+   Newsreader for the headline only, Plex Sans for words, Plex Mono for figures. A 12-column grid, 96px
+   between sections with a thin rule, sharp corners, no amber. One 300ms fade on the hero at load; no
+   scroll reveals. Figure 1 is the one dark object, framed in ink like a figure in a newspaper. */
+
 .page {
-  /* A centred column (D-087): no empty right side on a wide screen. */
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 16px 24px 32px;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.55;
 }
 
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
+.page ::selection {
+  background: var(--rule);
+  color: var(--ink);
 }
 
-.brand {
-  font-weight: 700;
-  letter-spacing: 0.08em;
+.page :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.page > * {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 32px;
+  padding-right: 32px;
+}
+
+.mono {
+  font-family: var(--font-mono);
 }
 
 .dim {
-  color: var(--label);
-  font-size: var(--fs-label);
-  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
 }
+
+/* ---------- masthead ---------- */
+
+.masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-top: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: var(--fs-hero);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  font-size: var(--fs-data);
+}
+
+.nav a {
+  color: var(--ink-secondary);
+  text-decoration: none;
+}
+
+.nav a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* ---------- hero: the pitch, then Figure 1 ---------- */
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  gap: 32px;
-  align-items: start;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: 64px;
+  animation: heroIn 300ms ease-out both;
 }
 
-.heroText {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-top: 8px;
+@keyframes heroIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
-.h1 {
+.pitch {
+  grid-column: 1 / span 9;
+}
+
+.kicker {
+  font-size: var(--fs-label);
+  color: var(--ink-secondary);
+}
+
+.headline {
+  margin: 12px 0 20px;
+  font-family: var(--font-display);
   font-size: var(--fs-display);
-  line-height: 1.15;
-  font-weight: 700;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 
-.lede {
-  color: var(--data);
+.standfirst {
+  max-width: 62ch;
+  font-size: var(--fs-hero);
+  line-height: 1.4;
+  color: var(--ink);
 }
 
-/* The one amber element on this page. */
-/* The replay's event log: the desk narrator's lines for this run, oldest first (D-087). */
-.replayLog {
-  margin-top: 8px;
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
+.actions {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-height: 160px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 32px;
 }
 
-.replayLogHead {
+/* The page's one primary action: ink on paper, never amber (D-094). */
+.primary {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 20px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.primary:hover {
+  background: var(--ink-secondary);
+}
+
+.textLink,
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.textLink:hover,
+.link:hover {
+  color: var(--ink-secondary);
+}
+
+/* ---------- Figure 1 ---------- */
+
+.figure {
+  grid-column: 1 / -1;
+  margin: 24px 0 0;
+}
+
+.figureFrame {
+  display: grid;
+  /* minmax(0, 1fr): the chart measures its box, so the box must not grow to the chart's first width. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--data);
+  font-size: var(--fs-data);
+}
+
+.figureHead {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--panel-bg);
+  font-size: var(--fs-label);
+  color: var(--label);
+}
+
+.figureChart {
+  min-height: 260px;
+  padding: 8px 0;
+  background: var(--panel-bg);
+}
+
+.figureBottom {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 2px;
+}
+
+.figureWho {
+  position: relative;
+  min-height: 160px;
+  background: var(--panel-bg);
+}
+
+.figureLog {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-height: 160px;
+  padding: 8px 12px;
+  background: var(--panel-bg);
+}
+
+.figureLog li {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 8px;
+}
+
+.figureLog li > span:first-child {
   color: var(--label);
   font-size: var(--fs-label);
-  letter-spacing: 0.08em;
 }
 
-.replayLine {
+.figureLog li[data-kind="headline"] span:last-child {
+  font-weight: 500;
+}
+
+.figureLog li.figureDim {
+  display: block;
+  color: var(--label);
+}
+
+.caption {
+  margin-top: 8px;
+  font-size: var(--fs-data);
+  color: var(--ink-secondary);
+}
+
+/* ---------- sections ---------- */
+
+.section {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 8px;
-  font-size: var(--fs-label);
-  line-height: 1.4;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 96px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
 }
 
-.replayTime {
-  color: var(--data);
+.sectionTitle {
+  grid-column: 1 / -1;
+  font-family: var(--font-display);
+  font-size: var(--fs-hero);
+  font-weight: 500;
+  line-height: 1.2;
 }
 
-/* Each claim with the tests that back it (D-087). */
-.claims {
+.lead {
+  grid-column: 1 / span 8;
+  max-width: 64ch;
+}
+
+.columns3 {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.columns3 > div {
+  padding-top: 12px;
+  border-top: 1px solid var(--ink);
+}
+
+.columnTitle {
+  margin-bottom: 8px;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.missions {
+  grid-column: 1 / -1;
   list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 32px;
+}
+
+.mission {
+  display: grid;
+  gap: 4px;
+  height: 100%;
+  padding: 16px 0 24px;
+  border-top: 1px solid var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.mission:hover .missionTitle {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.missionMeta {
+  font-size: var(--fs-label);
+  color: var(--ink-secondary);
+}
+
+.missionTitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-hero);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.missionTag {
+  color: var(--ink-secondary);
+}
+
+.classes {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 32px;
+}
+
+.classes .lead {
+  grid-column: auto;
+}
+
+.checks {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+}
+
+/* ---------- proof ---------- */
+
+.stats {
+  grid-column: 1 / -1;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  color: var(--ink-secondary);
+}
+
+.stats b {
+  margin-right: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-hero);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.claims {
+  grid-column: 1 / -1;
+  list-style: none;
+  display: grid;
   gap: 4px;
 }
 
 .claims li {
   display: grid;
-  grid-template-columns: 192px minmax(0, 1fr);
-  gap: 12px;
-  font-size: var(--fs-label);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 16px;
+  padding: 4px 0;
+  border-top: 1px solid var(--rule);
 }
 
 .claimLabel {
-  color: var(--data);
-  letter-spacing: 0.06em;
+  font-weight: 500;
 }
 
 .claimTest {
-  display: block;
-  color: var(--label);
+  color: var(--ink-secondary);
 }
 
-/* ✓: the claim's tests passed in this build. White, not green: green means price direction only. */
 .passed {
-  color: var(--data);
+  color: var(--paper-up);
 }
 
-.openTerminal {
-  align-self: flex-start;
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  color: var(--bg);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  padding: 4px 16px;
-  text-decoration: none;
+.layer {
+  grid-column: 1 / -1;
 }
 
-/* The hero replay (D-084): a framed mini GP over the WHO table. */
-.replay {
-  border: 1px solid var(--border);
-  background: var(--panel-bg);
-  display: grid;
-  grid-template-rows: auto 260px auto;
-}
-
-.replayHead {
-  display: flex;
-  justify-content: space-between;
-  padding: 4px 8px;
-  border-bottom: 1px solid var(--border);
-  color: var(--label);
-  font-size: var(--fs-label);
-  letter-spacing: 0.08em;
-}
-
-.replayChart {
-  position: relative;
-}
-
-.replayWho {
-  position: relative;
-  height: 152px;
-  border-top: 1px solid var(--border);
-}
-
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  border-top: 1px solid var(--border);
-  padding-top: 12px;
-}
-
-.h2 {
-  font-size: var(--fs-label);
-  font-weight: 400;
-  color: var(--label);
-  letter-spacing: 0.08em;
-}
-
-.sentence,
-.lines {
-  max-width: 760px;
-}
-
-.lines {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-/* The technical layer: [+] / [−], opens in place, no animation. */
 .layer summary {
-  list-style: none;
-  cursor: pointer;
   display: flex;
-  gap: 12px;
-  align-items: baseline;
-  color: var(--label);
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
 }
 
 .layer summary::-webkit-details-marker {
   display: none;
 }
 
-.layer summary:hover {
-  background: var(--hover);
-}
-
 .plus::before {
-  content: "[+]";
-  color: var(--label);
+  content: "+";
+  font-family: var(--font-mono);
 }
 
 .layer[open] .plus::before {
-  content: "[−]";
+  content: "−";
 }
 
 .layerBody {
-  max-width: 760px;
-  padding: 8px 0 8px 36px;
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 8px;
-  line-height: 1.5;
-}
-
-.flow {
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  align-self: flex-start;
-  letter-spacing: 0.06em;
+  margin-top: 8px;
+  color: var(--ink-secondary);
+  font-size: var(--fs-data);
 }
 
 .agents {
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--border);
-}
-
-.agents > li {
-  border-bottom: 1px solid var(--border);
-  padding: 4px 0;
-}
-
-.agents summary {
-  color: var(--data);
-}
-
-.agentLabel {
-  width: 128px;
-  flex-shrink: 0;
-  color: var(--label);
-  font-size: var(--fs-label);
-  letter-spacing: 0.06em;
-}
-
-.agentCount {
-  width: 24px;
-  flex-shrink: 0;
-  text-align: right;
-}
-
-.launcher {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 12px 16px;
-  align-items: start;
-}
-
-.fieldLabel {
-  color: var(--label);
-  font-size: var(--fs-label);
-  letter-spacing: 0.06em;
-  padding-top: 4px;
-}
-
-.scenarios {
-  list-style: none;
-  border: 1px solid var(--border);
-  align-self: stretch;
-  max-width: 520px;
-}
-
-.scenarios:focus-visible {
-  outline: 1px solid var(--data);
-}
-
-.scenarios li {
-  display: flex;
   gap: 8px;
-  padding: 0 8px;
-  height: 20px;
-  align-items: center;
-  cursor: pointer;
-  color: var(--label);
+  margin-top: 12px;
+  font-size: var(--fs-data);
 }
 
-.scenarios li:hover {
-  background: var(--hover);
-}
-
-.scenarios .scenarioOn {
-  color: var(--data);
-  background: var(--border);
-}
-
-.caret {
-  width: 12px;
-}
-
-.seedRow {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-}
-
-.check {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  color: var(--label);
-  font-size: var(--fs-label);
-  letter-spacing: 0.06em;
-  cursor: pointer;
-}
-
-.check input {
-  accent-color: var(--data);
-}
-
-.launcher > a,
-.launcher > .disabled {
-  justify-self: start;
-  text-decoration: none;
-}
-
-.disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* PROOF (D-085): the figures in data white, their labels gray. */
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  color: var(--label);
-  font-size: var(--fs-label);
-  letter-spacing: 0.06em;
-}
-
-.stats b {
-  color: var(--data);
-  font-size: var(--fs-stat);
-  font-weight: 700;
+.agents li {
+  display: grid;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
 }
 
 .links {
+  grid-column: 1 / -1;
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
 }
+
+/* ---------- footer ---------- */
 
 .footer {
   display: flex;
   justify-content: space-between;
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 96px;
+  padding-top: 16px;
+  padding-bottom: 48px;
+  border-top: 1px solid var(--ink);
+  font-size: var(--fs-data);
+  color: var(--ink-secondary);
 }
 
-.link {
-  color: var(--data);
+/* ---------- phone width ---------- */
+
+@media (max-width: 720px) {
+  .page > * {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  /* One column at phone width: twelve columns and their gaps are wider than the screen. */
+  .hero,
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .pitch,
+  .lead {
+    grid-column: 1 / -1;
+  }
+
+  .headline {
+    font-size: var(--fs-display-mobile);
+  }
+
+  .columns3,
+  .missions,
+  .classes,
+  .figureBottom,
+  .claims li {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

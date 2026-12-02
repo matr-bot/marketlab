@@ -12,11 +12,11 @@ export type NewsState =
 type Field = { key: keyof ShockParams; label: string; unit: string; toView: (x: number) => number; fromView: (x: number) => number; step: number };
 
 const FIELDS: readonly Field[] = [
-  { key: "fairValuePct", label: "FAIR VALUE", unit: "%", toView: (x) => Math.round(x * 1000) / 10, fromView: (x) => x / 100, step: 0.5 },
-  { key: "panicSensitivity", label: "PANIC", unit: "×", toView: (x) => x, fromView: (x) => x, step: 0.1 },
-  { key: "volatilityMultiplier", label: "VOLATILITY", unit: "×", toView: (x) => x, fromView: (x) => x, step: 0.1 },
-  { key: "liquidityMultiplier", label: "LIQUIDITY", unit: "×", toView: (x) => x, fromView: (x) => x, step: 0.05 },
-  { key: "durationSec", label: "FOR", unit: "s", toView: (x) => x, fromView: (x) => x, step: 10 },
+  { key: "fairValuePct", label: "Fair value", unit: "%", toView: (x) => Math.round(x * 1000) / 10, fromView: (x) => x / 100, step: 0.5 },
+  { key: "panicSensitivity", label: "Panic", unit: "×", toView: (x) => x, fromView: (x) => x, step: 0.1 },
+  { key: "volatilityMultiplier", label: "Volatility", unit: "×", toView: (x) => x, fromView: (x) => x, step: 0.1 },
+  { key: "liquidityMultiplier", label: "Liquidity", unit: "×", toView: (x) => x, fromView: (x) => x, step: 0.05 },
+  { key: "durationSec", label: "For", unit: "s", toView: (x) => x, fromView: (x) => x, step: 10 },
 ];
 
 const range = (f: Field) => SHOCK_LIMITS[f.key].map((x) => f.toView(x)).join(" to ");
@@ -31,14 +31,14 @@ export function NewsPreview({ news, onEdit, onApply, onCancel }: { news: NewsSta
   if (news.phase === "interpreting") {
     return (
       <div className={styles.news} data-testid="news" data-phase="interpreting">
-        <span className={styles.label}>NEWS</span> <span className={styles.newsHeadline}>“{news.headline}”</span> <span className={styles.dimText}>INTERPRETING…</span>
+        <span className={styles.label}>News</span> <span className={styles.newsHeadline}>“{news.headline}”</span> <span className={styles.dimText}>Reading…</span>
       </div>
     );
   }
-  const state = news.phase === "applied" ? (news.edited ? "EDITED · ↵ APPLY" : "APPLIED") : "↵ APPLY · TAB EDIT · ESC CANCEL";
+  const state = news.phase === "applied" ? (news.edited ? "Edited · ↵ apply" : "Applied") : "↵ apply · Tab edit · Esc cancel";
   return (
     <div className={styles.news} data-testid="news" data-phase={news.phase}>
-      <span className={styles.label}>NEWS</span>
+      <span className={styles.label}>News</span>
       <span className={styles.newsHeadline}>“{news.headline}”</span>
       <span className={styles.dimText}>{news.source} →</span>
       {FIELDS.map((f) => (

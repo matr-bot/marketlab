@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { computed } from "./colors";
 
 // D-074: fixed grid + bottom drawer (STRATEGY | DESK NEWS). Nothing on screen is an empty box.
 
@@ -88,7 +89,7 @@ test("a scenario opens the drawer on NEWS; a fill shows on the ticket's FILLS ta
   await expect(page.getByTestId("drawer").locator("[data-pane=NEWS]")).toBeVisible();
   await expect(page.getByTestId("scenario-title")).toBeVisible();
   await command(page, "BUY 100");
-  await expect(page.getByTestId("ticket-tab-FILLS")).toHaveText("FILLS1", { timeout: 8_000 });
+  await expect(page.getByTestId("ticket-tab-FILLS")).toHaveText("Fills1", { timeout: 8_000 });
   await command(page, "EXR");
   await expect(page.locator("[data-panel=TKT]")).toHaveAttribute("data-active", "true");
   await expect(page.getByTestId("exr-row")).toHaveCount(1);
@@ -100,12 +101,12 @@ test("TKT tabs: ORDER, FILLS (EXR) and OPEN, with resting orders and CANCEL ALL 
   await command(page, "PAUSE");
   await command(page, "BUY 100 @ 150.00"); // far below the market: rests
   await command(page, "RUN");
-  await expect(page.getByTestId("ticket-tab-OPEN")).toHaveText("OPEN1");
+  await expect(page.getByTestId("ticket-tab-OPEN")).toHaveText("Open1");
   await page.getByTestId("ticket-tab-OPEN").click();
   await expect(page.getByTestId("open-row")).toHaveText(/B\s*100\s*150\.00/);
   await page.getByTestId("ticket-cancel").click();
   await expect(page.getByTestId("open-row")).toHaveCount(0);
-  await expect(page.getByTestId("ticket-tab-OPEN")).toHaveText("OPEN");
+  await expect(page.getByTestId("ticket-tab-OPEN")).toHaveText("Open");
   await command(page, "EXR");
   await expect(page.getByTestId("ticket-tab-FILLS")).toHaveAttribute("aria-selected", "true");
   await command(page, "TKT");
@@ -118,16 +119,16 @@ test("WHO keeps its five rows at all times, zero rows gray, with NET colored by 
   await expect(page.getByTestId("last-price")).toBeVisible();
   const who = page.getByTestId("who");
   await expect(who.locator("tbody tr")).toHaveCount(5);
-  await expect(who.locator("tbody tr td:first-child")).toHaveText(["MM", "NOISE", "VALUE", "PANIC", "YOU"]);
+  await expect(who.locator("tbody tr td:first-child")).toHaveText(["MM", "Noise", "Value", "Panic", "You"]);
   // YOU has not traded: a zero row, in label gray.
   const you = who.locator("tr[data-type=user]");
   await expect(you).toHaveAttribute("data-zero", "true");
-  expect(await you.locator("td").first().evaluate((el) => getComputedStyle(el).color)).toBe("rgb(122, 122, 122)");
+  expect(await you.locator("td").first().evaluate((el) => getComputedStyle(el).color)).toBe(computed("label"));
   const box = await who.locator("table").boundingBox();
   await page.waitForTimeout(1_500);
   expect(await who.locator("table").boundingBox()).toEqual(box); // no layout shift as the window rolls
   // NET: green when buying exceeds selling, red when selling does.
   const { text, color } = await page.getByTestId("who-net").locator("td").nth(1).evaluate((el) => ({ text: el.textContent!, color: getComputedStyle(el).color })); // one read: the window rolls
-  if (text.startsWith("+")) expect(color).toBe("rgb(38, 166, 91)");
-  else if (text.startsWith("-")) expect(color).toBe("rgb(229, 72, 77)");
+  if (text.startsWith("+")) expect(color).toBe(computed("up"));
+  else if (text.startsWith("-")) expect(color).toBe(computed("down"));
 });

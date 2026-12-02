@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildOrderReports, totalExecution } from "./executionReport";
 import { SHOCK_LIMITS } from "./fundamental";
-import { createScenarioMarket, FREE_PLAY, MAX_SEED, parseSeed, resolveRun, runLink, SCENARIOS, scenarioById } from "./scenarios";
+import { createScenarioMarket, FREE_PLAY, LISTED_SCENARIOS, MAX_SEED, parseSeed, resolveRun, runLink, SCENARIOS, scenarioById } from "./scenarios";
 import { USER_ID, type Simulation } from "./simulation";
 import { fingerprint } from "./testing/fingerprint";
 
@@ -25,7 +25,9 @@ describe("the scenario library is well-formed", () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids[0]).toBe("free");
     for (const id of ids) expect(id).toMatch(/^[a-z0-9-]+$/);
-    expect(ids).toEqual(["free", "rate-shock", "earnings-miss", "fraud", "whipsaw", "quiet-buy", "macro-day", "demo"]);
+    expect(ids).toEqual(["free", "rate-shock", "earnings-miss", "fraud", "whipsaw", "quiet-buy", "macro-day", "demo", "alt-data-1", "alt-data-2", "alt-data-3"]);
+    // Mission 6's versions are unlisted (D-099): the terminal's menus show the rest.
+    expect(LISTED_SCENARIOS.map((s) => s.id)).toEqual(ids.slice(0, 8));
   });
 
   it("every scenario has a brief, a task, a lesson, a valid seed and headlines in time order inside its duration", () => {
@@ -119,7 +121,9 @@ describe("links: ?scn=<id>&seed=<n>", () => {
   });
 });
 
-describe("each scenario plays out as its brief says", () => {
+// Every test here builds and runs every scenario's market: about 1 s locally, but over 5 s on a loaded CI
+// runner (the 5 s default timed out on 16651f3). One timeout for the block, not one test at a time.
+describe("each scenario plays out as its brief says", { timeout: 30_000 }, () => {
   it("opens already trading with no headline yet, and is deterministic: the same link gives the same market", () => {
     for (const s of SCENARIOS) {
       const a = createScenarioMarket(s);
@@ -131,11 +135,15 @@ describe("each scenario plays out as its brief says", () => {
       expect(fingerprint({ fills: a.engine.fills, bids: a.engine.book.depth("buy") })).toBe(fingerprint({ fills: b.engine.fills, bids: b.engine.book.depth("buy") }));
       expect(a.shocks.map((x) => x.label)).toEqual(s.shocks.filter((x) => x.atSec <= 90).map((x) => x.code));
     }
-  });
+  }); // every scenario's market built twice and run 900 ticks (D-099 added three): the block's 30 s timeout
 
   it("negative headlines pull the price down by more than 1% within a minute, positive ones push it up", () => {
     for (const s of SCENARIOS.filter((x) => x.id !== "macro-day" && x.id !== "demo")) {
       for (const sh of s.shocks) {
+        // A shock flagged in line (Alt-data edge version 3) is meant not to move the price much; the flag and
+        // the size must agree, so nothing is exempt by accident.
+        expect(sh.inLine === true, `${s.id}/${sh.code} inLine`).toBe(Math.abs(sh.shock.fairValuePct) < 0.01);
+        if (sh.inLine) continue;
         const before = midAt(s.id, sh.atSec - 1);
         const after = midAt(s.id, sh.atSec + 60);
         const move = (after - before) / before;

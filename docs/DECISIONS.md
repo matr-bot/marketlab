@@ -2419,3 +2419,488 @@ every viewport.
 rates"; "Hypothetical macro demo" → "CPI then rates · 4 min". Both briefs still say the releases are
 hypothetical. The demo stays out of the launcher list (D-087: it is the contest script);
 `SCN demo` and `?scn=demo` still open it, and SESSION and HELP now show the two distinct names.
+
+## D-094 · Design v2, step 1: tokens and fonts
+
+Design v2 replaces "terminal cosplay" (mono everywhere, caps labels, a box around every panel, an
+amber outline) with a quiet desk tool inside and a financial-press landing page outside. The spec was
+approved on 2026-11-18 together with four changes to the first direction:
+- the landing's primary action is ink, not amber (amber on paper is about 2:1);
+- the drawer stays instant;
+- function codes stay as gray hints beside sentence-case titles;
+- numbers are IBM Plex Mono.
+
+This step changes only tokens and fonts; surfaces, copy and the landing follow in D-095 to D-098.
+
+- **Tokens** (`tokens.ts`, still the only place a color, font or type size is written):
+  - Terminal grays shifted warm to sit with the `#E8E6E1` text: gutter `#0C0B0A`, panel `#141311`,
+    raised `#1D1B19` (replaces `hover`), hairline `#2A2724`, label `#8D8982` (5.3:1 on a panel),
+    disabled `#5C5954`.
+  - Muted direction colors: up `#4FA36F`, down `#D2605A`, tints at 16%.
+  - Accent `#E8A33D`; PAUSED `#A8322C`.
+  - Landing paper `#F4F0E8`, ink `#1C1A17`, secondary ink `#5E5A53` (6.1:1), rule `#D8D2C6`, and up
+    `#2E7D4F` / down `#B23A32` for use on paper.
+- **Type scale:** 11 / 13 / 22 for the terminal; 15 / 22 / 56 (36 at phone width) for the landing.
+  28 is gone (the proof figures move to 22).
+- **Fonts, one per job,** self-hosted with next/font:
+  - IBM Plex Sans (interface; it takes over labels in step 3);
+  - IBM Plex Mono (data; replaces JetBrains Mono);
+  - Newsreader (display; landing headline only, not preloaded).
+
+  `FONTS` emits `--font-display`, `--font-sans` and `--font-mono`.
+- **Amber** is now allowed only on SEND and the active panel's marker. It came off the command
+  cursor (now warm white) and the landing's OPEN TERMINAL, which is outlined until it becomes ink on
+  paper in step 4.
+- **Tests:**
+  - `tokens.test.ts` adds two checks: any font family or font size written outside the tokens fails,
+    including the chart canvas's `g.font`; and any font import other than the three faces fails (no
+    Inter, Geist, Roboto or JetBrains).
+  - The e2e color checks now read the tokens through `e2e/colors.ts` instead of repeating RGB values.
+  - `geometry.spec` checks that Plex Mono actually loads.
+  - The landing has zero amber elements.
+- **Unchanged:** the engine, the worker and the determinism pins (`git diff main -- src/engine
+  src/worker src/lib/determinism*` is empty).
+
+## D-095 · Design v2, step 2: tone and gutters instead of boxes
+
+- **Panels have no border.** They sit on the page color with a **2px gutter**, the only spacing
+  value off the 4px scale, and `geometry.test.ts` allows it only on `gap`. This covers the status
+  strip, the command bar, the NEWS strip, every panel, the drawer and its two panes, and the STRATEGY
+  workspace's three panes. Panel headers lost their bottom rule.
+- **Active panel:** a 2px amber line on its top edge. The edge is always reserved (transparent), so
+  activating a panel moves nothing.
+- **The chart is borderless:** its canvas is the panel's surface and the axis box is gone. Gridlines
+  and gray labels are the axes.
+- **Floating layers** (SESSION popover, RULE menu, marker tip, dialogs) are one step up in tone
+  (`raised`) with a hairline edge instead of a white outline or a shadow.
+- **Boxes inside panels became rules or tone:** glass-box sections take a rule above, the code block
+  and inputs a recessed well (the page color), and the ticket's estimate and the NEWS release card
+  the raised tone. The equity chart lost its frame. Hairlines remain only where they aid scanning:
+  table header and total rows, BOOK's spread row, formula rows.
+- **Gutter contrast, judged at 1:1:** step 1's `#0C0B0A` / `#141311` (1.06:1) let the panels merge;
+  the TAPE/WHO split and the chart/BOOK edge did not read. The final values are 1.14:1, a clear dark
+  line at 1440 and 1920:
+
+  | Role | Hex |
+  | --- | --- |
+  | Gutter | `#080706` |
+  | Panel | `#1A1816` |
+  | Raised | `#24211E` |
+  | Hairline | `#34302B` |
+  | Gridlines | `#24211E` |
+
+  Label `#8D8982` measures 5.1:1 on a panel and 4.6:1 on raised; data text `#E8E6E1` measures
+  14.2:1.
+- **Unchanged:** the engine, the worker and the determinism pins.
+
+## D-096 · Design v2, step 3: labels in Plex Sans, sentence case
+
+The rest of the spec's step A (`docs/design-v2-spec.md`, now in the repo).
+
+- **One face per job.**
+  - The body is Plex Sans: labels, buttons, tabs, badges and panel names.
+  - Plex Mono is set only where a figure is drawn: prices, sizes, times, table cells, the book, the
+    status values, inputs, formulas, code and the command line. `terminal.module.css` lists those
+    selectors in one place.
+  - The body keeps `tabular-nums` and the slashed zero, so a number that misses the list still does
+    not jitter.
+  - The landing keeps mono on its root until it is rebuilt in step C (D-097).
+- **Panel header:** the name in sentence case, then the function code as a gray mono hint, with the
+  detail right-aligned on the same line (`Who traded WHO … 60s`). The names are Chart, Book, Tape, Who
+  traded, Ticket, Desk, News, Fills and Strategy. Learn mode still adds the longer description.
+- **Sentence case everywhere in the terminal.** Buttons, tabs, badges (`● Paused`, `Simulated`),
+  command-bar replies (`Order queued · market paused`) and order outcomes (`Buy 500 filled @ 187.01`)
+  are all sentence case.
+  - Capitals stay only on acronyms (P&L, B/S, SL, TP, FV, MM, Max DD, AI), the ticker MLAB, function
+    codes and commands you type.
+  - Units are lowercase (bps, ¢/sh, `10s`); speeds are `1×`. Key names read `Esc`, `Tab`.
+  - The letter-spacing that went with capitals is gone, and the command line no longer uppercases
+    what you type (the parser is case-insensitive).
+- **Full words where they fit.** This replaces D-072's "one spelling per term":
+  - Price, Shares, Source, Change, Slippage, Volume, Arrival mid, Market / Limit on the ticket.
+  - Short forms (Qty, Px, Avg, Slip) only in tight columns: Book, Tape, and the Fills table's eight
+    columns. WHO's columns are Trader / Sold / Bought.
+  - `abbrev.ts` now holds the short forms with their meanings (HELP lists them), the full word for
+    each, the files where a short form is allowed, and the variants never to use.
+- **Two small fixes the screenshots showed:**
+  - Help's command column ran into its description; it now has a 16px gap.
+  - The glass box's rule names were set as commands (mono); they are now labels (`ruleKey`).
+- **Tests:**
+  - `abbrev.test.ts` scans every label and every literal text between JSX tags. It fails on a
+    capitalised word outside the allowed set, on a short form outside its tight column, and on a
+    variant spelling.
+  - `tokens.test.ts` fails on `text-transform: uppercase` or caps letter-spacing in the terminal's
+    stylesheets.
+  - `geometry.spec` checks Plex Sans on a panel name, a button and a label, and Plex Mono on the code
+    hint, a status value and a TAPE cell.
+  - The e2e specs and the WHO and order-message unit tests now expect the new text.
+- **Unchanged:** the engine, the worker and the determinism pins; colors, layout and motion.
+
+## D-097 · Design v2, step D: states
+
+Every state the terminal can be in now says what it is (`docs/design-v2-spec.md`, step D; done before the
+landing, see the reorder there).
+
+- **Loading:** "Starting 77 agents…". The count comes from the agent list (`crowdCounts`), not typed.
+  - The state stays hidden for the first second, as before, so a normal load shows nothing.
+  - *Skipped from the spec: the live count.* Building the agents and running the 10-minute warm-up
+    takes about 70 ms, and the state is hidden for the first second. A live count would need the
+    engine to warm up in chunks and report progress, to show a number nobody would see. We did not
+    touch the engine for it.
+- **Empty areas** are one quiet sentence instead of "—":
+
+  | Where | Sentence |
+  | --- | --- |
+  | Desk | "Quiet so far. Desk notes appear when the market moves." |
+  | Fills | "No orders yet." |
+  | Open | "No resting orders." |
+  | News · Headlines | "No headlines yet." |
+  | Glass box | "No strategy yet. Describe one under Rules." |
+  | Last decision | "No decision yet." |
+  | Results | "No strategy has run yet." (instead of five dashed metrics) |
+  | Equity curve | "The curve appears once the strategy has run for two seconds." |
+  | Fills · STRAT | "No strategy fills yet." |
+
+  "—" stays only for a single missing value inside a filled row or strip, where it means "no value":
+  - the bid when the book has no bids;
+  - Spread and Impact on a resting fill;
+  - Sharpe before there are two returns.
+
+  The Learn-mode texts that repeated a sentence now add something instead.
+- **A crash is named, with Restart.** `useMarket` reports which failure happened, and
+  `describeFailure` (`src/lib/marketFailure.ts`) names it:
+  - "The simulation worker failed to load": the script did not start.
+  - "The engine stopped on an error": the worker reported an exception.
+  - "Lost contact with the simulation worker": a message could not be read.
+
+  The screen shows the name, the detail and Restart (secondary, focused, so Enter restarts), and
+  says that Restart reopens the same scenario and seed from the open without the orders since.
+  `restart()` starts a fresh worker on the same run.
+- **AI interpreting:** the command reply reads "Reading…" while `/api/interpret` works. The NEWS strip
+  and the strategy builder already did (D-096). The answer replaces it.
+- **Tests:**
+  - `marketFailure.test.ts` covers the names and the cleaned detail.
+  - `e2e/states.spec.ts` covers:
+    - loading: the worker held back, the state hidden then shown;
+    - the empty sentences;
+    - a worker that fails to load and an engine error, each with Restart (same seed);
+    - "Reading…" in all three places, with the AI route held.
+  - The production build starts every worker through Turbopack's `turbopack-worker-*` bootstrap; the
+    spec intercepts that.
+- **Unchanged:** the engine, the worker and the determinism pins.
+
+## D-098 · Missions on design v2: value the news, trade the gap, get scored
+
+**Why.** MarketLab is now an event-driven investing simulator (decided 2026-12-01), and the missions
+are the product. This ports the missions patch (`~/Projects/marketlab-patches/marketlab-missions.patch`,
+used as reference only) onto design v2. Its design intent is kept; the mechanics and the look change
+where noted below.
+
+**What a mission is.** `src/lib/missions.ts` defines five missions on existing scenarios and seeds,
+with no scenario changes:
+
+| Mission | Scenario | Kind |
+| --- | --- | --- |
+| Fed surprise | rate-shock | event |
+| Accounting fraud | fraud | event |
+| Miss, then a guidance cut | earnings-miss | event |
+| Downgrade, then a beat | whipsaw | event |
+| Buy 50,000 quietly | quiet-buy | execution |
+
+Each has a setup, an objective, the evidence an analyst would have for each headline, and a lesson.
+- *Evidence is exact.* `missions.test.ts` does the arithmetic a student would do with each mission's
+  facts and requires the scenario's own fair-value change to within 0.0001, with no rounding.
+  - BEAT is the one exception, at 0.0005. Its evidence puts the whole comparison in one fact:
+    "Consensus after the downgrade: $7.72. New company guidance implies $8.07." That is +4.53%
+    against the engine's +4.5%.
+  - *Why BEAT has its own tolerance.* An earlier wording ("guidance raised from $8.00 to $8.36",
+    exactly +4.5%) invited the wrong base: a student who had just seen the downgrade to $7.72 could
+    compute $8.36 ÷ $7.72 (+8.3%). Naming the consensus as the base removes that trap at the cost
+    of 0.03 points of rounding in whole cents.
+  - Scoring stays against the engine's +4.5%: +4.5 earns full valuation marks for BEAT, and the
+    exact +4.53 is 0.03 points off, which costs 0.4 of its 40 points.
+  - The test also checks that the numbers it uses are written in the facts.
+- *MLAB stays unnamed.* The patch called it "Marlow Labs"; Marlow Industries is a real company, so
+  MLAB is "a fictional mid-cap industrial software company".
+
+**The hold: before the headline, in the worker.**
+- *How it works.* `MarketFeed.advance(ticks, holdAt)` checks before every tick and never runs a tick
+  that starts at or after `holdAt`. A scheduled headline is applied at the start of the first tick at
+  or after its time, before any agent acts, so holding at that time stops one tick before the news.
+  Nobody has seen it, and nothing has traded on it.
+  - The frame request carries `holdAt`; `useMarket` takes it as a control.
+  - Ticks not run are dropped, as when paused, so the real clock still only decides how many ticks
+    run.
+- *Where the dialog's headline comes from.* The headline is not in any frame yet, so the dialog's
+  code and text come from the mission's schedule (`schedule()`, the scenario's calendar).
+- *Why not the patch's way.* The patch held on the frame after the headline. At 8× that is up to 10
+  ticks in which the crowd could already have traded.
+- *Proof* (`feed.test.ts`, fraud seed):
+  - Asked for 1,000 ticks with `holdAt`, the clock stops exactly at the headline time, no headline
+    is applied, and no fill is stamped at or after it.
+  - Released, the headline lands on the next tick at its time, and the fills match a run that
+    never held.
+  - Stryker on `feed.ts`: 88.5%, with every mutant in the new code killed.
+  - The mission e2e checks that the clock and volume do not move while the dialog is open, and that
+    the headline is in neither the chart nor the feed until the estimate is in.
+- *Start time.* The market opens at the end of the warm-up (`MISSION_START_MS`, pinned against the
+  engine for every mission), so the page can hold from the first frame.
+
+**`Frame.fairValue`.** The value traders' belief, unrounded cents, now in every frame.
+`MarketState.fair` keeps one sample per sim second. Tested: it equals `sim.fundamental.value` and
+moves by exactly the headline's change. The terminal does not draw it.
+
+**Fair value stays out of the live feed.** The mission feed shows a headline as the news itself
+(`FRAUD · CEO arrested for accounting fraud`) and strips fair value from every other line
+(`missionFeedLine`). The test runs each mission's own market on its seed and checks:
+- no line it would show states fair value, or any fair value's dollar figure;
+- the raw lines do state it, so the test is not empty.
+
+**Score** (`missionScore.ts`, unit-tested), from the run's frames only.
+
+| Mission | Part | Points | How it is scored |
+| --- | --- | --- | --- |
+| Event | Valuation | 40 | Zero at 3 points off. |
+| Event | Trading against value | 40 | P&L marked to fair value; full marks at +100 bps of what was traded. |
+| Event | Execution | 20 | Slippage versus the arrival mid; full marks at 3 bps or less, zero at 30 or more. |
+| Execution | Completion | 50 | Share of the 50,000 bought. |
+| Execution | Cost | 50 | Full marks at 5 bps or less, zero at 60 or more. |
+
+Grades A–F at 85 / 70 / 55 / 40.
+
+**No average price.** The ticket shows shares and P&L at market. The patch's `|cash ÷ position|` is
+wrong once a student has traded both ways, and a correct average needs a cost-basis ledger in the
+engine for a number the score does not use. The debrief adds P&L at fair value.
+
+**Debrief.**
+- The grade, the three parts with the student's own figures, and the reveal chart: price, fair value
+  (the one new token, `fair`, a cool blue used nowhere else), the student's values and their fills.
+- What happened per headline: fair value's move, the overshoot from the candles, panic selling and
+  value buying from WHO.
+- The lesson, and a link to replay the same market in the Pro terminal.
+
+**Design v2 only.**
+- Plex Sans for words, Plex Mono for numbers.
+- Sizes 11 / 13 / 15 / 22, and 56 for the grade; sharp corners, the 4px grid, tone instead of boxes.
+- Amber only on the mission ticket's Send. Every other action is outlined or a quiet chip.
+- The student's value is a solid gray line: only the terminal's last price and crosshair are dashed.
+- Not taken from the patch: Geist, JetBrains Mono, its new tokens and type sizes, amber primaries,
+  and the `/engineering` move.
+
+**Routes.**
+- `/mission/<id>`, prerendered for the five missions. Any other id renders `notFound()`, a 404
+  (without `dynamicParams = false`, which logged a `NoFallbackError` on the server).
+- The landing stays at `/` with one temporary "Missions (preview)" line until it is rebuilt in D-100.
+
+**Docs.** CLAUDE.md's "What this is", product promise, positioning and missions rule now describe
+the event-driven direction (missions are never cut). The README thesis matches.
+
+## D-099 · Mission 6, "Alt-data edge": fictional clues before earnings
+
+**Why.** Event-driven investors use alternative data before earnings, and it can mislead. This mission
+teaches "a signal, not proof". The choice, recorded in `docs/design-v2-spec.md`, was authored
+variants: data only, no engine change.
+
+**Three versions, each with its own seed, so a class shares one.** The missions are `alt-data-1/2/3`,
+on seeds 4108, 4109 and 4110 (4106 and 4107 were taken).
+
+**Timeline.** Each version runs 7 minutes on a calm market: three clues at 0:15, 0:45 and 1:15, and
+one earnings print, EARN, at 2:00.
+
+| Version | Clues (direction) | EARN | Clues |
+| --- | --- | --- | --- |
+| 1 | trucks at customers' factories +8% (↑); implementation-engineer job postings +30% (↑); corporate jet near a large customer's HQ (↑) | $2.00 → $2.10, +5.0% | all right |
+| 2 | trucks +8% (↑); component costs +15% per unit (↓); subscription renewals −3% (↓) | $2.00 → $1.92, −4.0%: margins fall | trucks mislead |
+| 3 | trucks +8% (↑); portal web traffic −6% (↓); app logins +10% (↑) | $2.00 → $2.01, +0.5%: in line | none carried through |
+
+- Version 3's first draft had a jet near a competitor's HQ (takeover talk). It was replaced: that is
+  a deal signal, not an earnings signal, so judging it by the print's direction would be unfair.
+- "Trucks at MLAB customers' factories" replaced "parking-lot counts": MLAB is industrial software,
+  so its customers' factory activity is the natural proxy.
+
+**Data only, no engine logic.**
+- The three scenarios in `scenarios.ts` are plain data, with one EARN shock each.
+- The clues are mission data in `missions.ts`. The engine never sees them, and they move nothing.
+- A new optional `listed: false` on `Scenario` (`LISTED_SCENARIOS`) keeps the versions out of the
+  terminal's launcher, NEWS picker, HELP and `SCN` lists, so a version cannot be read off a menu.
+  `?scn=` and "Replay in the Pro terminal" still open them.
+- Existing scenarios and the determinism pins are unchanged. No Stryker run (no engine logic).
+- The versions run 7 minutes like the fraud mission, not 5. After version 2's miss the book is
+  one-sided for about 6 seconds on every seed tried (a liquidity vacuum, as after fraud); over 5
+  minutes that was 2% of ticks, the scenario test's limit.
+- An in-line print is flagged on its shock (`inLine: true`, version 3's +0.5%). The scenario test
+  that a headline moves the price more than 1% within a minute skips only flagged shocks, and
+  requires the flag exactly when the change is under 1%, so nothing is exempt by accident.
+
+**Right and wrong are computed, never typed.**
+- The print's direction comes from the scenario's own shock: up at +1% or more, down at −1% or
+  less, otherwise flat (`printDirection`).
+- A clue is right if it pointed that way (`clueRight`).
+- The tests require that version 1 has all three clues right, version 2 has exactly one wrong (the
+  trucks), and version 3 has none right, with clues pointing both ways.
+- EARN's evidence ("Consensus quarterly EPS: $2.00. Reported: $X.") gives the shock to within
+  0.0001.
+
+**The mission.**
+- Each clue holds the market like a headline: the stops are the clues and the headlines in time
+  order (`stops()`), using the same `holdAt`.
+- The student answers **Trust it** or **Ignore it** (`ClueDialog`), and the clue then shows in the
+  feed as "Alt data · …".
+- The brief, each clue and the debrief say that the clues are fictional and can be wrong.
+- The landing's temporary line, and "Next mission", list Alt-data edge once (`MISSION_LIST`), by its
+  first version.
+
+**Score** (`scoreSignalMission`, unit-tested):
+
+| Part | Points | How it is scored |
+| --- | --- | --- |
+| Clue calls | 20 | The share of correct calls: trusting a right clue or ignoring a misleading one. No call is a miss. |
+| Positioning | 30 | Versions 1–2: by result. Version 3: by restraint. Details below. |
+| Valuation | 30 | The EARN estimate, as in the other missions. |
+| Execution | 20 | Slippage, as in the other missions. |
+
+- *Positioning by result (versions 1–2).* Uses the position held when the market stopped before the
+  print, and the P&L from the last price then to fair value just after the print, in bps of the
+  position's value. Full marks at +150 bps, scaled linearly by size up to 1,000 shares: a one-share
+  bet earns 0.03 points, never full marks.
+- *Positioning by restraint (version 3).* Full marks within ±1,000 shares, falling to zero at
+  10,000. Betting big on mixed signals is the mistake.
+
+**Debrief.**
+- A clue check table: each clue, the way it pointed, whether it was right or misleading, the
+  student's call, and ✓ or ✗.
+- The fictional disclaimer.
+- The reveal chart with ALT 1–3 markers.
+- A lesson per version. Version 3's is "None of the signals carried through to earnings."
+
+**Tests.**
+- `missions.test.ts`: seeds, timing, stops, disclaimers, the right/wrong pattern per version, exact
+  evidence, the once-per-title list.
+- `missionScore.test.ts`: positioning by size and result, restraint, clue calls, nothing scored
+  before the print.
+- `scenarios.test.ts`: the new ids, and the listed set.
+- E2E, version 2:
+  - held at each clue with the clock still and Send disabled;
+  - the clue lines in the feed;
+  - a position before the print, then the EARN estimate;
+  - the debrief marks the trucks clue "Misleading" and scores "1 of 3 calls right";
+  - the versions are absent from the NEWS picker, and `?scn=alt-data-2` still opens.
+
+## D-100 · Design v2, step C: the landing as financial press
+
+The last step of design v2 (`docs/design-v2-spec.md`), written for the event-driven direction.
+
+**Look.**
+- Paper and ink from the D-094 tokens. No amber; a test counts zero accent-colored elements.
+- Type:
+  - a Newsreader headline (56px, 36px at phone width, −2% tracking, sentence case);
+  - Plex Sans for words, Plex Mono for figures;
+  - sizes 56 / 22 / 15 / 13 / 11 (15 for body text, as D-094 approved).
+- A 12-column grid, 96px between sections with a thin rule, sharp corners.
+- One 300ms fade on the hero at load, and no scroll reveals. The geometry test now allows exactly two
+  animations: this fade and the terminal's delayed "Starting agents" reveal.
+
+**Content, in order.**
+1. The pitch: "Read the news. Value the stock. Trade the panic.", with the crowd's size from the agent
+   list.
+   - The primary action, "Start the first mission", is an ink-filled button.
+   - The Pro terminal is a text link.
+2. Figure 1, set on the page as a dark object in a thin ink frame.
+   - It is the real engine replaying the rate shock on seed 187, looping.
+   - The chart is the missions' line chart, with the fair-value line drawn and labelled, so the figure
+     shows the price overshooting fair value: the product's idea in one picture.
+   - Below the chart: WHO and the desk's own lines.
+   - Caption, from data: "Figure 1 — Rate shock, seed 187, replayed live."
+   - *Why the rate shock, not fraud.* The replay's desk log states the fair-value change. Showing fraud
+     would give away the centerpiece mission's answer; the rate shock is the Intro mission, so the
+     spoiler costs little.
+   - Under it, collapsed: who the traders are, with the published model and citation behind each type.
+     The old landing was the only place showing them, and the market should stay a glass box.
+3. How a mission works: Value it / Trade it / Debrief.
+4. The missions: six from `MISSION_LIST`, with Alt-data edge once, linking to version 1.
+5. Why it is not a chatbot or paper trading. Three claims, each true of the build:
+   - your orders move the price;
+   - you value the news before the crowd reacts;
+   - every move is explained from the fill log.
+6. For classes.
+7. Proof: the generated figures, in sentence case, and a link to the Pro terminal.
+
+**Removed.**
+- The session launcher (scenario list, seed, Learn checkbox). Those live in the terminal (SESSION,
+  `SCN`, `SEED`, `?learn=1`), and old `/?scn=&seed=` links still redirect to `/terminal`.
+- `/` is now static: there is no random seed per visit.
+- The temporary "Missions (preview)" line from D-098.
+
+**Mission chart labels.**
+- A price label on the axis that the last-price tag would cover is not drawn.
+- A "your value" label that would collide with the tag, or with the top of the plot, sits below its
+  line.
+- The chart can label its fair-value line (`fairLabel`), in the `fair` color, which is still used
+  only in the mission stylesheet.
+
+**CI fix on the way.** CI failed on `f4404d0` in two places:
+- The every-scenario determinism test timed out at 5 s, because D-099 added three markets. It now has
+  a 30 s timeout (separate commit).
+- `browser-determinism` could not download the Google fonts at build time. It was a one-off: the
+  `smoke` job built the same commit, and the previous push passed.
+
+**CLAUDE.md.** The 90-second demo story follows the new outline (pitch, fraud mission, debrief reveal,
+Alt-data version 2, Pro terminal and one proof line). A Landing section replaces Launcher, and the
+motion rule names the one fade.
+
+**Tests.**
+- `e2e/landing.spec.ts`, rewritten:
+  - the headline in Newsreader, the ink primary on paper, no amber;
+  - exactly one 0.3s animation;
+  - Figure 1's caption and fair-value label, the replay looping, the models opening in place;
+  - six mission links;
+  - the proof numbers equal `proof.json`, with the Pro terminal link.
+- `noFigures.test.ts` covers the new Figure component.
+
+## D-101 · Mission charts show the overshoot; review fixes before merging
+
+From an end-to-end review of the landing and the fraud mission on localhost.
+
+- **The low–high band.** The line drew 10 s closes, so the debrief's "bottomed at 172.20, 2.1% below
+  fair value" could fall inside a candle and never show.
+  - Each candle's low–high range is now a faint band (`border` tone) behind the close line, in the
+    live chart, the debrief and Figure 1.
+  - The geometry is pure (`src/lib/chartGeometry.ts`) and tested: the band's minimum is the window's
+    lowest low. On the fraud mission's own market it reaches the low the debrief names, which the
+    close line alone does not.
+  - The e2e checks that the drawn low (`data-low`) equals the price the debrief names.
+- **The student's value.**
+  - A solid line in its own muted color: the new `estimate` token, `#B48EAD`. Like `fair`, it is used
+    only in the mission stylesheet, and a test keeps it there.
+  - Its label is a tag at the right edge, like the last-price tag, and it moves clear of that tag. An
+    axis price under either tag is not drawn, and no text sits on the lines.
+- **Minimum vertical range.** Charts never draw less than ±0.5% of the price (`MIN_RANGE`), centred on
+  the data, so a 10¢ wobble in a calm market stays small. Real moves are drawn at their own size.
+  This replaces the fixed 40¢ minimum.
+- **No empty strip under the mission top bar.** The brief and the debrief had a 24–32px band of page
+  under the top bar. The page is now a grid with the 2px gutter as its gap, so content starts one
+  gutter below the bar, as in the live screen.
+- **CI.** `f644bb6`'s checks were green (`browser-determinism` was still running when this was
+  committed).
+
+## D-102 · The chart never moves before the news
+
+From a review of Figure 1 on localhost: the price line and the band started falling left of the RATES
+marker. Closes sat at each candle's middle and were joined diagonally, so the line sloped into the slot
+before the headline. That reads as trading before the news, which the hold (D-098) rules out.
+
+- **Closes at the candle's end.** A close is known only when its candle ends, so it is plotted there.
+  The line starts at the first candle's open; a still-open candle is drawn up to the latest frame, not
+  to its end.
+- **One bar per candle.** The low–high range (D-101) is a bar over the candle's own slot, not an
+  interpolated band.
+- **A headline inside a slot** (the fraud headline lands at 25 s, inside the 20–30 s candle): the line
+  holds the last close before it flat up to the marker, and that slot's bar starts at the marker. A
+  headline on a slot boundary (the rate shock at 30 s) splits nothing.
+- **Fair value is a step.** It holds until news moves it, so it never slopes into a headline either.
+- **Fair value's tag.** The "Fair value" label is now a tag at the right edge in the fair color, like
+  the price and value tags, clear of the bars; the tags step apart when they would overlap. In the
+  debrief the tag shows the fair price.
+- **Test** (`chartGeometry.test.ts`, on the fraud and rate-shock markets): a run that held at the
+  headline is the pre-headline market. Every point and bar the full run draws left of the marker is one
+  the held run drew too, no bar reaches past the marker, and the line reaches the marker unchanged.

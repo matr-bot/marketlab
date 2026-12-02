@@ -8,21 +8,21 @@ export type GlobalAction = "pause" | "help" | "session" | "drawer" | "backtest";
 export type TicketAction = "buy" | "sell" | "market" | "limit";
 export type Workspace = "TRADE" | "STRATEGY";
 
-export const KEYMAP: ReadonlyArray<{ readonly keys: string; readonly action: string; readonly scope: "ANYWHERE" | "TKT" | "STRAT" | "GP" }> = [
-  { keys: "any letter", action: "Type a command or a headline in the command bar", scope: "ANYWHERE" },
-  { keys: "↵", action: "Run the command; on an empty bar, apply the headline preview or start the strategy preview", scope: "ANYWHERE" },
-  { keys: "␣", action: "PAUSE / RUN", scope: "ANYWHERE" },
-  { keys: "F1", action: "HELP", scope: "ANYWHERE" },
-  { keys: "F2", action: "SESSION: scenario, seed, mode, link", scope: "ANYWHERE" },
-  { keys: "F3", action: "Open or close the drawer (STRATEGY, DESK, NEWS)", scope: "ANYWHERE" },
-  { keys: "F4", action: "BACKTEST: the glass box of the running strategy", scope: "ANYWHERE" },
-  { keys: "⌥1 · ⌥2", action: "TRADE · STRATEGY workspace", scope: "ANYWHERE" },
-  { keys: "Esc", action: "Close a dialog, clear the command bar, or go back to the live WHO window", scope: "ANYWHERE" },
-  { keys: "↑ ↓", action: "Earlier commands, in the command bar", scope: "ANYWHERE" },
-  { keys: "B · S", action: "BUY · SELL", scope: "TKT" },
+export const KEYMAP: ReadonlyArray<{ readonly keys: string; readonly action: string; readonly scope: "Anywhere" | "TKT" | "STRAT" | "GP" }> = [
+  { keys: "any letter", action: "Type a command or a headline in the command bar", scope: "Anywhere" },
+  { keys: "↵", action: "Run the command; on an empty bar, apply the headline preview or start the strategy preview", scope: "Anywhere" },
+  { keys: "␣", action: "Pause / run (PAUSE, RUN)", scope: "Anywhere" },
+  { keys: "F1", action: "Help (HELP)", scope: "Anywhere" },
+  { keys: "F2", action: "Session: scenario, seed, mode, link (SESSION)", scope: "Anywhere" },
+  { keys: "F3", action: "Open or close the drawer (Strategy, Desk, News)", scope: "Anywhere" },
+  { keys: "F4", action: "Backtest: the glass box of the running strategy", scope: "Anywhere" },
+  { keys: "⌥1 · ⌥2", action: "Trade · Strategy workspace", scope: "Anywhere" },
+  { keys: "Esc", action: "Close a dialog, clear the command bar, or go back to the live WHO window", scope: "Anywhere" },
+  { keys: "↑ ↓", action: "Earlier commands, in the command bar", scope: "Anywhere" },
+  { keys: "B · S", action: "Buy · sell", scope: "TKT" },
   { keys: "M · L", action: "Market · limit order", scope: "TKT" },
-  { keys: "↵", action: "SEND the order", scope: "TKT" },
-  { keys: "↵ · Tab · Esc", action: "START · edit a field · cancel the preview", scope: "STRAT" },
+  { keys: "↵", action: "Send the order", scope: "TKT" },
+  { keys: "↵ · Tab · Esc", action: "Start · edit a field · cancel the preview", scope: "STRAT" },
   { keys: "click · double-click", action: "Pick a candle for WHO · zoom the price axis to the last two minutes", scope: "GP" },
 ];
 

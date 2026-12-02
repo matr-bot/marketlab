@@ -1,7 +1,6 @@
-/* Colors: every one comes from src/components/terminal/tokens.ts, set on <html> by layout.tsx (D-068).
-   This file only uses them. */
+/* Colors, fonts and sizes: every one comes from src/components/terminal/tokens.ts, set on <html> by
+   layout.tsx (D-068, D-094). This file only uses them. */
 :root {
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
   color-scheme: dark;
 }
 
@@ -19,10 +18,13 @@ body {
 body {
   background: var(--bg);
   color: var(--data);
-  font-family: var(--font-mono);
+  /* The interface face (D-096): labels, buttons and panel names in Plex Sans. Numbers are set in Plex
+     Mono where they are drawn (terminal.module.css lists them). */
+  font-family: var(--font-sans);
   font-size: var(--fs-data);
   line-height: 1.35;
-  /* Tabular figures (every digit the same width, so numbers never jitter) and a slashed zero (D-078). */
+  /* Tabular figures on the body too (every digit the same width, so a number that misses the mono
+     face still never jitters) and a slashed zero (D-078). */
   font-variant-numeric: tabular-nums slashed-zero;
   font-feature-settings: "tnum" 1, "zero" 1;
   -webkit-font-smoothing: antialiased;

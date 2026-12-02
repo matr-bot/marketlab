@@ -14,7 +14,7 @@ export function ChatPanel({ chat }: { chat: readonly ChatMessage[] }) {
     <div className={styles.chat} data-testid="chat">
       {chat.length === 0 && (
         <>
-          <div className={styles.chatEmpty}>—</div>
+          <div className={styles.chatEmpty} data-testid="chat-empty">Quiet so far. Desk notes appear when the market moves.</div>
           <Explain id="chat.empty" />
         </>
       )}

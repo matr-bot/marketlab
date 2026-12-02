@@ -1,0 +1,150 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// D-098: a mission end to end. Brief → the worker holds the market one tick before the headline (the
+// dialog's headline comes from the mission's schedule; the feed never states fair value) → trade →
+// debrief with a score and the fair-value reveal.
+
+const errorsOn = (page: Page) => {
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(e.message));
+  return errors;
+};
+
+test("fraud: held before the headline, value it, trade it, get scored", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = errorsOn(page);
+  await page.goto("/mission/fraud");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Accounting fraud");
+  await page.getByTestId("mission-open").click();
+  await page.getByRole("button", { name: "8×" }).click();
+
+  // Held one tick before FRAUD: the dialog shows the headline from the schedule, with the evidence.
+  const dialog = page.getByTestId("estimate-dialog");
+  await expect(dialog).toBeVisible({ timeout: 30_000 });
+  await expect(dialog).toHaveAttribute("data-code", "FRAUD");
+  await expect(page.getByTestId("estimate-headline")).toHaveText("FRAUD CEO arrested for accounting fraud");
+  await expect(dialog).toContainText("$7.52");
+  // The headline has not landed: no marker on the chart, nothing in the feed, and nothing trades.
+  await expect(page.getByTestId("mission-chart").locator("text", { hasText: /^FRAUD$/ })).toHaveCount(0);
+  await expect(page.getByTestId("mission-feed")).not.toContainText("FRAUD");
+  const clock = await page.getByTestId("mission-clock").textContent();
+  const volume = await page.locator("dl").first().textContent();
+  await page.waitForTimeout(1_500);
+  expect(await page.getByTestId("mission-clock").textContent()).toBe(clock);
+  expect(await page.locator("dl").first().textContent()).toBe(volume);
+  await expect(page.getByTestId("mission-send")).toBeDisabled();
+
+  await page.getByTestId("estimate-input").fill("-6");
+  await page.getByTestId("estimate-submit").click();
+  await expect(dialog).toBeHidden();
+  // Released: the headline lands and the feed reads it as the news itself, never with fair value.
+  await expect(page.getByTestId("mission-feed")).toContainText("FRAUD · CEO arrested for accounting fraud", { timeout: 10_000 });
+  await expect(page.getByTestId("mission-chart").getByTestId("chart-value-tag")).toHaveText("175.73"); // the student's value: a tag at the right edge (D-101)
+
+  await page.getByRole("button", { name: "1K" }).click();
+  await page.getByTestId("mission-send").click();
+  await expect(page.getByTestId("mission-message")).toContainText(/Buy 1,000 filled/, { timeout: 10_000 });
+  await expect(page.getByTestId("mission-position")).toHaveText("1,000");
+  await expect(page.getByTestId("mission-feed")).not.toContainText(/fair value/i);
+
+  await page.getByTestId("mission-finish").click();
+  await expect(page.getByTestId("grade")).toHaveText(/^[A-F]$/);
+  await expect(page.locator("[data-part=valuation]")).toContainText("40");
+  await expect(page.locator("[data-part=valuation]")).toContainText("FRAUD: you said −6.0%, actual −6.0%");
+  await expect(page.getByText("The reveal: price against fair value")).toBeVisible();
+  await expect(page.getByTestId("chart-fair")).toHaveCount(1);
+  await expect(page.getByTestId("debrief").getByTestId("chart-fair-tag")).toHaveText(/^\d{3}\.\d{2}$/); // fair value's own tag, whole cents (D-102)
+  await expect(page.getByTestId("debrief")).toContainText(/Fair value moved −6\.0%/);
+  // The low the debrief names is drawn: the chart's low–high band reaches it (D-101).
+  // "bottomed at X" after an overshoot, "fell only to X" before one: either way X is the window's lowest low.
+  const bottom = (await page.getByTestId("debrief").textContent())!.match(/(?:bottomed at|fell only to) ([\d,.]+)/)?.[1];
+  expect(bottom, "the fraud debrief names the low").toBeDefined();
+  await expect(page.getByTestId("debrief").getByTestId("chart-range")).toHaveAttribute("data-low", String(Math.round(Number(bottom!.replace(/,/g, "")) * 100)));
+  expect(errors).toEqual([]);
+});
+
+test("the execution mission has no headlines to value: buy, then the debrief scores completion and cost", async ({ page }) => {
+  const errors = errorsOn(page);
+  await page.goto("/mission/quiet-buy");
+  await page.getByTestId("mission-open").click();
+  await expect(page.getByTestId("mission-price")).toBeVisible();
+  await page.getByTestId("mission-qty").fill("5000");
+  await page.getByTestId("mission-send").click();
+  await expect(page.getByTestId("mission-bought")).toHaveText("5,000 / 50,000", { timeout: 10_000 });
+  await expect(page.getByTestId("estimate-dialog")).toHaveCount(0);
+  await page.getByTestId("mission-finish").click();
+  await expect(page.locator("[data-part=completion]")).toContainText("You bought 5,000 of 50,000 shares.");
+  await expect(page.locator("[data-part=cost]")).toContainText("bps versus the mid");
+  await expect(page.getByTestId("chart-fair")).toHaveCount(0); // no news, no fair-value line
+  expect(errors).toEqual([]);
+});
+
+test("an unknown mission is a 404", async ({ page }) => {
+  const res = await page.goto("/mission/not-a-mission");
+  expect(res?.status()).toBe(404);
+});
+
+test("Alt-data edge, version 2: held at each fictional clue, one misleads, the debrief checks every call (D-099)", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = errorsOn(page);
+  await page.goto("/mission/alt-data-2");
+  await expect(page.getByTestId("mission-brief")).toContainText("fictional");
+  await expect(page.getByTestId("mission-brief")).toContainText("can be wrong");
+  await page.getByTestId("mission-open").click();
+  await page.getByRole("button", { name: "8×" }).click();
+
+  // Clue 1 holds the market: nothing moves and nothing can be sent.
+  const clue = page.getByTestId("clue-dialog");
+  await expect(clue).toHaveAttribute("data-clue", "1", { timeout: 20_000 });
+  await expect(page.getByTestId("clue-text")).toHaveText("Satellite counts of trucks at MLAB customers' factories up 8% vs last quarter.");
+  await expect(clue).toContainText("Fictional");
+  const clock = await page.getByTestId("mission-clock").textContent();
+  await page.waitForTimeout(1_200);
+  expect(await page.getByTestId("mission-clock").textContent()).toBe(clock);
+  await expect(page.getByTestId("mission-send")).toBeDisabled();
+  await page.getByTestId("clue-trust").click(); // the one that misleads
+
+  await expect(clue).toHaveAttribute("data-clue", "2", { timeout: 20_000 });
+  await page.getByTestId("clue-trust").click(); // freight costs: right
+  await expect(clue).toHaveAttribute("data-clue", "3", { timeout: 20_000 });
+  await page.getByTestId("clue-ignore").click(); // renewals: right, but ignored
+  await expect(page.getByTestId("mission-feed")).toContainText("Alt data · Card data shows MLAB subscription renewals down 3%");
+
+  // Position before the print (at 1×, so the order surely fills well before 2:00), then value it when the market holds at EARN.
+  await page.getByRole("button", { name: "1×" }).click();
+  await page.getByRole("button", { name: "1K" }).click();
+  await page.getByTestId("mission-send").click();
+  await expect(page.getByTestId("mission-position")).toHaveText("1,000", { timeout: 10_000 });
+  await page.getByRole("button", { name: "8×" }).click();
+  const dialog = page.getByTestId("estimate-dialog");
+  await expect(dialog).toHaveAttribute("data-code", "EARN", { timeout: 20_000 });
+  await expect(dialog).toContainText("$1.92");
+  await page.getByTestId("estimate-input").fill("-4");
+  await page.getByTestId("estimate-submit").click();
+  await expect(page.getByTestId("mission-feed")).toContainText("EARN · Earnings miss estimates as margins fall", { timeout: 10_000 });
+
+  await page.getByTestId("mission-finish").click();
+  const check = page.getByTestId("clue-check");
+  await expect(check).toContainText("fictional");
+  await expect(check).toContainText("could have been wrong");
+  const rows = check.getByTestId("clue-row");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0)).toHaveAttribute("data-right", "false");
+  await expect(rows.nth(0)).toContainText("Misleading");
+  await expect(rows.nth(0)).toContainText("Trusted");
+  await expect(page.locator("[data-part=clues]")).toContainText("1 of 3 calls right");
+  await expect(page.locator("[data-part=positioning]")).toContainText("holding 1,000 shares");
+  await expect(page.locator("[data-part=valuation]")).toContainText("EARN: you said −4.0%, actual −4.0%");
+  expect(errors).toEqual([]);
+});
+
+test("the Alt-data versions are not listed in the terminal's menus, but their link still opens them (D-099)", async ({ page }) => {
+  await page.goto("/terminal?seed=187");
+  await expect(page.getByTestId("last-price")).toBeVisible();
+  await page.getByTestId("drawer-tab-NEWS").click();
+  await expect(page.getByTestId("scn-whipsaw")).toBeVisible();
+  await expect(page.locator("[data-testid^=scn-alt-data]")).toHaveCount(0);
+  await page.goto("/terminal?scn=alt-data-2");
+  await expect(page.getByTestId("scenario-title")).toHaveText("Alt-data edge");
+});

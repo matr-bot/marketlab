@@ -6,8 +6,8 @@
   height: 100vh;
   min-height: 560px;
   min-width: 960px;
-  gap: 4px;
-  padding: 4px;
+  /* The 2px gutter (D-095): the page color between panels is what separates them. */
+  gap: 2px;
 }
 
 .grid {
@@ -15,7 +15,7 @@
   grid-row: 4;
   display: grid;
   grid-template-columns: minmax(0, 65fr) minmax(340px, 35fr);
-  gap: 4px;
+  gap: 2px;
   min-height: 0;
 }
 
@@ -23,7 +23,7 @@
 .rightCol {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   min-height: 0;
   min-width: 0;
 }
@@ -37,7 +37,7 @@
   flex: 38 1 0;
   display: grid;
   grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
-  gap: 4px;
+  gap: 2px;
   min-height: 0;
 }
 
@@ -96,13 +96,13 @@
   border-bottom: none;
 }
 
+/* The bottom drawer sits on the gutter like every panel; its open panes split by a gutter too. */
+
 .drawerTab {
   background: transparent;
   border: none;
-  border-right: 1px solid var(--border);
   color: var(--label);
   font-size: var(--fs-label);
-  letter-spacing: 0.08em;
   padding: 4px 8px;
   cursor: pointer;
   display: inline-flex;
@@ -111,7 +111,7 @@
 }
 
 .drawerTab:hover {
-  background: var(--hover);
+  background: var(--raised);
 }
 
 .drawerTabOn {
@@ -123,21 +123,19 @@
 }
 
 .drawerSep {
-  width: 6px;
-  border-right: 1px solid var(--border);
+  width: 8px;
 }
 
 .drawerToggle {
   background: transparent;
   border: none;
-  border-left: 1px solid var(--border);
   color: var(--label);
   padding: 0 12px;
   cursor: pointer;
 }
 
 .drawerToggle:hover {
-  background: var(--hover);
+  background: var(--raised);
   color: var(--data);
 }
 
@@ -145,6 +143,8 @@
   height: clamp(150px, 30vh, 330px);
   display: grid;
   grid-template-columns: minmax(320px, 40fr) minmax(0, 60fr);
+  gap: 2px;
+  background: var(--bg);
 }
 
 /* Compact: DESK alone, full width, five lines (D-077). */
@@ -158,10 +158,7 @@
   min-height: 0;
   min-width: 0;
   overflow: hidden;
-}
-
-.drawerPane + .drawerPane {
-  border-left: 1px solid var(--border);
+  background: var(--panel-bg);
 }
 
 /* ---------- status bar ---------- */
@@ -175,7 +172,7 @@
   align-items: center;
   gap: 8px;
   padding: 4px 8px;
-  border: 1px solid var(--border);
+  background: var(--panel-bg);
   white-space: nowrap;
   overflow: hidden;
 }
@@ -193,11 +190,10 @@
 .simTag {
   align-self: center;
   color: var(--label);
-  border: 1px solid var(--border);
+  background: var(--raised);
   font-size: var(--fs-label);
   line-height: 1;
   padding: 4px 4px 0;
-  letter-spacing: 0.08em;
 }
 
 /* PAUSED: its own alert treatment, never amber and never the price-down red (D-068). */
@@ -209,7 +205,6 @@
   font-weight: 700;
   line-height: 1;
   padding: 4px 4px 0;
-  letter-spacing: 0.08em;
 }
 
 .last {
@@ -262,8 +257,9 @@
   max-width: 520px;
   margin-top: 4px;
   padding: 8px 8px;
-  background: var(--panel-bg);
-  border: 1px solid var(--data);
+  /* A floating layer (D-095): one step up in tone, with a hairline edge instead of a shadow. */
+  background: var(--raised);
+  border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -320,6 +316,42 @@
   text-align: right;
 }
 
+/* Numbers in Plex Mono (D-096): the body is Plex Sans, so every place a figure is drawn names the mono
+   face here. Labels, buttons and panel names stay sans. */
+.num,
+.up,
+.down,
+.last,
+.ticker,
+.table td,
+.bookRow > span,
+.bookBeyond,
+.deskGrid dd,
+.totals dd,
+.stratStats dd,
+.sessionGrid dd,
+.input,
+.newsInput,
+.code,
+.formula,
+.ohlcv,
+.chatTime,
+.helpCmd,
+.headlineCode,
+.releaseRow,
+.impactRow > span:last-child,
+.equityAxis,
+.wsLast,
+.lastMessage,
+.commandReply {
+  font-family: var(--font-mono);
+}
+
+/* A name in a table's first column is text, not a number (WHO's trader types). */
+.whoTable td:first-child {
+  font-family: var(--font-sans);
+}
+
 .up {
   color: var(--up);
 }
@@ -357,7 +389,7 @@
   align-items: baseline;
   gap: 8px;
   padding: 4px 8px;
-  border: 1px solid var(--border);
+  background: var(--panel-bg);
   white-space: nowrap;
   overflow: hidden;
 }
@@ -373,9 +405,10 @@
   border: none;
   outline: none;
   color: var(--data);
+  /* Commands and headlines as typed: the parser is case-insensitive, so no uppercase transform (D-096). */
   font: inherit;
-  text-transform: uppercase;
-  caret-color: var(--accent);
+  font-family: var(--font-mono);
+  caret-color: var(--data);
 }
 
 .commandReply {
@@ -392,7 +425,7 @@
   flex-wrap: wrap;
   gap: 4px 16px;
   padding: 4px 8px;
-  border: 1px solid var(--border);
+  background: var(--panel-bg);
 }
 
 .newsHeadline {
@@ -584,7 +617,7 @@
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
-  background: var(--bg);
+  background: var(--panel-bg);
 }
 
 .table td {
@@ -598,7 +631,7 @@
 .table tbody tr:hover td,
 .bookAsks > .bookRow:hover,
 .bookBids > .bookRow:hover {
-  background-color: var(--hover);
+  background-color: var(--raised);
 }
 
 .table th:first-child,
@@ -739,8 +772,8 @@
   top: 40px;
   max-width: 320px;
   padding: 4px 8px;
-  background: var(--panel-bg);
-  border: 1px solid var(--data);
+  background: var(--raised);
+  border: 1px solid var(--border);
   font-size: var(--fs-label);
   white-space: normal;
   pointer-events: none;
@@ -752,7 +785,6 @@
   place-items: center;
   height: 100vh;
   color: var(--label);
-  letter-spacing: 0.2em;
   /* Shown only if the warm-up takes longer than about a second (CLAUDE.md, No "AI dashboard" tells). */
   opacity: 0;
   animation: appear 0s linear 1s forwards;
@@ -768,9 +800,22 @@
   display: grid;
   place-items: center;
   height: 100vh;
-  color: var(--data);
-  text-align: center;
   padding: 24px;
+}
+
+/* A named failure, its detail, Restart and what Restart does (D-097). */
+.errorBox {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  max-width: 480px;
+  padding: 16px;
+  background: var(--panel-bg);
+}
+
+.errorName {
+  color: var(--data);
+  font-weight: 500;
 }
 
 /* ---------- shared bits ---------- */
@@ -797,7 +842,6 @@
   border-bottom: 1px solid var(--border);
   margin: 8px 0 4px;
   padding-bottom: 0;
-  letter-spacing: 0.06em;
 }
 
 .emptyState {
@@ -813,11 +857,10 @@
   color: var(--data);
   padding: 0 8px;
   cursor: pointer;
-  letter-spacing: 0.04em;
 }
 
 .chip:hover {
-  background: var(--hover);
+  background: var(--raised);
   border-color: var(--label);
 }
 
@@ -830,11 +873,10 @@
   border-radius: 0;
   padding: 0 8px;
   cursor: pointer;
-  letter-spacing: 0.06em;
 }
 
 .secondary:hover {
-  background: var(--border);
+  background: var(--raised);
 }
 
 .segOn {
@@ -925,7 +967,6 @@
   color: var(--label);
   padding: 4px 12px;
   cursor: pointer;
-  letter-spacing: 0.06em;
 }
 
 .segBtn + .segBtn {
@@ -955,7 +996,7 @@
 }
 
 .segBtn:hover {
-  background: var(--hover);
+  background: var(--raised);
 }
 
 .input {
@@ -974,7 +1015,7 @@
 }
 
 .preview {
-  border: 1px solid var(--border);
+  background: var(--raised);
   padding: 4px 8px;
   min-height: 34px;
   color: var(--data);
@@ -994,7 +1035,6 @@
   border: 1px solid var(--accent);
   color: var(--bg);
   font-weight: 700;
-  letter-spacing: 0.1em;
   cursor: pointer;
 }
 
@@ -1117,7 +1157,7 @@
   max-height: 86vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  background: var(--raised);
   border: 1px solid var(--border);
 }
 
@@ -1130,7 +1170,6 @@
   border-bottom: 1px solid var(--border);
   color: var(--label);
   font-weight: 700;
-  letter-spacing: 0.08em;
 }
 
 .dialogBody {
@@ -1148,9 +1187,22 @@
   vertical-align: top;
 }
 
+/* A gap between a command (or a rule's name) and what it does. */
+.helpTable td.helpCmd,
+.helpTable td.ruleKey {
+  padding-right: 16px;
+}
+
 .helpCmd {
   width: 230px;
   color: var(--data);
+  white-space: nowrap;
+}
+
+/* The glass box's rule names: labels, so the interface face, not the mono of the commands (D-096). */
+.ruleKey {
+  width: 230px;
+  color: var(--label);
   white-space: nowrap;
 }
 
@@ -1253,8 +1305,9 @@
   padding: 4px;
 }
 
+/* A glass-box section: a rule above it, not a box around it (D-095). */
 .glassPart {
-  border: 1px solid var(--border);
+  border-top: 1px solid var(--border);
   padding: 4px 8px;
   overflow: auto;
   min-height: 0;
@@ -1288,7 +1341,7 @@
 .code {
   margin: 4px 0;
   padding: 4px 8px;
-  border: 1px solid var(--border);
+  background: var(--bg);
   color: var(--data);
   white-space: pre;
   overflow: auto;
@@ -1313,7 +1366,7 @@
 
 .releaseCalendar,
 .releaseCard {
-  border: 1px solid var(--border);
+  background: var(--raised);
   margin: 8px 0;
   padding: 4px 8px;
   color: var(--data);
@@ -1380,7 +1433,7 @@
   grid-row: 4;
   display: grid;
   grid-template-columns: minmax(300px, 26fr) minmax(0, 40fr) minmax(320px, 34fr);
-  gap: 4px;
+  gap: 2px;
   min-height: 0;
 }
 
@@ -1390,7 +1443,6 @@
   min-height: 0;
   min-width: 0;
   background: var(--panel-bg);
-  border: 1px solid var(--border);
 }
 
 .wsHead,
@@ -1398,10 +1450,8 @@
   display: flex;
   justify-content: space-between;
   padding: 4px 8px;
-  border-bottom: 1px solid var(--border);
   color: var(--label);
   font-size: var(--fs-label);
-  letter-spacing: 0.08em;
 }
 
 .wsHeadInline {
@@ -1467,7 +1517,6 @@
 .equitySvg {
   width: 100%;
   height: 160px;
-  border: 1px solid var(--border);
 }
 
 .equityZero {
@@ -1541,8 +1590,8 @@
   min-width: 100%;
   margin-top: -1px;
   list-style: none;
-  background: var(--panel-bg);
-  border: 1px solid var(--data);
+  background: var(--raised);
+  border: 1px solid var(--border);
 }
 
 .menuList li {
@@ -1560,6 +1609,6 @@
 }
 
 .menuList .menuHi {
-  background: var(--hover);
+  background: var(--raised);
   color: var(--data);
 }

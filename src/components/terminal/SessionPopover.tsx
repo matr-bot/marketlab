@@ -31,28 +31,28 @@ export function SessionPopover({ scenario, seed, learn, link, onCommand, onClose
   return (
     <div ref={ref} className={styles.sessionPop} role="dialog" aria-label="Session" data-testid="session">
       <dl className={styles.sessionGrid}>
-        <dt>SCN</dt>
+        <dt>Scenario</dt>
         <dd data-testid="status-scenario" title={scenario.id}>
           {scenario.title}
         </dd>
-        <dt>SEED</dt>
+        <dt>Seed</dt>
         <dd data-testid="session-seed">{seed}</dd>
-        <dt>MODE</dt>
-        <dd>{learn ? "LEARN" : "PRO"}</dd>
-        <dt>LINK</dt>
+        <dt>Mode</dt>
+        <dd>{learn ? "Learn" : "Pro"}</dd>
+        <dt>Link</dt>
         <dd className={styles.sessionLink} title={link}>
           {link}
         </dd>
       </dl>
       <div className={styles.formRow}>
         <button type="button" className={styles.chip} onClick={() => onCommand("LINK")}>
-          COPY LINK
+          Copy link
         </button>
         <button type="button" className={styles.chip} onClick={() => onCommand("RERUN")}>
-          RERUN
+          Rerun
         </button>
         <button type="button" className={styles.chip} onClick={onClose}>
-          CLOSE <span className={styles.label}>ESC</span>
+          Close <span className={styles.label}>Esc</span>
         </button>
       </div>
     </div>

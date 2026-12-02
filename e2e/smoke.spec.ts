@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { computed } from "./colors";
 
 // The live-site promise (CLAUDE.md): the market is already running when the page loads, prices
 // move on their own, and nothing is broken. Runs in CI on every push.
@@ -22,9 +23,9 @@ test("the market is alive on load: prices change within 5 seconds, with no conso
   await expect(page.getByTestId("tape").locator("tbody tr").first()).toBeVisible();
   // TAPE (D-067, refined by D-068): a price is green when it ticked up and red when it ticked down;
   // the side label is neutral label gray, never green or red.
-  const GREEN = "rgb(38, 166, 91)";
-  const RED = "rgb(229, 72, 77)";
-  const LABEL = "rgb(122, 122, 122)";
+  const GREEN = computed("up");
+  const RED = computed("down");
+  const LABEL = computed("label");
   const rows = await page.getByTestId("tape").locator("tbody tr").evaluateAll((trs) =>
     (trs as HTMLTableRowElement[]).map((r) => ({ aggressor: r.getAttribute("data-aggressor"), tick: r.getAttribute("data-tick"), price: getComputedStyle(r.cells[1]).color, labelColor: getComputedStyle(r.cells[3]).color, label: r.cells[3].textContent })),
   );
@@ -33,11 +34,11 @@ test("the market is alive on load: prices change within 5 seconds, with no conso
     expect(r.price).toBe(r.tick === "up" ? GREEN : RED);
     expect(r.labelColor).toBe(LABEL);
   }
-  await expect(page.getByTestId("book").getByText("SPREAD")).toBeVisible();
+  await expect(page.getByTestId("book").getByText("Spread")).toBeVisible();
   // BOOK's depth bars are the side of the book in muted tints: bids green, asks red (D-068).
   const barColors = await page.getByTestId("book").locator("[data-side] [aria-hidden]").evaluateAll((els) => els.map((e) => [e.parentElement!.getAttribute("data-side"), getComputedStyle(e).backgroundColor]));
   expect(barColors.length).toBeGreaterThan(0);
-  for (const [side, c] of barColors) expect(c).toBe(side === "BID" ? "rgba(38, 166, 91, 0.18)" : "rgba(229, 72, 77, 0.18)");
+  for (const [side, c] of barColors) expect(c).toBe(side === "BID" ? computed("upTint") : computed("downTint"));
   // The same number of levels on each side, centered on the spread.
   const book = page.getByTestId("book");
   const levels = Number(await book.getAttribute("data-levels"));
@@ -51,10 +52,10 @@ test("the market is alive on load: prices change within 5 seconds, with no conso
   expect(bars.length).toBeGreaterThan(0);
   expect(bars).toContain("50%");
   await expect(page.getByTestId("status-bar")).toContainText("MLAB");
-  await expect(page.getByTestId("status-bar").getByText("SIMULATED", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("status-bar").getByText("Simulated", { exact: true })).toBeVisible();
   // Data only by default (D-072): no explanations until Learn mode.
   await expect(page.locator("[data-explain]")).toHaveCount(0);
-  await expect(page.locator("[data-panel=GP] header")).toHaveText(/^GP\s*MLAB · 10S$/); // code + right-aligned detail (D-071)
+  await expect(page.locator("[data-panel=GP] header")).toHaveText(/^Chart\s*GP\s*MLAB · 10s$/); // name, code hint, right-aligned detail (D-071, D-096)
   await expect(page.getByText(/not running/i)).toHaveCount(0);
 
   expect(errors).toEqual([]);
@@ -173,7 +174,7 @@ test("a custom headline: the AI's params preview, Enter applies, the price react
       net: num(who.querySelector("[data-testid=who-net] td:nth-child(2)")!.textContent),
     };
   });
-  expect(rows.map((r) => r.label)).toEqual(["MM", "NOISE", "VALUE", "PANIC", "YOU"]);
+  expect(rows.map((r) => r.label)).toEqual(["MM", "Noise", "Value", "Panic", "You"]);
   expect(rows.reduce((s, r) => s + r.pct, 0)).toBe(100);
   expect(net).toBe(rows.reduce((s, r) => s + r.buy - r.sell, 0));
   expect(errors).toEqual([]);

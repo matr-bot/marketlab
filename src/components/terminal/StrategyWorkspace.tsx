@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { Candle, Frame, FrameExecution, FrameHeadline, FrameStrategy } from "@/engine/feed";
-import { formatChange, formatDollars, formatPercent, formatPrice, formatQty } from "@/lib/format";
+import { formatChange, formatDollars, formatNumber, formatPercent, formatPrice, formatQty } from "@/lib/format";
 import { EquityCurve } from "./EquityCurve";
 import { ExecPanel } from "./ExecPanel";
 import { Explain } from "./Learn";
@@ -87,7 +87,7 @@ export function StrategyWorkspace({
                 </div>
                 <div title={SHARPE_NOTE}>
                   <dt>Sharpe</dt>
-                  <dd>{sh === null ? "—" : sh.sharpe.toFixed(2)}</dd>
+                  <dd>{sh === null ? "—" : formatNumber(sh.sharpe, 2)}</dd>
                 </div>
                 <div>
                   <dt>Max DD</dt>

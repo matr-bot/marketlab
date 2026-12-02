@@ -10,10 +10,10 @@ const stop: StrategyDecision = { seq: 1, time: at(11, 40), action: "exit", reaso
 
 describe("number formats", () => {
   it("dollars: exact for half cents, thousands separated, 5 decimals for levels", () => {
-    expect([dollars(18_116), dollars(18_116.5), dollars(18_136.575), dollars(9_344_750), dollars(-250)]).toEqual(["181.16", "181.165", "181.36575", "93,447.50", "-2.50"]);
+    expect([dollars(18_116), dollars(18_116.5), dollars(18_136.575), dollars(9_344_750), dollars(-250)]).toEqual(["181.16", "181.165", "181.36575", "93,447.50", "−2.50"]);
   });
   it("sci: four significant figures", () => {
-    expect([sci(0.0000123456), sci(-0.5), sci(0)]).toEqual(["1.235e-5", "-5.000e-1", "0"]);
+    expect([sci(0.0000123456), sci(-0.5), sci(0)]).toEqual(["1.235e−5", "−5.000e−1", "0"]);
   });
 });
 
@@ -31,7 +31,7 @@ describe("formulas: symbols and this run's numbers", () => {
     expect(f[1]).toEqual({ name: "STOP LOSS", symbolic: "exit when mid ≤ entry mid × (1 − 0.02)", filled: "09:41:40.000: 177.50 ≤ 181.16 × 0.98 = 177.5368 → exit" });
     expect(f[2].filled).toBe("Not hit yet.");
     expect(f.find((x) => x.name === "RETURNS")!.filled).toBe("capital = 500 shares × the first mid = $93,487.50 · 30 one-second returns so far");
-    expect(f.find((x) => x.name === "MAX DRAWDOWN")!.filled).toBe("$0.00 → -$183.00 = $183.00 (0.20% of capital)");
+    expect(f.find((x) => x.name === "MAX DRAWDOWN")!.filled).toBe("$0.00 → −$183.00 = $183.00 (0.20% of capital)");
   });
 
   it("a short's stop is above its entry and its take profit below", () => {

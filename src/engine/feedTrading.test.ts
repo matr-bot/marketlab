@@ -86,16 +86,16 @@ describe("custom headlines (applyCustomShock)", () => {
     const feed = feedFor();
     feed.frame();
     const r = feed.applyCustomShock({ fairValuePct: -0.025, panicSensitivity: 1.5, durationSec: 120, volatilityMultiplier: 1, liquidityMultiplier: 1 });
-    expect(r).toEqual({ ok: true, code: "CUSTOM", headline: "Custom shock: fair value -2.5%, panic 1.5× for 120 s" });
+    expect(r).toEqual({ ok: true, code: "CUSTOM", headline: "Custom shock: fair value −2.5%, panic 1.5× for 120 s" });
     feed.advance(1);
     const frame = feed.frame();
-    expect(frame.headlines).toEqual([expect.objectContaining({ code: "CUSTOM", headline: "Custom shock: fair value -2.5%, panic 1.5× for 120 s", fairValuePct: -0.025 })]);
+    expect(frame.headlines).toEqual([expect.objectContaining({ code: "CUSTOM", headline: "Custom shock: fair value −2.5%, panic 1.5× for 120 s", fairValuePct: -0.025 })]);
   });
 
   it("clamps to the engine's limits and says what was really applied", () => {
     const feed = feedFor();
     const r = feed.applyCustomShock({ fairValuePct: -0.9, panicSensitivity: 99, durationSec: 5, volatilityMultiplier: 1, liquidityMultiplier: 1 });
-    expect(r).toEqual({ ok: true, code: "CUSTOM", headline: "Custom shock: fair value -20.0%, panic 3× for 10 s", note: "capped to the engine's limits: fair value -90.0% → -20.0%, panic 99× → 3×, 5 s → 10 s" });
+    expect(r).toEqual({ ok: true, code: "CUSTOM", headline: "Custom shock: fair value −20.0%, panic 3× for 10 s", note: "capped to the engine's limits: fair value −90.0% → −20.0%, panic 99× → 3×, 5 s → 10 s" });
   });
 
   it("names a capped rise with its sign, and capped multipliers", () => {

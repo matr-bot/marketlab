@@ -3,7 +3,7 @@
 import type { Scenario } from "@/engine/scenarios";
 import { LISTED_SCENARIOS } from "@/engine/scenarios";
 import type { AgentType } from "@/engine/types";
-import { formatDollars, formatElapsed, formatPercent, formatPrice, formatQty, formatBps } from "@/lib/format";
+import { formatDollars, formatElapsed, formatPercent, formatPrice, formatQty, formatBps, formatSigned, formatSignedPct } from "@/lib/format";
 import { fairValueChange, releaseLine, releaseValue } from "@/engine/economicReleases";
 import { formatSimTime } from "@/engine/simClock";
 import { scenarioProgress, type HeadlineState, type MarketState } from "@/lib/marketState";
@@ -122,7 +122,7 @@ export function NewsPanel({ scenario, market, onCommand }: { scenario: Scenario;
         {releaseHeadline?.release !== undefined && <div className={styles.releaseCard} data-testid="release-card" data-indicator={releaseHeadline.release.indicator}>
           <div className={styles.sectionHead}>Hypothetical release · {releaseHeadline.release.indicator}</div>
           <p>{releaseLine(releaseHeadline.release)}</p>
-          <p>Fair value {fairValueChange(releaseHeadline.fairValuePct)} · {releaseHeadline.reaction === null ? "30 s reaction pending" : releaseHeadline.reaction.pricePct === null ? "no post-release trades in 30 s" : `peak ${releaseHeadline.reaction.peakPct! > 0 ? "+" : ""}${releaseHeadline.reaction.peakPct!.toFixed(2)}% · at 30 s ${releaseHeadline.reaction.pricePct > 0 ? "+" : ""}${releaseHeadline.reaction.pricePct.toFixed(2)}%${releaseHeadline.reaction.overshoot ? " (overshoot)" : ""}`}</p>
+          <p>Fair value {fairValueChange(releaseHeadline.fairValuePct)} · {releaseHeadline.reaction === null ? "30 s reaction pending" : releaseHeadline.reaction.pricePct === null ? "no post-release trades in 30 s" : `peak ${formatSigned(releaseHeadline.reaction.peakPct!, 2)}% · at 30 s ${formatSigned(releaseHeadline.reaction.pricePct, 2)}%${releaseHeadline.reaction.overshoot ? " (overshoot)" : ""}`}</p>
           <p>Panic {releaseHeadline.release.shock.panicSensitivity.toFixed(2)}× · volatility {releaseHeadline.release.shock.volatilityMultiplier.toFixed(2)}× · liquidity {releaseHeadline.release.shock.liquidityMultiplier.toFixed(2)}×</p>
           <Explain id="news.release" />
         </div>}
@@ -140,7 +140,7 @@ export function NewsPanel({ scenario, market, onCommand }: { scenario: Scenario;
               <span className={styles.dim}>{formatElapsed((h.time - market.startTime) / 1000)}</span>
               <span className={styles.headlineCode}>{h.code}</span>
               <span className={styles.headlineText}>{h.headline}</span>
-              <span title="The jump in what the stock is worth.">FV {h.fairValuePct > 0 ? "+" : ""}{(h.fairValuePct * 100).toFixed(1)}%</span>
+              <span title="The jump in what the stock is worth.">FV {formatSignedPct(h.fairValuePct)}</span>
             </div>
           ))
         )}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ExecutionTotals } from "@/engine/executionReport";
 import type { Desk } from "@/engine/simulation";
-import { errorPp, gradeOf, money, positioningPoints, scoreEventMission, scoreExecutionMission, scoreSignalMission, valuePnl } from "./missionScore";
+import { errorPp, gradeOf, positioningPoints, resultText, scoreEventMission, scoreExecutionMission, scoreSignalMission, valuePnl } from "./missionScore";
 
 const desk = (position: number, cash: number): Desk => ({ position, cash, mark: 0, pnl: 0, openOrders: [] });
 const totals = (qty: number, notional: number, slippageBps: number | null): ExecutionTotals => ({ orders: 1, qty, notional, slippageX2: null, spreadX2: null, impactX2: null, passiveX2: null, slippageBps });
@@ -46,15 +46,48 @@ describe("mission score (D-098)", () => {
   });
 
   it("scores an execution mission on completion and cost", () => {
-    expect(scoreExecutionMission({ side: "buy", qty: 50_000 }, desk(25_000, 0), totals(25_000, 0, 5)).parts.map((p) => p.points)).toEqual([25, 50]);
+    // Cost is earned on the shares actually bought (D-104): half the target at no cost earns half of 50.
+    expect(scoreExecutionMission({ side: "buy", qty: 50_000 }, desk(25_000, 0), totals(25_000, 0, 5)).parts.map((p) => p.points)).toEqual([25, 25]);
     expect(scoreExecutionMission({ side: "buy", qty: 50_000 }, desk(50_000, 0), totals(50_000, 0, 60)).parts.map((p) => p.points)).toEqual([50, 0]);
     // Shares bought beyond the target, or a short position, never count past the target or below zero.
     expect(scoreExecutionMission({ side: "buy", qty: 50_000 }, desk(60_000, 0), totals(60_000, 0, 5)).parts[0].points).toBe(50);
     expect(scoreExecutionMission({ side: "buy", qty: 50_000 }, desk(-100, 0), null).total).toBe(0);
   });
 
-  it("writes money as signed whole dollars", () => {
-    expect([money(123_456), money(-5_600), money(0)]).toEqual(["+$1,235", "−$56", "+$0"]);
+  // D-104: points for how well you traded are earned on a real position.
+  it("one share at the bottom earns almost nothing for trading or execution, however good the price", () => {
+    // One share bought at $170.00 with fair value $175.00: 294 bps, no slippage. Full marks before D-104.
+    const one = scoreEventMission([], desk(1, -17_000), totals(1, 17_000, 0), 17_500);
+    expect(one.parts.map((p) => [p.key, p.points])).toEqual([["valuation", 0], ["trading", 0], ["execution", 0]]);
+    // The same trade scales linearly with size up to 1,000 shares.
+    const at = (n: number) => scoreEventMission([], desk(n, -17_000 * n), totals(n, 17_000 * n, 0), 17_500).parts.map((p) => p.points);
+    expect([at(100), at(500), at(1_000), at(5_000)]).toEqual([[0, 4, 2], [0, 20, 10], [0, 40, 20], [0, 40, 20]]);
+    // A perfect estimate plus one share is no longer 100: it is the valuation alone.
+    expect(scoreEventMission([{ code: "X", actualPct: -0.06, estimatePct: -0.06 }], desk(1, -17_000), totals(1, 17_000, 0), 17_500).total).toBe(40);
+  });
+
+  it("the execution mission's cost is earned on the shares filled: one share of 50,000 at no cost earns nothing", () => {
+    expect(scoreExecutionMission({ side: "buy", qty: 50_000 }, desk(1, 0), totals(1, 0, 0)).parts.map((p) => p.points)).toEqual([0, 0]);
+  });
+
+  it("shows whole points, and the total is the sum of the parts shown", () => {
+    const s = scoreEventMission([{ code: "X", actualPct: -0.06, estimatePct: -0.0537 }], desk(1_000, -17_000_000), totals(1_000, 17_000_000, 7.7), 17_085);
+    expect(s.parts.every((p) => Number.isInteger(p.points))).toBe(true);
+    expect(s.total).toBe(s.parts.reduce((sum, p) => sum + p.points, 0));
+  });
+
+  it("the copied result uses the ASCII hyphen, so pasted numbers are numbers in Excel and Sheets", () => {
+    const s = scoreEventMission([{ code: "FRAUD", actualPct: -0.06, estimatePct: -0.05 }], desk(1_000, -17_500_000), totals(1_000, 17_500_000, 2), 17_000);
+    expect(s.parts[0].detail).toBe("FRAUD: you said −5.0%, actual −6.0%"); // the page shows the true minus
+    const text = resultText("Accounting fraud", 4103, s);
+    expect(text).not.toContain("−");
+    expect(text.split("\n")).toEqual([
+      "MarketLab · Accounting fraud (seed 4103)",
+      `Score ${s.total}/100 · grade ${s.grade}`,
+      `Valuation: ${s.parts[0].points}/40. FRAUD: you said -5.0%, actual -6.0%`,
+      "Trading against value: 0/40. Marked to fair value you made -$5,000, -286 bps on what you traded.",
+      `Execution: ${s.parts[2].points}/20. Your orders paid 2.0 bps versus the mid when each arrived.`,
+    ]);
   });
 });
 
@@ -82,9 +115,15 @@ describe("Alt-data edge score (D-099)", () => {
       { right: true, trusted: null },
     ];
     const s = scoreSignalMission(calls, "result", pre(1_000), { code: "EARN", actualPct: 0.05, estimatePct: 0.05 }, null);
-    expect(s.parts.map((p) => [p.key, p.points, p.max])).toEqual([["clues", 13.3, 20], ["positioning", 30, 30], ["valuation", 30, 30], ["execution", 0, 20]]);
+    expect(s.parts.map((p) => [p.key, p.points, p.max])).toEqual([["clues", 13, 20], ["positioning", 30, 30], ["valuation", 30, 30], ["execution", 0, 20]]);
     expect(s.parts[0].detail).toBe("2 of 3 calls right: trust the clues that held, ignore the ones that did not.");
-    expect(s.parts[1].detail).toBe("You went into the print holding 1,000 shares; marked to fair value after it, that position made $9,350.");
+    // Named for what it measures (D-104): the bet, from the price when the market held; "P&L at fair value" also counts what the orders cost.
+    expect(s.parts[1].detail).toBe("You went into the print holding 1,000 shares. From the price when the market held to fair value after the print, that position made $9,350.");
+  });
+
+  it("execution in the alt-data mission also scales with size: one share earns almost nothing", () => {
+    const at = (n: number) => scoreSignalMission([], "result", pre(n), null, totals(n, 18_700 * n, 0)).parts[3].points;
+    expect([at(1), at(500), at(1_000)]).toEqual([0, 10, 20]);
   });
 
   it("before the print lands, nothing is scored for positioning or valuation", () => {

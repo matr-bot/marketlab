@@ -136,4 +136,11 @@ describe("parseEstimate (D-098)", () => {
     expect(["-6", "−6.0%", "+4.5", " 0 ", "15", "-15.0"].map(parseEstimate)).toEqual([-6, -6, 4.5, 0, 15, -15]);
     expect(["", "abc", "15.1", "-16", "1e1", "6-", "--6", "Infinity"].map(parseEstimate)).toEqual([null, null, null, null, null, null, null, null]);
   });
+
+  it("reads the display minus (−) and the hyphen the same (D-104)", () => {
+    expect(parseEstimate("−6")).toBe(parseEstimate("-6"));
+    expect(parseEstimate("−6")).toBe(-6);
+    expect(["−4.5%", "-4.5%", "–4.5"].map(parseEstimate)).toEqual([-4.5, -4.5, -4.5]);
+    expect(parseEstimate("−−6")).toBeNull();
+  });
 });

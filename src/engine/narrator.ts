@@ -1,6 +1,7 @@
 import type { Fill } from "./matchingEngine";
 import type { Simulation } from "./simulation";
 import { releaseLine } from "./economicReleases";
+import { dollars as textDollars, dollarsCents, groupDigits, signedPct } from "./text";
 
 // The desk-chat narrator (D-055, CLAUDE.md "Desk chat panel"). Deterministic, not AI: it watches the
 // simulation at every tick end and posts short desk-style messages built only from engine numbers
@@ -31,21 +32,11 @@ const PANIC_SETTLE_MS = 10_000;
 const SPREAD_MIN_CENTS = 6;
 
 /** Whole dollars with separators: 2928100 → "$29,281". */
-export function dollars(cents: number): string {
-  const d = Math.round(Math.abs(cents) / 100);
-  return `$${String(d).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
-}
-
+export const dollars = textDollars;
 /** A price in cents (may be fractional) as $181.44. */
-export function price(cents: number): string {
-  const c = Math.round(cents);
-  return `$${Math.floor(c / 100)}.${String(c % 100).padStart(2, "0")}`;
-}
-
+export const price = dollarsCents;
 /** Shares with separators: 18400 → "18,400". */
-export function shares(n: number): string {
-  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
+export const shares = groupDigits;
 
 interface Pending {
   readonly kind: ChatMessage["kind"];
@@ -153,9 +144,7 @@ export class Narrator {
     for (const s of this.sim.shocks) {
       if (s.seq < this.seenShock) continue;
       this.seenShock = s.seq + 1;
-      const pct = (100 * s.shock.fairValuePct).toFixed(1);
-      const sign = s.shock.fairValuePct > 0 ? "+" : "";
-      this.push("headline", s.release === undefined ? `${s.label} · fair value ${sign}${pct}%: value traders now price MLAB at ${price(s.fairValueAfter)}.` : releaseLine(s.release), now);
+      this.push("headline", s.release === undefined ? `${s.label} · fair value ${signedPct(s.shock.fairValuePct)}: value traders now price MLAB at ${price(s.fairValueAfter)}.` : releaseLine(s.release), now);
       this.watches.push({ seq: s.seq, time: s.time, label: s.label, m0: mid ?? s.fairValueBefore, down: s.fairValueAfter < s.fairValueBefore, extreme: mid ?? s.fairValueBefore, flowDone: false, recoveryDone: false, impactDone: false });
       this.panicSellers = new Set();
       this.panicAnnounced = 0;

@@ -2,7 +2,7 @@ import type { FrameStrategy } from "@/engine/feed";
 import { PERIODS_PER_YEAR, RETURN_INTERVAL_SEC, RISK_FREE_ANNUAL, SESSION_SECONDS, TRADING_DAYS_PER_YEAR } from "@/engine/metrics";
 import { formatSimTime } from "@/engine/simClock";
 import { entrySide, measuresDrop, type StrategyDecision, type StrategySpec } from "@/engine/strategy";
-import { formatQty } from "@/lib/format";
+import { formatNumber as plain, formatQty, MINUS } from "@/lib/format";
 
 // The glass box's formulas with the student's real numbers in them (CLAUDE.md, Glass box rules;
 // D-065). Every number comes from the engine: the decision log (what each rule compared) and the
@@ -14,18 +14,19 @@ const thousands = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 export function dollars(cents: number): string {
   const [whole, frac] = Math.abs(cents / 100).toFixed(5).split(".");
   const digits = frac.replace(/0+$/, "").padEnd(2, "0");
-  return `${cents < 0 ? "-" : ""}${thousands.format(Number(whole))}.${digits}`;
+  return `${cents < 0 ? MINUS : ""}${thousands.format(Number(whole))}.${digits}`;
 }
 
-/** Cents as money, sign first: -18300 → "-$183.00". */
+/** Cents as money, sign first: −18300 → "−$183.00". Display only: the generated Python keeps ASCII "-". */
 export function money(cents: number): string {
-  return `${cents < 0 ? "-" : ""}$${dollars(Math.abs(cents))}`;
+  return `${cents < 0 ? MINUS : ""}$${dollars(Math.abs(cents))}`;
 }
 
-/** A small ratio in scientific notation with 4 significant figures: 0.0000123456 → "1.235e-5". */
+/** A small ratio in scientific notation with 4 significant figures: 0.0000123456 → "1.235e−5". */
 export function sci(x: number): string {
   if (x === 0) return "0";
-  return x.toExponential(3).replace(/e\+?/, "e");
+  // Display minus on the number and the exponent alike (D-104): −1.235e−5.
+  return x.toExponential(3).replace(/e\+?/, "e").replaceAll("-", MINUS);
 }
 
 export interface Formula {
@@ -87,7 +88,7 @@ export function formulas(spec: StrategySpec, decisions: readonly StrategyDecisio
   out.push({
     name: "SHARPE",
     symbolic: `(mean(r) − r_f) ÷ sd(r) × √(${TRADING_DAYS_PER_YEAR} × ${formatQty(SESSION_SECONDS)} ÷ ${RETURN_INTERVAL_SEC}), r_f = ${RISK_FREE_ANNUAL} ÷ ${formatQty(PERIODS_PER_YEAR)} per second`,
-    filled: sh === null ? "Needs at least two one-second returns that are not all the same." : `(${sci(sh.mean)} − ${sci(sh.rfPerPeriod)}) ÷ ${sci(sh.sd)} × ${sh.annualFactor.toFixed(2)} = ${sh.sharpe.toFixed(2)} · from ${formatQty(sh.n)} one-second returns`,
+    filled: sh === null ? "Needs at least two one-second returns that are not all the same." : `(${sci(sh.mean)} − ${sci(sh.rfPerPeriod)}) ÷ ${sci(sh.sd)} × ${sh.annualFactor.toFixed(2)} = ${plain(sh.sharpe, 2)} · from ${formatQty(sh.n)} one-second returns`,
   });
 
   const dd = s?.drawdown ?? null;

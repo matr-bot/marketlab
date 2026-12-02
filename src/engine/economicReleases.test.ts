@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeEconomicRelease, RELEASE_CALIBRATION, releaseLine, releaseOvershoot } from "./economicReleases";
+import { makeEconomicRelease, RELEASE_CALIBRATION, releaseLine, releaseOvershoot, releaseValue } from "./economicReleases";
 import { presetByCode } from "./presets";
 import { MarketFeed } from "./feed";
 import { createScenarioMarket, FREE_PLAY } from "./scenarios";
@@ -16,7 +16,7 @@ describe("hypothetical economic release calibration", () => {
 
   it("turns CPI 3.4 vs 3.1 into -1.2% with stress scaled by |z|", () => {
     expect(makeEconomicRelease("CPI", 3.4)).toMatchObject({ forecast: 3.1, actual: 3.4, z: 1.5, shock: { fairValuePct: -0.012, panicSensitivity: 1.375, volatilityMultiplier: 1.3, liquidityMultiplier: 0.85 } });
-    expect(releaseLine(makeEconomicRelease("CPI"))).toBe("CPI 3.4% vs 3.1% expected → fair value -1.2%");
+    expect(releaseLine(makeEconomicRelease("CPI"))).toBe("CPI 3.4% vs 3.1% expected → fair value −1.2%");
   });
 
   it("turns JOBS 150K vs 180K into -0.6%, with no panic below one typical surprise", () => {
@@ -50,7 +50,7 @@ describe("hypothetical economic release calibration", () => {
   it("shares FED's digest gate and sends a 30 s reaction from actual executed prices, once", () => {
     const feed = new MarketFeed(createScenarioMarket(FREE_PLAY, 187), 187);
     feed.frame();
-    expect(feed.applyRelease("CPI", 3.4)).toMatchObject({ ok: true, code: "CPI", headline: "CPI 3.4% vs 3.1% expected → fair value -1.2%" });
+    expect(feed.applyRelease("CPI", 3.4)).toMatchObject({ ok: true, code: "CPI", headline: "CPI 3.4% vs 3.1% expected → fair value −1.2%" });
     expect(feed.applyRelease("JOBS", 150)).toMatchObject({ ok: false, message: expect.stringContaining("still digesting") });
     feed.advance(1);
     const first = feed.frame();
@@ -78,5 +78,13 @@ describe("hypothetical economic release calibration", () => {
     feed.applyRelease("RATES");
     feed.advance(300);
     expect(feed.frame().releaseReactions[0]).toMatchObject({ peakPct: -5.23, pricePct: -3.02, overshoot: true });
+  });
+});
+
+describe("release values with the display minus (D-104)", () => {
+  it("signs RATES, and writes negative JOBS, CPI and GDP with the true minus", () => {
+    expect([releaseValue("RATES", 0.75), releaseValue("RATES", -0.25), releaseValue("RATES", 0)]).toEqual(["+0.75", "−0.25", "0.00"]);
+    expect([releaseValue("JOBS", -50), releaseValue("JOBS", 150)]).toEqual(["−50K", "150K"]);
+    expect([releaseValue("GDP", -0.4), releaseValue("CPI", 3.4)]).toEqual(["−0.4%", "3.4%"]);
   });
 });

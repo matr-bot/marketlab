@@ -35,9 +35,17 @@ test("fraud: held before the headline, value it, trade it, get scored", async ({
   expect(await page.locator("dl").first().textContent()).toBe(volume);
   await expect(page.getByTestId("mission-send")).toBeDisabled();
 
-  await page.getByTestId("estimate-input").fill("-6");
+  // While the dialog waits, nothing behind it can be reached (D-104): Tab stays inside, Finish is off.
+  await expect(page.getByTestId("mission-finish")).toBeDisabled();
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => document.activeElement?.closest("[data-testid=estimate-dialog]") !== null || document.activeElement === document.body)).toBe(true);
+  }
+  // Typed with the display minus, as the page shows it (D-104).
+  await page.getByTestId("estimate-input").fill("−6");
   await page.getByTestId("estimate-submit").click();
   await expect(dialog).toBeHidden();
+  await expect(page.getByTestId("mission-finish")).toBeEnabled();
   // Released: the headline lands and the feed reads it as the news itself, never with fair value.
   await expect(page.getByTestId("mission-feed")).toContainText("FRAUD · CEO arrested for accounting fraud", { timeout: 10_000 });
   await expect(page.getByTestId("mission-chart").getByTestId("chart-value-tag")).toHaveText("175.73"); // the student's value: a tag at the right edge (D-101)
@@ -58,7 +66,7 @@ test("fraud: held before the headline, value it, trade it, get scored", async ({
   await expect(page.getByTestId("debrief")).toContainText(/Fair value moved −6\.0%/);
   // The low the debrief names is drawn: the chart's low–high band reaches it (D-101).
   // "bottomed at X" after an overshoot, "fell only to X" before one: either way X is the window's lowest low.
-  const bottom = (await page.getByTestId("debrief").textContent())!.match(/(?:bottomed at|fell only to) ([\d,.]+)/)?.[1];
+  const bottom = (await page.getByTestId("debrief").textContent())!.match(/(?:bottomed at|fell only to) \$([\d,.]+)/)?.[1];
   expect(bottom, "the fraud debrief names the low").toBeDefined();
   await expect(page.getByTestId("debrief").getByTestId("chart-range")).toHaveAttribute("data-low", String(Math.round(Number(bottom!.replace(/,/g, "")) * 100)));
   expect(errors).toEqual([]);
@@ -147,4 +155,50 @@ test("the Alt-data versions are not listed in the terminal's menus, but their li
   await expect(page.locator("[data-testid^=scn-alt-data]")).toHaveCount(0);
   await page.goto("/terminal?scn=alt-data-2");
   await expect(page.getByTestId("scenario-title")).toHaveText("Alt-data edge");
+});
+
+// D-104: mission pages fit a phone. The chart used to start 800px wide and push the page sideways,
+// cutting off the clue dialog's "Ignore it".
+test.describe("mission pages at phone width: nothing runs past the screen", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  const fits = async (page: Page, where: string) => {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), where).toBeLessThanOrEqual(390);
+  };
+  const onScreen = async (page: Page, testId: string) => {
+    const box = (await page.getByTestId(testId).boundingBox())!;
+    expect(box.x, testId).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, testId).toBeLessThanOrEqual(390);
+  };
+
+  test("fraud: brief, live, the estimate dialog and the debrief", async ({ page }) => {
+    test.setTimeout(90_000);
+    const errors = errorsOn(page);
+    await page.goto("/mission/fraud");
+    await fits(page, "brief");
+    await page.getByTestId("mission-open").click();
+    await expect(page.getByTestId("mission-price")).toBeVisible();
+    await fits(page, "live");
+    await page.getByRole("button", { name: "8×" }).click();
+    await expect(page.getByTestId("estimate-dialog")).toBeVisible({ timeout: 30_000 });
+    await fits(page, "estimate dialog");
+    await onScreen(page, "estimate-input");
+    await onScreen(page, "estimate-submit");
+    await page.getByTestId("estimate-input").fill("-6");
+    await page.getByTestId("estimate-submit").click();
+    await page.getByTestId("mission-finish").click();
+    await expect(page.getByTestId("grade")).toBeVisible();
+    await fits(page, "debrief");
+    expect(errors).toEqual([]);
+  });
+
+  test("alt-data version 2: the clue dialog's buttons are on screen", async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.goto("/mission/alt-data-2");
+    await fits(page, "brief");
+    await page.getByTestId("mission-open").click();
+    await expect(page.getByTestId("clue-dialog")).toBeVisible({ timeout: 30_000 });
+    await fits(page, "clue dialog");
+    await onScreen(page, "clue-trust");
+    await onScreen(page, "clue-ignore");
+  });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { SCENARIOS } from "@/engine/scenarios";
+import { LISTED_SCENARIOS } from "@/engine/scenarios";
 import { ABBREV } from "@/lib/abbrev";
 import { HELP_LINES } from "@/lib/command";
 import { KEYMAP } from "@/lib/keymap";
@@ -71,7 +71,7 @@ export function HelpOverlay({ onClose }: { onClose: () => void }) {
           <div className={styles.sectionHead}>Scenarios</div>
           <table className={styles.helpTable}>
             <tbody>
-              {SCENARIOS.map((s) => (
+              {LISTED_SCENARIOS.map((s) => (
                 <tr key={s.id}>
                   <td className={styles.helpCmd}>SCN {s.id}</td>
                   <td>

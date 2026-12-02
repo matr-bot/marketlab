@@ -6,12 +6,13 @@ import type { Attribution } from "@/engine/attribution";
 import type { UserOrder, UserQueueResult } from "@/engine/simulation";
 import { formatPercent, formatPrice, formatQty } from "@/lib/format";
 import { describeFailure } from "@/lib/marketFailure";
-import { COMPANY, MISSION_START_MS, missionById, missionFeedLine, MISSIONS, missionScenario, schedule, type Mission } from "@/lib/missions";
+import { COMPANY, MISSION_START_MS, missionById, missionFeedLine, missionScenario, nextMission, schedule, stops, type Mission, type Stop } from "@/lib/missions";
 import { money } from "@/lib/missionScore";
 import { sessionLink } from "@/lib/sessionLink";
 import { formatUserEvent } from "@/lib/userMessages";
 import { useMarket } from "../terminal/useMarket";
 import { Debrief, landedHeadlines, type Estimate } from "./Debrief";
+import { ClueDialog } from "./ClueDialog";
 import { EstimateDialog } from "./EstimateDialog";
 import { MissionChart } from "./MissionChart";
 import { MissionTicket } from "./MissionTicket";
@@ -41,6 +42,8 @@ export function MissionRunner({ missionId }: { missionId: string }) {
   const [userPaused, setUserPaused] = useState(false);
   const [finished, setFinished] = useState(false);
   const [estimates, setEstimates] = useState<ReadonlyMap<number, Estimate>>(new Map());
+  /** Signal missions (D-099): the student's call on each clue, by clue index (true = trust it). */
+  const [calls, setCalls] = useState<ReadonlyMap<number, boolean>>(new Map());
   const [notice, setNotice] = useState<string | null>(null);
   const [who, setWho] = useState<ReadonlyMap<number, Attribution>>(new Map());
 
@@ -55,14 +58,15 @@ export function MissionRunner({ missionId }: { missionId: string }) {
   );
 
   const run = started ? { seed: scenario.seed, scenarioId: scenario.id, runId, strategy: null } : null;
-  // The next headline the student has not valued yet; hold there, or at the end once all are valued.
-  const next = mission.kind === "event" ? plan.findIndex((_, i) => !estimates.has(i)) : -1;
+  // The next stop not yet answered (a clue to call, a headline to value); hold there, or at the end once all are done.
+  const done = (s: Stop) => (s.kind === "clue" ? calls.has(s.index) : estimates.has(s.index));
+  const next: Stop | null = stops(mission).find((s) => !done(s)) ?? null;
   const endAt = MISSION_START_MS + scenario.durationSec * 1_000;
-  const holdAt = next >= 0 ? MISSION_START_MS + plan[next].atSec * 1_000 : endAt;
+  const holdAt = next !== null ? MISSION_START_MS + next.atSec * 1_000 : endAt;
 
   const { status, restart, sendOrder, sendCancel, requestWho } = useMarket(run, { speed, paused: userPaused || finished, holdAt }, handlers);
   const market = status.kind === "live" ? status.market : null;
-  const awaiting = market !== null && next >= 0 && market.frame.time >= holdAt ? next : null;
+  const awaiting: Stop | null = market !== null && next !== null && market.frame.time >= holdAt ? next : null;
   const timeUp = market !== null && market.frame.time >= endAt;
   const ended = finished || timeUp;
   const elapsed = market === null ? 0 : Math.min(scenario.durationSec, Math.max(0, Math.floor((market.frame.time - market.startTime) / 1000)));
@@ -77,6 +81,7 @@ export function MissionRunner({ missionId }: { missionId: string }) {
   const retry = useCallback(() => {
     setRunId((n) => n + 1);
     setEstimates(new Map());
+    setCalls(new Map());
     setWho(new Map());
     setFinished(false);
     setUserPaused(false);
@@ -106,12 +111,12 @@ export function MissionRunner({ missionId }: { missionId: string }) {
     );
   }
 
-  const nextMission = MISSIONS[(MISSIONS.findIndex((m) => m.id === mission.id) + 1) % MISSIONS.length];
+
   const proLink = sessionLink(scenario, scenario.seed, false);
   if (ended) {
     return (
       <Shell mission={mission}>
-        <Debrief mission={mission} market={market} estimates={estimates} who={who} onRetry={retry} nextMission={nextMission} proLink={proLink} />
+        <Debrief mission={mission} market={market} estimates={estimates} calls={calls} who={who} onRetry={retry} nextMission={nextMission(mission)} proLink={proLink} />
       </Shell>
     );
   }
@@ -123,11 +128,13 @@ export function MissionRunner({ missionId }: { missionId: string }) {
   const lastEvent = market.userEvents.at(-1);
   const target = scenario.target;
   const bought = target === undefined ? 0 : Math.min(target.qty, Math.max(0, target.side === "buy" ? market.desk.position : -market.desk.position));
-  const feed = market.chat.filter((c) => c.time >= market.startTime);
+  // The narrator's lines, with each called clue as its own line at its time (clues are mission data, D-099).
+  const clueLines = (mission.clues ?? []).flatMap((c, i) => (calls.has(i) ? [{ seq: `clue-${i}`, time: MISSION_START_MS + c.atSec * 1_000, kind: "clue", text: `Alt data · ${c.text}` }] : []));
+  const feed = [...market.chat.filter((c) => c.time >= market.startTime).map((c) => ({ ...c, seq: String(c.seq), text: missionFeedLine(c, market.headlines) })), ...clueLines].sort((a, b) => a.time - b.time);
 
   const lockIn = (index: number, pct: number) => {
     const at = MISSION_START_MS + plan[index].atSec * 1_000;
-    setEstimates((m) => new Map(m).set(index, { index, time: at, estimatePct: pct, baseCents: market.frame.last ?? market.frame.open }));
+    setEstimates((m) => new Map(m).set(index, { index, time: at, estimatePct: pct, baseCents: market.frame.last ?? market.frame.open, positionBefore: market.desk.position }));
   };
 
   return (
@@ -197,7 +204,8 @@ export function MissionRunner({ missionId }: { missionId: string }) {
               estimates={levels}
               label={`${COMPANY.ticker} price since the mission opened`}
             />
-            {awaiting !== null && <EstimateDialog key={awaiting} headline={plan[awaiting]} evidence={mission.evidence[awaiting]?.facts ?? []} base={market.frame.last ?? market.frame.open} onSubmit={(pct) => lockIn(awaiting, pct)} />}
+            {awaiting?.kind === "headline" && <EstimateDialog key={`h${awaiting.index}`} headline={plan[awaiting.index]} evidence={mission.evidence[awaiting.index]?.facts ?? []} base={market.frame.last ?? market.frame.open} onSubmit={(pct) => lockIn(awaiting.index, pct)} />}
+            {awaiting?.kind === "clue" && <ClueDialog key={`c${awaiting.index}`} clue={mission.clues![awaiting.index]} number={awaiting.index + 1} of={mission.clues!.length} onCall={(trusted) => setCalls((m) => new Map(m).set(awaiting.index, trusted))} />}
             {userPaused && awaiting === null && <span className={styles.pausedTag}>Paused</span>}
           </div>
 
@@ -213,7 +221,7 @@ export function MissionRunner({ missionId }: { missionId: string }) {
                   .map((c) => (
                     <li key={c.seq} data-kind={c.kind}>
                       <span className={styles.feedTime}>{mmss(Math.floor((c.time - market.startTime) / 1000))}</span>
-                      <span>{missionFeedLine(c, market.headlines)}</span>
+                      <span>{c.text}</span>
                     </li>
                   ))
               )}
@@ -225,15 +233,27 @@ export function MissionRunner({ missionId }: { missionId: string }) {
           <section className={styles.card}>
             <span className={styles.label}>Your objective</span>
             <p>{mission.objective}</p>
-            {mission.kind === "event" ? (
-              <ul className={styles.timeline}>
-                {plan.map((h, i) => {
-                  const e = estimates.get(i);
-                  const state = e !== undefined ? "done" : awaiting === i ? "now" : "upcoming";
+            {mission.kind !== "execution" ? (
+              <ul className={styles.timeline} data-testid="mission-timeline">
+                {stops(mission).map((s) => {
+                  const now = awaiting !== null && awaiting.kind === s.kind && awaiting.index === s.index;
+                  const state = done(s) ? "done" : now ? "now" : "upcoming";
+                  if (s.kind === "clue") {
+                    const call = calls.get(s.index);
+                    return (
+                      <li key={`c${s.index}`} data-state={state}>
+                        <span className={styles.code}>ALT {s.index + 1}</span>
+                        <span>{call !== undefined || now ? mission.clues![s.index].source : `Due at ${mmss(s.atSec)}`}</span>
+                        <span>{call === undefined ? "" : call ? "Trusted" : "Ignored"}</span>
+                      </li>
+                    );
+                  }
+                  const h = plan[s.index];
+                  const e = estimates.get(s.index);
                   return (
-                    <li key={`${h.code}-${i}`} data-state={state}>
+                    <li key={`h${s.index}`} data-state={state}>
                       <span className={styles.code}>{h.code}</span>
-                      <span>{e !== undefined || awaiting === i ? h.headline : `Due at ${mmss(h.atSec)}`}</span>
+                      <span>{e !== undefined || now ? h.headline : `Due at ${mmss(h.atSec)}`}</span>
                       <span className={styles.mono}>{e === undefined ? "" : `${e.estimatePct >= 0 ? "+" : "−"}${Math.abs(e.estimatePct * 100).toFixed(1)}%`}</span>
                     </li>
                   );
@@ -319,7 +339,7 @@ function Brief({ mission, onStart }: { mission: Mission; onStart: () => void }) 
       <div className={styles.brief} data-testid="mission-brief">
         <div className={styles.briefMain}>
           <span className={styles.label}>
-            {mission.kind === "event" ? "Event-driven mission" : "Execution mission"} · {mission.difficulty}
+            {mission.kind === "event" ? "Event-driven mission" : mission.kind === "signal" ? "Alternative-data mission" : "Execution mission"} · {mission.difficulty}
           </span>
           <h1 className={styles.title}>{mission.title}</h1>
           <p className={styles.prose}>{mission.setup}</p>
@@ -328,7 +348,19 @@ function Brief({ mission, onStart }: { mission: Mission; onStart: () => void }) 
             <p className={styles.prose}>{mission.objective}</p>
           </div>
           <ol className={styles.steps}>
-            {mission.kind === "event" ? (
+            {mission.kind === "signal" ? (
+              <>
+                <li>
+                  <b>Weigh the clues.</b> Each clue holds the market. Trust it or ignore it. The clues are fictional and can be wrong.
+                </li>
+                <li>
+                  <b>Position before the print.</b> Buy or sell before 2:00 if you believe the clues, or stay small if they disagree.
+                </li>
+                <li>
+                  <b>Value the print, then debrief.</b> See which clues were right, what your position earned, and what your orders cost.
+                </li>
+              </>
+            ) : mission.kind === "event" ? (
               <>
                 <li>
                   <b>Value it.</b> Before news lands, the market holds. Read the evidence and set your fair value.

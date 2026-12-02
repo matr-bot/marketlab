@@ -48,7 +48,7 @@ Motion: tick flash 150ms, drawer 120ms ease-out, slight background lift on hover
 Reordered on 2026-12-01 (it was C then D, then the missions) so the landing is built once, after the
 missions exist. Mission 6 was added the same day as D-099, which moved the landing to D-100.
 
-## Mission 6, "Alt-data edge" (D-099, recorded 2026-12-01, not built yet)
+## Mission 6, "Alt-data edge" (D-099, built 2026-12-01: authored variants, data only; see the decision log)
 
 **The idea.** Before an earnings headline, alternative-data clues land during the session, for example
 "Parking-lot counts at MLAB sites up 8% vs last quarter" or "MLAB's corporate jet landed near a

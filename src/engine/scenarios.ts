@@ -41,6 +41,11 @@ export interface Scenario {
   readonly target?: ScenarioTarget;
   /** Suggested time to watch and trade, in sim seconds. */
   readonly durationSec: number;
+  /**
+   * False for a scenario that belongs to a mission and must not be listed in the terminal (launcher,
+   * NEWS picker, HELP, SCN): its version would be readable from a menu (D-099). `?scn=` still opens it.
+   */
+  readonly listed?: false;
 }
 
 export const FREE_PLAY: Scenario = {
@@ -145,7 +150,31 @@ export const SCENARIOS: readonly Scenario[] = [
     ],
     durationSec: 240,
   },
+  // Mission 6, "Alt-data edge" (D-099): three authored versions, one earnings print each, on their own seeds
+  // so a class shares one version. The alternative-data clues are mission data (src/lib/missions.ts): they
+  // never reach the engine and move nothing. Unlisted, so the terminal's menus do not give the version away.
+  altData("alt-data-1", 4108, 0.05, "Earnings beat estimates"),
+  altData("alt-data-2", 4109, -0.04, "Earnings miss estimates as margins fall"),
+  altData("alt-data-3", 4110, 0.005, "Earnings in line with estimates"),
 ];
+
+/** One Alt-data edge version: a calm market, one earnings print at 2:00, and five minutes after it to trade. */
+function altData(id: string, seed: number, fairValuePct: number, headline: string): Scenario {
+  return {
+    id,
+    title: "Alt-data edge",
+    brief: "Alternative-data clues arrive before an earnings print at 2:00. The clues are fictional and can be wrong.",
+    task: "Decide which clues to trust, position before the print, value the earnings when they land, and compare what the clues said with what happened.",
+    teaches: "Alternative data, signal versus noise",
+    seed,
+    shocks: [{ atSec: 120, code: "EARN", headline, shock: { fairValuePct, panicSensitivity: fairValuePct < 0 ? 1 : 0.6, durationSec: 240, volatilityMultiplier: 1, liquidityMultiplier: 1 } }],
+    durationSec: 420,
+    listed: false,
+  };
+}
+
+/** The scenarios the terminal lists (D-099): every one except those that belong to a mission. */
+export const LISTED_SCENARIOS: readonly Scenario[] = SCENARIOS.filter((s) => s.listed !== false);
 
 const BY_ID: ReadonlyMap<string, Scenario> = new Map(SCENARIOS.map((s) => [s.id, s]));
 

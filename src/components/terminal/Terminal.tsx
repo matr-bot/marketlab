@@ -5,7 +5,7 @@ import { Panel } from "@/components/Panel";
 import type { Attribution } from "@/engine/attribution";
 import type { PresetResult } from "@/engine/feed";
 import { clampShock, type ShockParams } from "@/engine/fundamental";
-import { FREE_PLAY, resolveRun, SCENARIOS, scenarioById, type Scenario } from "@/engine/scenarios";
+import { FREE_PLAY, LISTED_SCENARIOS, resolveRun, scenarioById, type Scenario } from "@/engine/scenarios";
 import type { UserQueueResult } from "@/engine/simulation";
 import { clampStrategy, type StrategySpec } from "@/engine/strategy";
 import { parseCommand, type FunctionCode } from "@/lib/command";
@@ -403,7 +403,7 @@ export function Terminal() {
         return;
       case "scenario": {
         if (cmd.id === null) {
-          say(`SCN · ${SCENARIOS.map((s) => s.id).join(" · ")}`);
+          say(`SCN · ${LISTED_SCENARIOS.map((s) => s.id).join(" · ")}`);
           return;
         }
         const scenario = scenarioById(cmd.id) ?? FREE_PLAY;

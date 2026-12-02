@@ -77,10 +77,74 @@ test("the execution mission has no headlines to value: buy, then the debrief sco
 test("the landing links each mission (temporary, until D-100), and an unknown mission is a 404", async ({ page }) => {
   await page.goto("/");
   const links = page.getByTestId("missions-preview").getByRole("link");
-  await expect(links).toHaveCount(5);
+  await expect(links).toHaveCount(6); // Alt-data edge once, by its first version (D-099)
   await expect(links.first()).toHaveAttribute("href", "/mission/fed-surprise");
   await links.first().click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fed surprise");
   const res = await page.goto("/mission/not-a-mission");
   expect(res?.status()).toBe(404);
+});
+
+test("Alt-data edge, version 2: held at each fictional clue, one misleads, the debrief checks every call (D-099)", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = errorsOn(page);
+  await page.goto("/mission/alt-data-2");
+  await expect(page.getByTestId("mission-brief")).toContainText("fictional");
+  await expect(page.getByTestId("mission-brief")).toContainText("can be wrong");
+  await page.getByTestId("mission-open").click();
+  await page.getByRole("button", { name: "8×" }).click();
+
+  // Clue 1 holds the market: nothing moves and nothing can be sent.
+  const clue = page.getByTestId("clue-dialog");
+  await expect(clue).toHaveAttribute("data-clue", "1", { timeout: 20_000 });
+  await expect(page.getByTestId("clue-text")).toHaveText("Satellite counts of trucks at MLAB customers' factories up 8% vs last quarter.");
+  await expect(clue).toContainText("Fictional");
+  const clock = await page.getByTestId("mission-clock").textContent();
+  await page.waitForTimeout(1_200);
+  expect(await page.getByTestId("mission-clock").textContent()).toBe(clock);
+  await expect(page.getByTestId("mission-send")).toBeDisabled();
+  await page.getByTestId("clue-trust").click(); // the one that misleads
+
+  await expect(clue).toHaveAttribute("data-clue", "2", { timeout: 20_000 });
+  await page.getByTestId("clue-trust").click(); // freight costs: right
+  await expect(clue).toHaveAttribute("data-clue", "3", { timeout: 20_000 });
+  await page.getByTestId("clue-ignore").click(); // renewals: right, but ignored
+  await expect(page.getByTestId("mission-feed")).toContainText("Alt data · Card data shows MLAB subscription renewals down 3%");
+
+  // Position before the print (at 1×, so the order surely fills well before 2:00), then value it when the market holds at EARN.
+  await page.getByRole("button", { name: "1×" }).click();
+  await page.getByRole("button", { name: "1K" }).click();
+  await page.getByTestId("mission-send").click();
+  await expect(page.getByTestId("mission-position")).toHaveText("1,000", { timeout: 10_000 });
+  await page.getByRole("button", { name: "8×" }).click();
+  const dialog = page.getByTestId("estimate-dialog");
+  await expect(dialog).toHaveAttribute("data-code", "EARN", { timeout: 20_000 });
+  await expect(dialog).toContainText("$1.92");
+  await page.getByTestId("estimate-input").fill("-4");
+  await page.getByTestId("estimate-submit").click();
+  await expect(page.getByTestId("mission-feed")).toContainText("EARN · Earnings miss estimates as margins fall", { timeout: 10_000 });
+
+  await page.getByTestId("mission-finish").click();
+  const check = page.getByTestId("clue-check");
+  await expect(check).toContainText("fictional");
+  await expect(check).toContainText("could have been wrong");
+  const rows = check.getByTestId("clue-row");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0)).toHaveAttribute("data-right", "false");
+  await expect(rows.nth(0)).toContainText("Misleading");
+  await expect(rows.nth(0)).toContainText("Trusted");
+  await expect(page.locator("[data-part=clues]")).toContainText("1 of 3 calls right");
+  await expect(page.locator("[data-part=positioning]")).toContainText("holding 1,000 shares");
+  await expect(page.locator("[data-part=valuation]")).toContainText("EARN: you said −4.0%, actual −4.0%");
+  expect(errors).toEqual([]);
+});
+
+test("the Alt-data versions are not listed in the terminal's menus, but their link still opens them (D-099)", async ({ page }) => {
+  await page.goto("/terminal?seed=187");
+  await expect(page.getByTestId("last-price")).toBeVisible();
+  await page.getByTestId("drawer-tab-NEWS").click();
+  await expect(page.getByTestId("scn-whipsaw")).toBeVisible();
+  await expect(page.locator("[data-testid^=scn-alt-data]")).toHaveCount(0);
+  await page.goto("/terminal?scn=alt-data-2");
+  await expect(page.getByTestId("scenario-title")).toHaveText("Alt-data edge");
 });

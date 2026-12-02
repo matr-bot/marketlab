@@ -716,6 +716,25 @@
   background: var(--up);
 }
 
+.clueTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.clueTable th {
+  font-size: var(--fs-label);
+  font-weight: 400;
+  color: var(--label);
+  text-align: left;
+  padding: 0 8px 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.clueTable td {
+  padding: 4px 8px 4px 0;
+  vertical-align: top;
+}
+
 .debriefGrid {
   display: grid;
   grid-template-columns: 1.3fr 1fr;

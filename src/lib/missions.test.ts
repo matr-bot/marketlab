@@ -3,11 +3,11 @@ import { MarketFeed, type FrameHeadline } from "@/engine/feed";
 import type { ChatMessage } from "@/engine/narrator";
 import { createScenarioMarket } from "@/engine/scenarios";
 import { WARMUP_TICKS } from "@/engine/demoMarket";
-import { hideFairValue, MISSION_START_MS, missionById, missionFeedLine, MISSIONS, missionScenario, parseEstimate, schedule } from "./missions";
+import { clueRight, hideFairValue, MISSION_LIST, MISSION_START_MS, missionById, nextMission, printDirection, stops, missionFeedLine, MISSIONS, missionScenario, parseEstimate, schedule } from "./missions";
 
 describe("missions (D-098)", () => {
   it("each runs on a real scenario, with unique ids", () => {
-    expect(MISSIONS.map((m) => m.id)).toEqual(["fed-surprise", "fraud", "earnings-miss", "whipsaw", "quiet-buy"]);
+    expect(MISSIONS.map((m) => m.id)).toEqual(["fed-surprise", "fraud", "earnings-miss", "whipsaw", "quiet-buy", "alt-data-1", "alt-data-2", "alt-data-3"]);
     for (const m of MISSIONS) expect(missionScenario(m).id).toBe(m.scenarioId);
     expect(missionById(" FRAUD ")?.id).toBe("fraud");
     expect(missionById("nope")).toBeUndefined();
@@ -22,9 +22,15 @@ describe("missions (D-098)", () => {
     expect(MISSION_START_MS).toBe(WARMUP_TICKS * 100);
   });
 
+  it("lists a mission with versions once, and its next mission is never another version of it", () => {
+    expect(MISSION_LIST.map((m) => m.id)).toEqual(["fed-surprise", "fraud", "earnings-miss", "whipsaw", "quiet-buy", "alt-data-1"]);
+    for (const m of MISSIONS) expect(nextMission(m).title, m.id).not.toBe(m.title);
+    expect(nextMission(missionById("alt-data-2")!).id).toBe("fed-surprise");
+  });
+
   it("gives evidence for every headline of an event mission, in the order they land; the execution mission has none", () => {
     for (const m of MISSIONS) {
-      if (m.kind === "event") expect(m.evidence.map((e) => e.code)).toEqual(schedule(m).map((h) => h.code));
+      if (m.kind !== "execution") expect(m.evidence.map((e) => e.code)).toEqual(schedule(m).map((h) => h.code));
       else expect([m.evidence, schedule(m)]).toEqual([[], []]);
     }
   });
@@ -36,8 +42,11 @@ describe("missions (D-098)", () => {
       fraud: [7.52 / 8 - 1],
       "earnings-miss": [1.95 / 2 - 1, 7.35 / 7.5 - 1],
       whipsaw: [7.72 / 8 - 1, 8.07 / 7.72 - 1],
+      "alt-data-1": [2.1 / 2 - 1],
+      "alt-data-2": [1.92 / 2 - 1],
+      "alt-data-3": [2.01 / 2 - 1],
     };
-    expect(Object.keys(fromEvidence).sort()).toEqual(MISSIONS.filter((m) => m.kind === "event").map((m) => m.id).sort());
+    expect(Object.keys(fromEvidence).sort()).toEqual(MISSIONS.filter((m) => m.kind !== "execution").map((m) => m.id).sort());
     for (const [id, expected] of Object.entries(fromEvidence)) {
       const actual = schedule(missionById(id)!).map((h) => h.fairValuePct);
       expect(actual).toHaveLength(expected.length);
@@ -55,6 +64,36 @@ describe("missions (D-098)", () => {
     for (const n of ["$8.00", "$7.52"]) expect(text("fraud")).toContain(n);
     for (const n of ["$2.00", "$1.95", "$7.50", "$7.35"]) expect(text("earnings-miss")).toContain(n);
     for (const n of ["$8.00", "$7.72", "$8.07"]) expect(text("whipsaw")).toContain(n);
+    for (const [id, eps] of [["alt-data-1", "$2.10"], ["alt-data-2", "$1.92"], ["alt-data-3", "$2.01"]]) for (const n of ["$2.00", eps]) expect(text(id)).toContain(n);
+  });
+});
+
+describe("Alt-data edge: three authored versions (D-099)", () => {
+  const versions = ["alt-data-1", "alt-data-2", "alt-data-3"].map((id) => missionById(id)!);
+
+  it("each version has its own seed, three fictional clues before the print, and the market holds at each in time order", () => {
+    expect(new Set(versions.map((m) => missionScenario(m).seed)).size).toBe(3);
+    for (const m of versions) {
+      expect(m.kind).toBe("signal");
+      const earn = schedule(m);
+      expect(earn.map((h) => [h.code, h.atSec])).toEqual([["EARN", 120]]);
+      expect(m.clues!.map((c) => c.atSec)).toEqual([15, 45, 75]);
+      expect(stops(m).map((s) => `${s.kind}@${s.atSec}`)).toEqual(["clue@15", "clue@45", "clue@75", "headline@120"]);
+      expect(m.setup).toContain("fictional");
+      expect(m.setup).toContain("can be wrong");
+      expect(missionScenario(m).listed).toBe(false);
+    }
+  });
+
+  it("is right, misleading or mixed as authored: judged against the print's own direction, not a typed answer", () => {
+    const right = (m: (typeof versions)[number]) => m.clues!.map((c) => clueRight(m, c));
+    expect(versions.map(printDirection)).toEqual(["up", "down", "flat"]);
+    expect(right(versions[0])).toEqual([true, true, true]); // (a) all right
+    expect(right(versions[1]).filter((r) => !r)).toHaveLength(1); // (b) exactly one misleads…
+    expect(versions[1].clues![right(versions[1]).indexOf(false)].text).toContain("trucks"); // …the busy factories
+    expect(right(versions[2])).toEqual([false, false, false]); // (c) none carried through…
+    expect(new Set(versions[2].clues!.map((c) => c.points))).toEqual(new Set(["up", "down"])); // …and they disagreed
+    expect(versions.map((m) => m.positioning)).toEqual(["result", "result", "restraint"]);
   });
 });
 

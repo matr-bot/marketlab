@@ -9,7 +9,7 @@ import type { Desk } from "@/engine/simulation";
 // The execution mission scores completion (50) and cost (50) instead.
 
 export interface ScorePart {
-  readonly key: "valuation" | "trading" | "execution" | "completion" | "cost";
+  readonly key: "valuation" | "trading" | "execution" | "completion" | "cost" | "clues" | "positioning";
   readonly label: string;
   readonly points: number;
   readonly max: number;
@@ -101,6 +101,73 @@ export function scoreExecutionMission(target: { readonly qty: number; readonly s
   return finish([
     { key: "completion", label: "Completion", points: round1(completion), max: 50, detail: `You ${target.side === "buy" ? "bought" : "sold"} ${filled.toLocaleString("en-US")} of ${target.qty.toLocaleString("en-US")} shares.` },
     { key: "cost", label: "Cost", points: round1(cost), max: 50, detail: slip === null || filled === 0 ? "No fills, so no cost to grade." : `You paid ${slip.toFixed(1)} bps versus the mid when each order arrived.` },
+  ]);
+}
+
+/** Positioning by result (D-099): the bps that earn full points, and the size a bet must reach for full points. */
+export const POSITION_FULL_BPS = 150;
+export const POSITION_FULL_SHARES = 1_000;
+/** Positioning by restraint (mixed signals): full points up to this size either way, none at RESTRAINT_ZERO_SHARES. */
+export const RESTRAINT_FULL_SHARES = 1_000;
+export const RESTRAINT_ZERO_SHARES = 10_000;
+
+/** The student's call on one clue beside whether it turned out right (null: no call made). */
+export interface ClueCall {
+  readonly right: boolean;
+  readonly trusted: boolean | null;
+}
+
+/** The position held when the market stopped before the print, and what the print did to value. */
+export interface PrePrint {
+  readonly position: number;
+  /** The last price before the print (cents). */
+  readonly priceBefore: number;
+  /** Fair value just after the print (cents). */
+  readonly fairAfter: number;
+}
+
+/**
+ * Positioning points (D-099).
+ * - "result": the pre-print position's P&L from the price before the print to fair value after it, in
+ *   bps of the position's value; full at POSITION_FULL_BPS, scaled by size up to POSITION_FULL_SHARES so
+ *   a one-share bet cannot earn full marks.
+ * - "restraint" (mixed signals): full for a position within ±RESTRAINT_FULL_SHARES, none at RESTRAINT_ZERO_SHARES.
+ */
+export function positioningPoints(rule: "result" | "restraint", pre: PrePrint, max = 30): number {
+  const size = Math.abs(pre.position);
+  if (rule === "restraint") return max * falling(size, RESTRAINT_FULL_SHARES, RESTRAINT_ZERO_SHARES);
+  if (size === 0) return 0;
+  const bps = ((pre.position * (pre.fairAfter - pre.priceBefore)) / (size * pre.priceBefore)) * 10_000;
+  return max * clamp01(bps / POSITION_FULL_BPS) * Math.min(1, size / POSITION_FULL_SHARES);
+}
+
+export function scoreSignalMission(clues: readonly ClueCall[], rule: "result" | "restraint", pre: PrePrint | null, call: ValuationCall | null, totals: ExecutionTotals | null): MissionScore {
+  const correct = clues.filter((c) => c.trusted !== null && c.trusted === c.right).length;
+  const cluePoints = clues.length === 0 ? 0 : (20 * correct) / clues.length;
+
+  const positioning = pre === null ? 0 : positioningPoints(rule, pre);
+  const held = pre === null ? 0 : pre.position;
+  const posText =
+    pre === null
+      ? "The print did not land before the debrief."
+      : rule === "restraint"
+        ? `You went into a mixed-signal print holding ${held.toLocaleString("en-US")} shares; small positions score best when the clues disagree.`
+        : held === 0
+          ? "You went into the print flat, so there was nothing for the clues to earn."
+          : `You went into the print holding ${held.toLocaleString("en-US")} shares; marked to fair value after it, that position ${pre.position * (pre.fairAfter - pre.priceBefore) >= 0 ? "made" : "lost"} ${money(Math.abs(pre.position * (pre.fairAfter - pre.priceBefore))).slice(1)}.`;
+
+  const err = call === null ? null : errorPp(call);
+  const valuation = err === null ? 0 : 30 * falling(err, 0, VALUATION_ZERO_PP);
+  const valText = call === null ? "The print did not land before the debrief." : call.estimatePct === null ? `${call.code}: no estimate (actual ${pct(call.actualPct)})` : `${call.code}: you said ${pct(call.estimatePct)}, actual ${pct(call.actualPct)}`;
+
+  const traded = totals !== null && totals.qty > 0;
+  const slip = totals?.slippageBps ?? null;
+  const execution = traded && slip !== null ? 20 * falling(slip, EXEC_FULL_BPS, EXEC_ZERO_BPS) : 0;
+  return finish([
+    { key: "clues", label: "Clue calls", points: round1(cluePoints), max: 20, detail: `${correct} of ${clues.length} calls right: trust the clues that held, ignore the ones that did not.` },
+    { key: "positioning", label: "Positioning", points: round1(positioning), max: 30, detail: posText },
+    { key: "valuation", label: "Valuation", points: round1(valuation), max: 30, detail: valText },
+    { key: "execution", label: "Execution", points: round1(execution), max: 20, detail: traded && slip !== null ? `Your orders paid ${slip.toFixed(1)} bps versus the mid when each arrived.` : "No orders, so no execution cost to grade." },
   ]);
 }
 

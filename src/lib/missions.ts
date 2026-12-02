@@ -23,7 +23,22 @@ export interface MissionEvidence {
   readonly facts: readonly string[];
 }
 
-export type MissionKind = "event" | "execution";
+/**
+ * An alternative-data clue (D-099): fictional, authored for the mission, never real data. It moves
+ * nothing in the market; the page holds the market at its time and asks the student whether to trust it.
+ */
+export interface Clue {
+  /** Seconds after the mission opens. */
+  readonly atSec: number;
+  /** What kind of data it is, e.g. "Satellite data". */
+  readonly source: string;
+  readonly text: string;
+  /** The way it points for the next earnings print. */
+  readonly points: "up" | "down";
+}
+
+/** event: value each headline. execution: work a large order. signal: alt-data clues, then an earnings print (D-099). */
+export type MissionKind = "event" | "execution" | "signal";
 
 export interface Mission {
   readonly id: string;
@@ -41,6 +56,10 @@ export interface Mission {
   readonly evidence: readonly MissionEvidence[];
   /** The lesson the debrief closes on. */
   readonly lesson: string;
+  /** Signal missions: the clues, in time order, all before the earnings print. */
+  readonly clues?: readonly Clue[];
+  /** Signal missions: how positioning is scored. "result": by what the position earned; "restraint": by keeping it small, when the signals are mixed. */
+  readonly positioning?: "result" | "restraint";
 }
 
 export const MISSIONS: readonly Mission[] = [
@@ -115,9 +134,74 @@ export const MISSIONS: readonly Mission[] = [
     evidence: [],
     lesson: "A great idea can be ruined by execution. One large order walks up the book and pays every level; slicing over time lets liquidity refill between pieces.",
   },
+  ...altDataVersions(),
 ];
 
+/** Mission 6, "Alt-data edge" (D-099): three authored versions, each on its own seed, so a class shares one. */
+function altDataVersions(): Mission[] {
+  const trucks: Omit<Clue, "atSec"> = { source: "Satellite data", text: "Satellite counts of trucks at MLAB customers' factories up 8% vs last quarter.", points: "up" };
+  const shared = {
+    kind: "signal" as const,
+    title: "Alt-data edge",
+    tagline: "Clues before earnings. Which ones do you trust?",
+    difficulty: "Advanced" as const,
+    setup: "Earnings are due at 2:00. Before then, three pieces of alternative data arrive. The clues are fictional, written for this mission, and any of them can be wrong.",
+    objective: "Decide which clues to trust, position before the print, then value the earnings when they land.",
+  };
+  const earn = (reported: string) => [{ code: "EARN", facts: ["Consensus quarterly EPS: $2.00.", `Reported quarterly EPS: ${reported}.`, "The quarter carries into the full-year estimate in proportion; assume the multiple holds."] }];
+  return [
+    {
+      ...shared,
+      id: "alt-data-1",
+      scenarioId: "alt-data-1",
+      evidence: earn("$2.10"),
+      clues: [
+        { ...trucks, atSec: 15 },
+        { atSec: 45, source: "Job postings", text: "Job postings for MLAB implementation engineers up 30% this quarter.", points: "up" },
+        { atSec: 75, source: "Flight tracking", text: "MLAB's corporate jet landed near a large customer's headquarters twice this month.", points: "up" },
+      ],
+      positioning: "result",
+      lesson: "Every clue pointed the same way and the print confirmed them. They were still evidence, not proof: you were paid for the risk you took before the print, not for being certain.",
+    },
+    {
+      ...shared,
+      id: "alt-data-2",
+      scenarioId: "alt-data-2",
+      evidence: earn("$1.92"),
+      clues: [
+        { ...trucks, atSec: 15 },
+        { atSec: 45, source: "Freight data", text: "Freight invoices show MLAB's component costs up 15% per unit.", points: "down" },
+        { atSec: 75, source: "Card data", text: "Card data shows MLAB subscription renewals down 3% vs last quarter.", points: "down" },
+      ],
+      positioning: "result",
+      lesson: "Two clues were right and one misled. Busier customer factories did not mean more profit for MLAB once its own costs rose. A signal is not proof: ask what each one actually measures.",
+    },
+    {
+      ...shared,
+      id: "alt-data-3",
+      scenarioId: "alt-data-3",
+      evidence: earn("$2.01"),
+      clues: [
+        { ...trucks, atSec: 15 },
+        { atSec: 45, source: "Web traffic", text: "Web traffic to MLAB's customer portal down 6% vs last quarter.", points: "down" },
+        { atSec: 75, source: "App data", text: "App logins by MLAB customers up 10% vs last quarter.", points: "up" },
+      ],
+      positioning: "restraint",
+      lesson: "None of the signals carried through to earnings. When clues disagree, a small position is the honest one.",
+    },
+  ];
+}
+
 const BY_ID: ReadonlyMap<string, Mission> = new Map(MISSIONS.map((m) => [m.id, m]));
+
+/** One entry per mission title: a mission with several versions is listed once, by its first version (D-099). */
+export const MISSION_LIST: readonly Mission[] = MISSIONS.filter((m, i) => MISSIONS.findIndex((x) => x.title === m.title) === i);
+
+/** The mission after this one in the list, skipping other versions of the same mission (wraps around). */
+export function nextMission(m: Mission): Mission {
+  const at = MISSION_LIST.findIndex((x) => x.title === m.title);
+  return MISSION_LIST[(at + 1) % MISSION_LIST.length];
+}
 
 export function missionById(id: string): Mission | undefined {
   return BY_ID.get(id.trim().toLowerCase());
@@ -154,6 +238,31 @@ export interface ScheduledHeadline {
  */
 export function schedule(m: Mission): readonly ScheduledHeadline[] {
   return missionScenario(m).shocks.map((s) => ({ code: s.code, headline: s.headline, atSec: s.atSec, fairValuePct: s.shock.fairValuePct }));
+}
+
+/** Where the market holds in a mission, in time order: each clue (signal missions) and each headline to value. */
+export type Stop = { readonly kind: "clue"; readonly index: number; readonly atSec: number } | { readonly kind: "headline"; readonly index: number; readonly atSec: number };
+
+export function stops(m: Mission): readonly Stop[] {
+  if (m.kind === "execution") return [];
+  const clues: Stop[] = (m.clues ?? []).map((c, index) => ({ kind: "clue", index, atSec: c.atSec }));
+  const headlines: Stop[] = schedule(m).map((h, index) => ({ kind: "headline", index, atSec: h.atSec }));
+  return [...clues, ...headlines].sort((a, b) => a.atSec - b.atSec || (a.kind === "clue" ? -1 : 1));
+}
+
+/** A move of fair value at least this large (either way) counts as up or down; smaller is in line (D-099). */
+export const DIRECTION_THRESHOLD = 0.01;
+
+/** Which way an earnings print went: from the scenario's own shock, never typed by hand. */
+export function printDirection(m: Mission): "up" | "down" | "flat" {
+  const earn = schedule(m).at(-1);
+  if (earn === undefined) return "flat";
+  return earn.fairValuePct >= DIRECTION_THRESHOLD ? "up" : earn.fairValuePct <= -DIRECTION_THRESHOLD ? "down" : "flat";
+}
+
+/** Whether a clue turned out right: it pointed the way the print went. */
+export function clueRight(m: Mission, clue: Clue): boolean {
+  return clue.points === printDirection(m);
 }
 
 /**

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ExecutionTotals } from "@/engine/executionReport";
 import type { Desk } from "@/engine/simulation";
-import { errorPp, gradeOf, money, scoreEventMission, scoreExecutionMission, valuePnl } from "./missionScore";
+import { errorPp, gradeOf, money, positioningPoints, scoreEventMission, scoreExecutionMission, scoreSignalMission, valuePnl } from "./missionScore";
 
 const desk = (position: number, cash: number): Desk => ({ position, cash, mark: 0, pnl: 0, openOrders: [] });
 const totals = (qty: number, notional: number, slippageBps: number | null): ExecutionTotals => ({ orders: 1, qty, notional, slippageX2: null, spreadX2: null, impactX2: null, passiveX2: null, slippageBps });
@@ -55,5 +55,41 @@ describe("mission score (D-098)", () => {
 
   it("writes money as signed whole dollars", () => {
     expect([money(123_456), money(-5_600), money(0)]).toEqual(["+$1,235", "−$56", "+$0"]);
+  });
+});
+
+describe("Alt-data edge score (D-099)", () => {
+  const pre = (position: number, priceBefore = 18_700, fairAfter = 19_635) => ({ position, priceBefore, fairAfter }); // +5%
+
+  it("positioning by result: full only at 1,000 shares or more, scaled linearly below, so a one-share bet cannot earn full marks", () => {
+    // +5% on the position is 500 bps, past POSITION_FULL_BPS: the size alone decides.
+    expect([1, 100, 500, 999, 1_000, 5_000].map((n) => positioningPoints("result", pre(n)))).toEqual([0.03, 3, 15, 29.97, 30, 30]);
+    expect(positioningPoints("result", pre(0))).toBe(0);
+    // Short into a beat loses: no points, whatever the size.
+    expect(positioningPoints("result", pre(-5_000))).toBe(0);
+    // A small move scales: +0.75% is half of 150 bps.
+    expect(positioningPoints("result", pre(2_000, 20_000, 20_150))).toBeCloseTo(15, 9);
+  });
+
+  it("positioning by restraint (mixed signals): full within ±1,000 shares, none at 10,000, either side", () => {
+    expect([0, 1_000, -1_000, 5_500, -5_500, 10_000, 20_000].map((n) => positioningPoints("restraint", pre(n)))).toEqual([30, 30, 30, 15, 15, 0, 0]);
+  });
+
+  it("scores clue calls by trusting the right clues and ignoring the wrong ones; no call is a miss", () => {
+    const calls = [
+      { right: false, trusted: false },
+      { right: true, trusted: true },
+      { right: true, trusted: null },
+    ];
+    const s = scoreSignalMission(calls, "result", pre(1_000), { code: "EARN", actualPct: 0.05, estimatePct: 0.05 }, null);
+    expect(s.parts.map((p) => [p.key, p.points, p.max])).toEqual([["clues", 13.3, 20], ["positioning", 30, 30], ["valuation", 30, 30], ["execution", 0, 20]]);
+    expect(s.parts[0].detail).toBe("2 of 3 calls right: trust the clues that held, ignore the ones that did not.");
+    expect(s.parts[1].detail).toBe("You went into the print holding 1,000 shares; marked to fair value after it, that position made $9,350.");
+  });
+
+  it("before the print lands, nothing is scored for positioning or valuation", () => {
+    const s = scoreSignalMission([], "result", null, null, null);
+    expect(s.total).toBe(0);
+    expect(s.parts[1].detail).toBe("The print did not land before the debrief.");
   });
 });

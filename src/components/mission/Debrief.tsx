@@ -5,8 +5,8 @@ import { useState } from "react";
 import type { Attribution } from "@/engine/attribution";
 import { formatPrice, formatQty } from "@/lib/format";
 import type { MarketState } from "@/lib/marketState";
-import { money, scoreEventMission, scoreExecutionMission, valuePnl, type ValuationCall } from "@/lib/missionScore";
-import { COMPANY, missionScenario, schedule, type Mission } from "@/lib/missions";
+import { money, scoreEventMission, scoreExecutionMission, scoreSignalMission, valuePnl, type ValuationCall } from "@/lib/missionScore";
+import { clueRight, COMPANY, MISSION_START_MS, missionScenario, printDirection, schedule, type Mission } from "@/lib/missions";
 import { MissionChart } from "./MissionChart";
 import styles from "./mission.module.css";
 
@@ -23,6 +23,8 @@ export interface Estimate {
   readonly estimatePct: number;
   /** The last price before the news (cents). */
   readonly baseCents: number;
+  /** The student's shares when the market stopped before the news (signal missions score it, D-099). */
+  readonly positionBefore: number;
 }
 
 const pct = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(1)}%`;
@@ -67,15 +69,31 @@ function story(market: MarketState, time: number, until: number, fairPct: number
   return lines;
 }
 
-export function Debrief({ mission, market, estimates, who, onRetry, nextMission, proLink }: { mission: Mission; market: MarketState; estimates: ReadonlyMap<number, Estimate>; who: ReadonlyMap<number, Attribution>; onRetry: () => void; nextMission: Mission; proLink: string }) {
+export function Debrief({ mission, market, estimates, calls, who, onRetry, nextMission, proLink }: { mission: Mission; market: MarketState; estimates: ReadonlyMap<number, Estimate>; calls: ReadonlyMap<number, boolean>; who: ReadonlyMap<number, Attribution>; onRetry: () => void; nextMission: Mission; proLink: string }) {
   const scenario = missionScenario(mission);
   const [copied, setCopied] = useState(false);
   const landed = landedHeadlines(mission, market);
   const fairNow = market.frame.fairValue;
   const totals = market.exr?.totals ?? null;
 
-  const calls: ValuationCall[] = landed.map((h) => ({ code: h.code, actualPct: h.fairValuePct, estimatePct: estimates.get(h.index)?.estimatePct ?? null }));
-  const score = mission.kind === "event" ? scoreEventMission(calls, market.desk, totals, fairNow) : scoreExecutionMission(scenario.target ?? { side: "buy", qty: 1 }, market.desk, totals);
+  const valuation: ValuationCall[] = landed.map((h) => ({ code: h.code, actualPct: h.fairValuePct, estimatePct: estimates.get(h.index)?.estimatePct ?? null }));
+  const clues = mission.clues ?? [];
+  const print = landed.at(-1);
+  const before = print === undefined ? undefined : estimates.get(print.index);
+  // Fair value just after the print: the first sample after it lands (one per sim second), from the run's frames.
+  const fairAfter = print === undefined ? null : (market.fair.find((f) => f.time > print.time)?.cents ?? fairNow);
+  const score =
+    mission.kind === "event"
+      ? scoreEventMission(valuation, market.desk, totals, fairNow)
+      : mission.kind === "signal"
+        ? scoreSignalMission(
+            clues.map((c, i) => ({ right: clueRight(mission, c), trusted: calls.get(i) ?? null })),
+            mission.positioning ?? "result",
+            before === undefined || fairAfter === null ? null : { position: before.positionBefore, priceBefore: before.baseCents, fairAfter },
+            valuation[0] ?? null,
+            totals,
+          )
+        : scoreExecutionMission(scenario.target ?? { side: "buy", qty: 1 }, market.desk, totals);
   const levels = [...estimates.values()].sort((a, b) => a.time - b.time).map((e) => ({ from: e.time, cents: Math.round(e.baseCents * (1 + e.estimatePct)) }));
   const fills = (market.exr?.orders ?? []).map((o) => ({ time: o.time, cents: o.avgPrice, side: o.side }));
 
@@ -143,7 +161,7 @@ export function Debrief({ mission, market, estimates, who, onRetry, nextMission,
           <span className={styles.label}>The reveal: price against fair value</span>
           <span className={styles.legend}>
             <span data-k="price">Price</span>
-            {mission.kind === "event" && <span data-k="fair">Fair value</span>}
+            {mission.kind !== "execution" && <span data-k="fair">Fair value</span>}
             {levels.length > 0 && <span data-k="you">Your value</span>}
             {fills.length > 0 && <span data-k="fills">Your fills</span>}
           </span>
@@ -154,14 +172,50 @@ export function Debrief({ mission, market, estimates, who, onRetry, nextMission,
           startTime={market.startTime}
           endTime={market.frame.time}
           now={market.frame.time}
-          markers={landed}
+          markers={[...clues.map((c, i) => ({ time: MISSION_START_MS + c.atSec * 1_000, code: `ALT ${i + 1}` })), ...landed]}
           estimates={levels}
-          fair={mission.kind === "event" ? market.fair : []}
+          fair={mission.kind !== "execution" ? market.fair : []}
           fills={fills}
           height={360}
           label="Price, fair value and your trades over the mission"
         />
       </section>
+
+      {mission.kind === "signal" && (
+        <section className={styles.card} data-testid="clue-check">
+          <span className={styles.label}>Clue check</span>
+          <p className={styles.dim}>
+            The clues were fictional, written for this mission, and any of them could have been wrong. The print went {printDirection(mission) === "flat" ? "nowhere much: in line with estimates" : printDirection(mission)}.
+          </p>
+          <table className={styles.clueTable}>
+            <thead>
+              <tr>
+                <th>Clue</th>
+                <th>Pointed</th>
+                <th>Turned out</th>
+                <th>Your call</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {clues.map((c, i) => {
+                const right = clueRight(mission, c);
+                const call = calls.get(i);
+                const ok = call !== undefined && call === right;
+                return (
+                  <tr key={i} data-right={right} data-testid="clue-row">
+                    <td>{c.text}</td>
+                    <td>{c.points === "up" ? "Up" : "Down"}</td>
+                    <td>{right ? "Right" : "Misleading"}</td>
+                    <td>{call === undefined ? "No call" : call ? "Trusted" : "Ignored"}</td>
+                    <td className={ok ? styles.up : styles.down}>{ok ? "✓" : "✗"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </section>
+      )}
 
       <div className={styles.debriefGrid}>
         <section className={styles.card}>
@@ -199,7 +253,7 @@ export function Debrief({ mission, market, estimates, who, onRetry, nextMission,
               <dt>P&amp;L at the market price</dt>
               <dd>{money(market.desk.pnl)}</dd>
             </div>
-            {mission.kind === "event" && (
+            {mission.kind !== "execution" && (
               <div>
                 <dt>P&amp;L at fair value</dt>
                 <dd>{money(valuePnl(market.desk, fairNow))}</dd>

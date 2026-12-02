@@ -1,7 +1,7 @@
 "use client";
 
 import type { Scenario } from "@/engine/scenarios";
-import { SCENARIOS } from "@/engine/scenarios";
+import { LISTED_SCENARIOS } from "@/engine/scenarios";
 import type { AgentType } from "@/engine/types";
 import { formatDollars, formatElapsed, formatPercent, formatPrice, formatQty, formatBps } from "@/lib/format";
 import { fairValueChange, releaseLine, releaseValue } from "@/engine/economicReleases";
@@ -165,7 +165,7 @@ export function NewsPanel({ scenario, market, onCommand }: { scenario: Scenario;
         {/* Last, so the brief and task get the room on a short screen; SCN <name> does the same from the keyboard. */}
         <div className={styles.sectionHead}>Scenarios · SCN &lt;name&gt;</div>
         <div className={styles.scnPicker} role="group" aria-label="Scenarios">
-          {SCENARIOS.map((s) => (
+          {LISTED_SCENARIOS.map((s) => (
             <button
               key={s.id}
               type="button"

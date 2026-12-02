@@ -1,5 +1,5 @@
 import { PRESETS, presetByCode } from "@/engine/presets";
-import { parseSeed, SCENARIOS, scenarioById } from "@/engine/scenarios";
+import { LISTED_SCENARIOS, parseSeed, scenarioById } from "@/engine/scenarios";
 import { MAX_USER_ORDER_QTY, type UserOrder } from "@/engine/simulation";
 import { INDICATORS, type Indicator } from "@/engine/economicReleases";
 
@@ -197,7 +197,7 @@ export function parseCommand(input: string): Command {
       // SCN is not an English word, so it is always a command; "Scenario …" with several words is a headline.
       if (verb !== "SCN" && args.length > 1) return news;
       const s = args.length === 1 ? scenarioById(args[0]) : undefined;
-      return s ? { kind: "scenario", id: s.id } : { kind: "error", message: `Unknown scenario "${args.join(" ").slice(0, 30)}". Scenarios: ${SCENARIOS.map((x) => x.id).join(", ")}.` };
+      return s ? { kind: "scenario", id: s.id } : { kind: "error", message: `Unknown scenario "${args.join(" ").slice(0, 30)}". Scenarios: ${LISTED_SCENARIOS.map((x) => x.id).join(", ")}.` };
     }
     case "SEED": {
       if (args.length > 0 && !numeric) return news;

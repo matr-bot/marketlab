@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildOrderReports, totalExecution } from "./executionReport";
 import { SHOCK_LIMITS } from "./fundamental";
-import { createScenarioMarket, FREE_PLAY, MAX_SEED, parseSeed, resolveRun, runLink, SCENARIOS, scenarioById } from "./scenarios";
+import { createScenarioMarket, FREE_PLAY, LISTED_SCENARIOS, MAX_SEED, parseSeed, resolveRun, runLink, SCENARIOS, scenarioById } from "./scenarios";
 import { USER_ID, type Simulation } from "./simulation";
 import { fingerprint } from "./testing/fingerprint";
 
@@ -25,7 +25,9 @@ describe("the scenario library is well-formed", () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids[0]).toBe("free");
     for (const id of ids) expect(id).toMatch(/^[a-z0-9-]+$/);
-    expect(ids).toEqual(["free", "rate-shock", "earnings-miss", "fraud", "whipsaw", "quiet-buy", "macro-day", "demo"]);
+    expect(ids).toEqual(["free", "rate-shock", "earnings-miss", "fraud", "whipsaw", "quiet-buy", "macro-day", "demo", "alt-data-1", "alt-data-2", "alt-data-3"]);
+    // Mission 6's versions are unlisted (D-099): the terminal's menus show the rest.
+    expect(LISTED_SCENARIOS.map((s) => s.id)).toEqual(ids.slice(0, 8));
   });
 
   it("every scenario has a brief, a task, a lesson, a valid seed and headlines in time order inside its duration", () => {
@@ -136,6 +138,8 @@ describe("each scenario plays out as its brief says", () => {
   it("negative headlines pull the price down by more than 1% within a minute, positive ones push it up", () => {
     for (const s of SCENARIOS.filter((x) => x.id !== "macro-day" && x.id !== "demo")) {
       for (const sh of s.shocks) {
+        // An in-line print (Alt-data edge version 3, +0.5%) is meant not to move the price much.
+        if (Math.abs(sh.shock.fairValuePct) < 0.01) continue;
         const before = midAt(s.id, sh.atSec - 1);
         const after = midAt(s.id, sh.atSec + 60);
         const move = (after - before) / before;

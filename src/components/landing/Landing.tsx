@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FREE_PLAY, parseSeed, scenarioById } from "@/engine/scenarios";
-import { MISSIONS } from "@/lib/missions";
+import { MISSION_LIST } from "@/lib/missions";
 import type { AgentModel } from "@/lib/models";
 import { sessionLink } from "@/lib/sessionLink";
 import { KeyHint } from "../terminal/KeyHint";
@@ -247,7 +247,7 @@ export function Landing({
       {/* Temporary until the landing is rebuilt for the missions (D-100): one line linking each mission (D-098). */}
       <nav className={styles.missionsPreview} aria-label="Missions (preview)" data-testid="missions-preview">
         <span className={styles.dim}>Missions (preview)</span>
-        {MISSIONS.map((m) => (
+        {MISSION_LIST.map((m) => (
           <a key={m.id} className={styles.link} href={`/mission/${m.id}`}>
             {m.title}
           </a>

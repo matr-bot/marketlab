@@ -348,8 +348,11 @@ Rules:
   value 40, execution 20; the execution mission scores completion 50 and cost 50.
 - MLAB stays an unnamed fictional company (no company name that could be real).
 Shipped (D-098): Fed surprise, Accounting fraud, Miss then a guidance cut, Downgrade then a beat,
-Buy 50,000 quietly. Next: Mission 6 "Alt-data edge" (D-099, `docs/design-v2-spec.md`). Later
-ideas: be the market maker; stop the crash or cause it; skill or luck (multi-seed testing).
+Buy 50,000 quietly. D-099: Mission 6 "Alt-data edge", three authored versions on their own seeds
+(fictional clues that hold the market; right, one misleading, mixed), unlisted in the terminal.
+Alt-data clues are always fictional, authored mission data, never real data, and the brief and
+debrief say they can be wrong. Later ideas: be the market maker; stop the crash or cause it; skill
+or luck (multi-seed testing).
 
 ## Data
 - Historical daily prices for a few tickers (index ETF, NVDA, AAPL, etc.) bundled as static

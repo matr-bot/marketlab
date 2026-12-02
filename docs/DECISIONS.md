@@ -2694,3 +2694,93 @@ engine for a number the score does not use. The debrief adds P&L at fair value.
 
 **Docs.** CLAUDE.md's "What this is", product promise, positioning and missions rule now describe
 the event-driven direction (missions are never cut). The README thesis matches.
+
+## D-099 · Mission 6, "Alt-data edge": fictional clues before earnings
+
+**Why.** Event-driven investors use alternative data before earnings, and it can mislead. This mission
+teaches "a signal, not proof". The choice, recorded in `docs/design-v2-spec.md`, was authored
+variants: data only, no engine change.
+
+**Three versions, each with its own seed, so a class shares one.** The missions are `alt-data-1/2/3`,
+on seeds 4108, 4109 and 4110 (4106 and 4107 were taken).
+
+**Timeline.** Each version runs 7 minutes on a calm market: three clues at 0:15, 0:45 and 1:15, and
+one earnings print, EARN, at 2:00.
+
+| Version | Clues (direction) | EARN | Clues |
+| --- | --- | --- | --- |
+| 1 | trucks at customers' factories +8% (↑); implementation-engineer job postings +30% (↑); corporate jet near a large customer's HQ (↑) | $2.00 → $2.10, +5.0% | all right |
+| 2 | trucks +8% (↑); component costs +15% per unit (↓); subscription renewals −3% (↓) | $2.00 → $1.92, −4.0%: margins fall | trucks mislead |
+| 3 | trucks +8% (↑); portal web traffic −6% (↓); app logins +10% (↑) | $2.00 → $2.01, +0.5%: in line | none carried through |
+
+- Version 3's first draft had a jet near a competitor's HQ (takeover talk). It was replaced: that is
+  a deal signal, not an earnings signal, so judging it by the print's direction would be unfair.
+- "Trucks at MLAB customers' factories" replaced "parking-lot counts": MLAB is industrial software,
+  so its customers' factory activity is the natural proxy.
+
+**Data only, no engine logic.**
+- The three scenarios in `scenarios.ts` are plain data, with one EARN shock each.
+- The clues are mission data in `missions.ts`. The engine never sees them, and they move nothing.
+- A new optional `listed: false` on `Scenario` (`LISTED_SCENARIOS`) keeps the versions out of the
+  terminal's launcher, NEWS picker, HELP and `SCN` lists, so a version cannot be read off a menu.
+  `?scn=` and "Replay in the Pro terminal" still open them.
+- Existing scenarios and the determinism pins are unchanged. No Stryker run (no engine logic).
+- The versions run 7 minutes like the fraud mission, not 5. After version 2's miss the book is
+  one-sided for about 6 seconds on every seed tried (a liquidity vacuum, as after fraud); over 5
+  minutes that was 2% of ticks, the scenario test's limit.
+- An in-line print (+0.5%) is exempt from the scenario test that a headline moves the price more
+  than 1% within a minute; not moving much is the point.
+
+**Right and wrong are computed, never typed.**
+- The print's direction comes from the scenario's own shock: up at +1% or more, down at −1% or
+  less, otherwise flat (`printDirection`).
+- A clue is right if it pointed that way (`clueRight`).
+- The tests require that version 1 has all three clues right, version 2 has exactly one wrong (the
+  trucks), and version 3 has none right, with clues pointing both ways.
+- EARN's evidence ("Consensus quarterly EPS: $2.00. Reported: $X.") gives the shock to within
+  0.0001.
+
+**The mission.**
+- Each clue holds the market like a headline: the stops are the clues and the headlines in time
+  order (`stops()`), using the same `holdAt`.
+- The student answers **Trust it** or **Ignore it** (`ClueDialog`), and the clue then shows in the
+  feed as "Alt data · …".
+- The brief, each clue and the debrief say that the clues are fictional and can be wrong.
+- The landing's temporary line, and "Next mission", list Alt-data edge once (`MISSION_LIST`), by its
+  first version.
+
+**Score** (`scoreSignalMission`, unit-tested):
+
+| Part | Points | How it is scored |
+| --- | --- | --- |
+| Clue calls | 20 | The share of correct calls: trusting a right clue or ignoring a misleading one. No call is a miss. |
+| Positioning | 30 | Versions 1–2: by result. Version 3: by restraint. Details below. |
+| Valuation | 30 | The EARN estimate, as in the other missions. |
+| Execution | 20 | Slippage, as in the other missions. |
+
+- *Positioning by result (versions 1–2).* Uses the position held when the market stopped before the
+  print, and the P&L from the last price then to fair value just after the print, in bps of the
+  position's value. Full marks at +150 bps, scaled linearly by size up to 1,000 shares: a one-share
+  bet earns 0.03 points, never full marks.
+- *Positioning by restraint (version 3).* Full marks within ±1,000 shares, falling to zero at
+  10,000. Betting big on mixed signals is the mistake.
+
+**Debrief.**
+- A clue check table: each clue, the way it pointed, whether it was right or misleading, the
+  student's call, and ✓ or ✗.
+- The fictional disclaimer.
+- The reveal chart with ALT 1–3 markers.
+- A lesson per version. Version 3's is "None of the signals carried through to earnings."
+
+**Tests.**
+- `missions.test.ts`: seeds, timing, stops, disclaimers, the right/wrong pattern per version, exact
+  evidence, the once-per-title list.
+- `missionScore.test.ts`: positioning by size and result, restraint, clue calls, nothing scored
+  before the print.
+- `scenarios.test.ts`: the new ids, and the listed set.
+- E2E, version 2:
+  - held at each clue with the clock still and Send disabled;
+  - the clue lines in the feed;
+  - a position before the print, then the EARN estimate;
+  - the debrief marks the trucks clue "Misleading" and scores "1 of 3 calls right";
+  - the versions are absent from the NEWS picker, and `?scn=alt-data-2` still opens.

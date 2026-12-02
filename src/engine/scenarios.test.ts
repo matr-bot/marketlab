@@ -133,7 +133,7 @@ describe("each scenario plays out as its brief says", () => {
       expect(fingerprint({ fills: a.engine.fills, bids: a.engine.book.depth("buy") })).toBe(fingerprint({ fills: b.engine.fills, bids: b.engine.book.depth("buy") }));
       expect(a.shocks.map((x) => x.label)).toEqual(s.shocks.filter((x) => x.atSec <= 90).map((x) => x.code));
     }
-  });
+  }, 30_000); // every scenario's market built twice and run 900 ticks: well over 5 s on CI runners (D-099 added three)
 
   it("negative headlines pull the price down by more than 1% within a minute, positive ones push it up", () => {
     for (const s of SCENARIOS.filter((x) => x.id !== "macro-day" && x.id !== "demo")) {

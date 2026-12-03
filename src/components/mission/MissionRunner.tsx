@@ -58,7 +58,7 @@ export function MissionRunner({ missionId }: { missionId: string }) {
   const endAt = MISSION_START_MS + scenario.durationSec * 1_000;
   const holdAt = next !== null ? MISSION_START_MS + next.atSec * 1_000 : endAt;
 
-  const { status, restart, sendOrder, sendCancel, requestWho } = useMarket(run, { speed, paused: userPaused || finished, holdAt }, handlers);
+  const { status, sendOrder, sendCancel, requestWho } = useMarket(run, { speed, paused: userPaused || finished, holdAt }, handlers);
   const market = status.kind === "live" ? status.market : null;
   const awaiting: Stop | null = market !== null && next !== null && market.frame.time >= holdAt ? next : null;
   const timeUp = market !== null && market.frame.time >= endAt;
@@ -87,10 +87,12 @@ export function MissionRunner({ missionId }: { missionId: string }) {
     const { name, detail } = describeFailure(status.failure, status.message);
     return (
       <Shell mission={mission}>
-        <div className={styles.opening} role="alert">
+        <div className={styles.opening} role="alert" data-testid="mission-error">
           <p>{name}</p>
           <p className={styles.dim}>{detail}</p>
-          <button type="button" className={styles.action} onClick={restart} autoFocus>
+          {/* The same full reset as "Run it again": a fresh market with no estimates or clue calls from the
+              run that crashed (a new run id starts a new worker). */}
+          <button type="button" className={styles.action} onClick={retry} autoFocus data-testid="mission-restart">
             Restart
           </button>
         </div>
@@ -129,7 +131,6 @@ export function MissionRunner({ missionId }: { missionId: string }) {
       speed={speed}
       userPaused={userPaused}
       notice={notice}
-      proLink={proLink}
       setSpeed={setSpeed}
       setUserPaused={setUserPaused}
       setFinished={setFinished}

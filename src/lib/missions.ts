@@ -8,7 +8,7 @@ import { normalizeMinus } from "@/lib/format";
 // scored. Every headline's evidence is written so careful arithmetic gives exactly the fair-value change
 // the engine applies (`missions.test.ts`): the answer is the scenario's own shock, never a second number.
 
-/** The one company in MarketLab: fictional, like its ticker (D-041). It is deliberately not given a name. */
+/** The one company in MarketLab: fictional, like its ticker. It is deliberately not given a name. */
 export const COMPANY = {
   ticker: "MLAB",
   description: "A fictional mid-cap industrial software company. Steady earnings, widely held by funds, trading at about 23 times expected earnings.",
@@ -25,7 +25,7 @@ export interface MissionEvidence {
 }
 
 /**
- * An alternative-data clue (D-099): fictional, authored for the mission, never real data. It moves
+ * An alternative-data clue: fictional, authored for the mission, never real data. It moves
  * nothing in the market; the page holds the market at its time and asks the student whether to trust it.
  */
 export interface Clue {
@@ -38,7 +38,7 @@ export interface Clue {
   readonly points: "up" | "down";
 }
 
-/** event: value each headline. execution: work a large order. signal: alt-data clues, then an earnings print (D-099). */
+/** event: value each headline. execution: work a large order. signal: alt-data clues, then an earnings print. */
 export type MissionKind = "event" | "execution" | "signal";
 
 export interface Mission {
@@ -138,7 +138,7 @@ export const MISSIONS: readonly Mission[] = [
   ...altDataVersions(),
 ];
 
-/** Mission 6, "Alt-data edge" (D-099): three authored versions, each on its own seed, so a class shares one. */
+/** Mission 6, "Alt-data edge": three authored versions, each on its own seed, so a class shares one. */
 function altDataVersions(): Mission[] {
   const trucks: Omit<Clue, "atSec"> = { source: "Satellite data", text: "Satellite counts of trucks at MLAB customers' factories up 8% vs last quarter.", points: "up" };
   const shared = {
@@ -195,7 +195,7 @@ function altDataVersions(): Mission[] {
 
 const BY_ID: ReadonlyMap<string, Mission> = new Map(MISSIONS.map((m) => [m.id, m]));
 
-/** One entry per mission title: a mission with several versions is listed once, by its first version (D-099). */
+/** One entry per mission title: a mission with several versions is listed once, by its first version. */
 export const MISSION_LIST: readonly Mission[] = MISSIONS.filter((m, i) => MISSIONS.findIndex((x) => x.title === m.title) === i);
 
 /** The mission after this one in the list, skipping other versions of the same mission (wraps around). */
@@ -234,7 +234,7 @@ export interface ScheduledHeadline {
 
 /**
  * The mission's headlines, in order, from the scenario's calendar (never from the frames). The page holds
- * the market before each one lands (D-098), so its text has to come from here: the headline is not in
+ * the market before each one lands, so its text has to come from here: the headline is not in
  * any frame yet when the student is asked to value it.
  */
 export function schedule(m: Mission): readonly ScheduledHeadline[] {
@@ -251,7 +251,7 @@ export function stops(m: Mission): readonly Stop[] {
   return [...clues, ...headlines].sort((a, b) => a.atSec - b.atSec || (a.kind === "clue" ? -1 : 1));
 }
 
-/** A move of fair value at least this large (either way) counts as up or down; smaller is in line (D-099). */
+/** A move of fair value at least this large (either way) counts as up or down; smaller is in line. */
 export const DIRECTION_THRESHOLD = 0.01;
 
 /** Which way an earnings print went: from the scenario's own shock, never typed by hand. */
@@ -269,7 +269,7 @@ export function clueRight(m: Mission, clue: Clue): boolean {
 /**
  * A desk-chat line with fair value taken out, for the live mission feed. Fair value is the answer to
  * the student's valuation and the target of their trading, so it stays hidden until the debrief. (The
- * terminal's narrator states it, D-055: the terminal is a lab, not a test.) `missions.test.ts` runs every
+ * terminal's narrator states it, the terminal is a lab, not a test.) `missions.test.ts` runs every
  * mission's market and checks that no line it would show still states fair value.
  */
 export function hideFairValue(text: string): string {
@@ -281,7 +281,7 @@ export function hideFairValue(text: string): string {
 }
 
 /**
- * One line of the live mission feed (D-098). A headline reads as the news itself (`FRAUD · CEO arrested
+ * One line of the live mission feed. A headline reads as the news itself (`FRAUD · CEO arrested
  * for accounting fraud`); every other narrator line loses any fair-value figure.
  */
 export function missionFeedLine(c: { readonly kind: string; readonly text: string; readonly time: number }, headlines: readonly { readonly code: string; readonly headline: string; readonly time: number }[]): string {

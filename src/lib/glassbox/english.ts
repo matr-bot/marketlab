@@ -1,7 +1,7 @@
 import { entrySide, measuresDrop, type EntryRule, type StrategySpec } from "@/engine/strategy";
 import { formatQty } from "@/lib/format";
 
-// The rules in plain English (D-064, D-065). One description, used by the STRAT preview and the glass
+// The rules in plain English (D-064). One description, used by the STRAT preview and the glass
 // box, generated from the spec the engine runs, so the words always say what the code does.
 
 export const RULE_LABELS: Record<EntryRule, string> = {

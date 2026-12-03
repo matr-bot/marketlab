@@ -13,7 +13,7 @@ export interface LimitOrderInput {
   qty: number;
 }
 
-/** Trades immediately at the best available prices. Any unfilled part is cancelled (D-007). */
+/** Trades immediately at the best available prices. Any unfilled part is cancelled. */
 export interface MarketOrderInput {
   type: "market";
   ownerId: string;
@@ -25,7 +25,7 @@ export interface MarketOrderInput {
 export type OrderInput = LimitOrderInput | MarketOrderInput;
 
 /**
- * The market as the order found it when it arrived (D-010). Slippage is measured from here.
+ * The market as the order found it when it arrived. Slippage is measured from here.
  * A missing side is recorded as null, and anything that depends on it is null too.
  */
 export interface ArrivalQuote {
@@ -71,16 +71,16 @@ export interface Fill {
 export type SubmitResult =
   | {
       readonly ok: true;
-      /** Assigned by the engine: `<ticker>-<n>`, n = 1, 2, 3, … never reused (D-014). */
+      /** Assigned by the engine: `<ticker>-<n>`, n = 1, 2, 3, … never reused. */
       readonly orderId: OrderId;
       readonly arrival: ArrivalQuote;
       /** Fills caused by this order, in execution order. */
       readonly fills: Fill[];
       /** What is left resting in the book (limit orders only), or null. */
       readonly resting: RestingOrder | null;
-      /** Quantity cancelled instead of filled or rested (a market order's unfilled part, D-007). */
+      /** Quantity cancelled instead of filled or rested (a market order's unfilled part). */
       readonly cancelledQty: number;
-      /** The submitter's own resting orders cancelled to prevent a self-trade (D-008). */
+      /** The submitter's own resting orders cancelled to prevent a self-trade. */
       readonly selfTradeCancelled: RestingOrder[];
     }
   | Rejection;
@@ -88,7 +88,7 @@ export type SubmitResult =
 /**
  * Read-only view of one market's book: query functions only. It is a separate frozen object,
  * not the OrderBook itself, so no cast can reach add/cancel/reduce. All writes go through the
- * engine, which keeps arrival quotes and the fill log in sync (D-013).
+ * engine, which keeps arrival quotes and the fill log in sync.
  */
 export interface BookView {
   readonly ticker: string;
@@ -209,7 +209,7 @@ export class MatchingEngine {
       if (!maker) break;
       if (isLimit && !crosses(side, order.price, maker.price)) break;
       if (maker.ownerId === ownerId) {
-        // Self-trade prevention (D-008): the resting order is the stale one, so cancel it.
+        // Self-trade prevention: the resting order is the stale one, so cancel it.
         this.cancel(maker.id);
         selfTradeCancelled.push(maker);
         continue;

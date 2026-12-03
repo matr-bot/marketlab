@@ -70,7 +70,7 @@ export interface FrameReleaseReaction {
   readonly overshoot: boolean;
 }
 
-/** A headline's first-minute P&L by agent type in cents (D-047). Sent once, when the minute is over. */
+/** A headline's first-minute P&L by agent type in cents. Sent once, when the minute is over. */
 export interface FrameImpact {
   readonly seq: number;
   readonly pnlByType: Readonly<Partial<Record<AgentType, number>>>;
@@ -93,7 +93,7 @@ function cappedFields(raw: ShockParams, applied: ShockParams): string[] {
 }
 
 /** The student's execution report: the most recent orders and the totals over all of them. Sent only when it changed. */
-/** An EXR row: the order's report, and whether the student sent it by hand or their strategy did (D-062). */
+/** An EXR row: the order's report, and whether the student sent it by hand or their strategy did. */
 export type FrameOrderReport = OrderReport & { readonly source: "manual" | "strategy" };
 
 export interface FrameExecution {
@@ -102,7 +102,7 @@ export interface FrameExecution {
   readonly totals: ExecutionTotals;
 }
 
-/** The student's strategy in a frame (D-062, D-063). */
+/** The student's strategy in a frame. */
 export interface FrameStrategy {
   /** Sim ms it started: identifies the run (a new strategy starts a new list of decisions). */
   readonly startedAt: number;
@@ -145,7 +145,7 @@ export interface Frame {
   readonly agents: number;
   readonly last: Cents | null;
   /**
-   * Fair value now, in unrounded cents: what value traders believe the stock is worth (D-098). The
+   * Fair value now, in unrounded cents: what value traders believe the stock is worth. The
    * terminal states it in the narrator's lines; a mission hides it while the student trades and draws
    * it beside the price in the debrief.
    */
@@ -164,15 +164,15 @@ export interface Frame {
   readonly candleMs: number;
   /** Candles created or changed since the last frame, oldest first. */
   readonly candles: readonly Candle[];
-  /** Headlines applied since the last frame (each is sent exactly once; D-051). */
+  /** Headlines applied since the last frame (each is sent exactly once). */
   readonly headlines: readonly FrameHeadline[];
   /** Finalized 30 s release reactions, each sent once. */
   readonly releaseReactions: readonly FrameReleaseReaction[];
   /** First-minute P&L records finalized since the last frame (each sent exactly once). */
   readonly impacts: readonly FrameImpact[];
-  /** Desk-chat messages posted since the last frame (each sent exactly once; D-055). */
+  /** Desk-chat messages posted since the last frame (each sent exactly once). */
   readonly chat: readonly ChatMessage[];
-  /** Who moved the price over the last 60 s of sim time (D-054). */
+  /** Who moved the price over the last 60 s of sim time. */
   readonly who: Attribution;
   /** The student's position, cash, P&L and open orders right now. */
   readonly desk: Desk;
@@ -189,7 +189,7 @@ export const WHO_WINDOW_MS = 60_000;
 export const WHO_BUFFER_MS = 600_000;
 
 export interface FeedOptions {
-  /** Candle length in sim ms (default 10 s, D-038). */
+  /** Candle length in sim ms (default 10 s). */
   readonly candleMs?: number;
   /** Book levels per side in each frame (default 40: enough to fill a tall BOOK panel). */
   readonly depthLevels?: number;
@@ -257,12 +257,12 @@ export class MarketFeed {
   /**
    * Queue the offline preset `code` (FED, CEO, BEAT, DOWNGRADE) for the start of the next tick.
    * Refused, with nothing applied, for an unknown code or under 3 s of sim time after the last
-   * headline (D-051).
+   * headline.
    */
   applyPreset(code: string): PresetResult {
     const preset = presetByCode(code);
     if (preset === undefined) return { ok: false, message: `Unknown headline code "${code.slice(0, 20)}".` };
-    // A preset that is a release (FED is RATES +0.75 vs +0.25) is marked with its indicator, as the desk line names it (D-093).
+    // A preset that is a release (FED is RATES +0.75 vs +0.25) is marked with its indicator, as the desk line names it.
     const label = preset.release?.indicator ?? preset.code;
     const r = this.sim.applyShock(preset.shock, label, preset.release === undefined ? undefined : preset.headline, preset.release);
     return r.ok ? { ok: true, code: label, headline: preset.headline } : { ok: false, message: r.message };
@@ -278,8 +278,8 @@ export class MarketFeed {
 
   /**
    * Queue a headline with explicit params (an AI interpretation or an edited one) for the next tick.
-   * Same 3 s spacing as presets (D-051); the label is for display, the params are what the market
-   * gets and what a replay records (D-052).
+   * Same 3 s spacing as presets; the label is for display, the params are what the market
+   * gets and what a replay records.
    */
   applyParams(shock: ShockParams, label: string): PresetResult {
     const r = this.sim.applyShock(shock, label.slice(0, 120));
@@ -317,7 +317,7 @@ export class MarketFeed {
     return this.sim.cancelUserOrders();
   }
 
-  /** Queue the student's strategy to start at the next tick (D-062). */
+  /** Queue the student's strategy to start at the next tick. */
   startStrategy(spec: StrategySpec): UserQueueResult {
     return this.sim.startStrategy(spec);
   }
@@ -327,7 +327,7 @@ export class MarketFeed {
     return this.sim.stopStrategy();
   }
 
-  /** What the strategy's rules read and its equity, as recorded: the glass box's Python input (D-065). Null before a strategy has seen a mid. */
+  /** What the strategy's rules read and its equity, as recorded: the glass box's Python input. Null before a strategy has seen a mid. */
   runData(): { start_ms: number; mids: [number, number][]; equity: number[]; capital: number } | null {
     const runner = this.sim.strategy;
     if (runner === null || runner.capital === null) return null;
@@ -337,7 +337,7 @@ export class MarketFeed {
   /**
    * Run `ticks` ticks of the simulation, with the narrator watching each, and take in their fills.
    *
-   * `holdAt` (sim ms, D-098): checked before every tick, never run a tick that starts at or after it. A
+   * `holdAt` (sim ms): checked before every tick, never run a tick that starts at or after it. A
    * scheduled headline is applied at the start of the first tick at or after its time, before any agent
    * acts, so holding at a headline's time stops the market one tick before it: nobody has seen the news
    * and nothing has traded on it. Ticks not run are dropped, as when paused (the real clock decides only
@@ -354,7 +354,7 @@ export class MarketFeed {
     this.ingest();
   }
 
-  /** Who moved the price in [from, to), from the last WHO_BUFFER_MS of fills (D-054). */
+  /** Who moved the price in [from, to), from the last WHO_BUFFER_MS of fills. */
   attribute(from: number, to: number): Attribution {
     return attribute(this.window(from), from, to);
   }
@@ -407,7 +407,7 @@ export class MarketFeed {
     return frame;
   }
 
-  /** Headlines with seq ≥ the next one to send; at most one per frame in practice (D-051). */
+  /** Headlines with seq ≥ the next one to send; at most one per frame in practice. */
   private newHeadlines(): FrameHeadline[] {
     const out = this.sim.shocks
       .filter((s) => s.seq >= this.nextHeadline)
@@ -534,7 +534,7 @@ export class MarketFeed {
 }
 
 /**
- * Turns real elapsed time into a whole number of 100 ms ticks (D-039). The real clock only decides
+ * Turns real elapsed time into a whole number of 100 ms ticks. The real clock only decides
  * HOW MANY ticks run, never what happens in them: the market is the same for any frame timing.
  * A long gap (a hidden tab) is not caught up: at most `maxTicksPerCall` run and the rest is dropped,
  * so the page never freezes simulating a backlog.

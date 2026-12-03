@@ -135,7 +135,7 @@
   margin-top: 32px;
 }
 
-/* The page's one primary action: ink on paper, never amber (D-094). */
+/* The page's one primary action: ink on paper, never amber. */
 .primary {
   display: inline-flex;
   align-items: center;
@@ -238,7 +238,7 @@
   color: var(--label);
 }
 
-/* The notes on Figure 1 (D-106): one line each, numbered like the boxes on the chart. A note's line keeps
+/* The notes on Figure 1: one line each, numbered like the boxes on the chart. A note's line keeps
    its place before its marker is drawn, so the page never shifts as the replay loops. */
 .notes {
   list-style: none;

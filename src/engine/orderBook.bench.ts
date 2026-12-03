@@ -79,7 +79,7 @@ function replay(ops: Op[]) {
 
 /**
  * Order flow through the matching engine: 55% passive limits, 15% aggressive limits that trade,
- * 10% market orders, 20% cancels. Ids are assigned by the engine (D-014), so a cancel names the
+ * 10% market orders, 20% cancels. Ids are assigned by the engine, so a cancel names the
  * k-th accepted order, chosen in advance; some of those have already filled, as with real agents.
  */
 type EngineOp = OrderInput | { type: "cancel"; pick: number };

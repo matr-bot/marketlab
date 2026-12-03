@@ -12,15 +12,15 @@ import { useMarket } from "../terminal/useMarket";
 import { WhoPanel } from "../terminal/WhoPanel";
 import styles from "./landing.module.css";
 
-/** The run replayed (D-084, D-100): the rate shock, the Intro mission, so the fair value its log states spoils little. */
+/** The run replayed (D-084): the rate shock, the Intro mission, so the fair value its log states spoils little. */
 const SCENARIO = scenarioById("rate-shock")!;
-/** The figure's number on the page: a label, not a stat (D-085). */
+/** The figure's number on the page: a label, not a stat. */
 const FIGURE_NO = 1;
 /** Sim time after the open when the loop starts again: 30 s calm, the hike, 60 s of crash and recovery. */
 const LOOP_MS = 90_000;
 /** 4× real time: a loop of about 22 s. */
 const SPEED = 4;
-/** Real ms the last frame, with all three notes, stays on screen before the loop starts again (D-106). */
+/** Real ms the last frame, with all three notes, stays on screen before the loop starts again. */
 export const HOLD_MS = 8_000;
 /** Desk lines in the log. */
 const LOG_LINES = 5;
@@ -30,7 +30,7 @@ const noop = () => undefined;
 const HANDLERS = { onShockResult: noop, onOrderResult: noop, onWho: noop, onRunData: noop };
 
 /**
- * Figure 1 (D-100): the dark replay set on the paper page like a figure in a newspaper. A looping replay
+ * Figure 1: the dark replay set on the paper page like a figure in a newspaper. A looping replay
  * of the rate shock from the real engine in a worker: the price against fair value (the product's idea in
  * one picture: the news moves value by a known amount, the crowd moves the price further), who traded, and
  * the desk's own lines. Same seed and no inputs, so every loop is the same market; a new loop is a RERUN.
@@ -49,7 +49,7 @@ export function Figure({ seed }: { seed: number }) {
     return () => window.clearTimeout(t);
   }, [done]);
   const log = market === null ? [] : market.chat.filter((c) => c.time >= market.startTime).slice(-LOG_LINES).reverse();
-  // What a mission teaches, numbered on the replay itself (D-106): placed from this run's frames, each note
+  // What a mission teaches, numbered on the replay itself: placed from this run's frames, each note
   // only once its moment has happened.
   const notes = market === null ? [] : figureNotes(market.candles, market.frame.candleMs, market.headlines.filter((h) => h.time >= market.startTime), market.fair, market.frame.time);
 

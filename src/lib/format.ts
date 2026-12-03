@@ -3,7 +3,7 @@
 // display ratio, never money.
 
 //
-// One minus sign (D-104): negative numbers use the true minus (−), from src/engine/text.ts, which the
+// One minus sign: negative numbers use the true minus (−), from src/engine/text.ts, which the
 // engine's own sentences use too. Typed numbers go through `normalizeMinus` before parsing, so "−6" and
 // "-6" read the same; text for a spreadsheet goes through `ascii`.
 
@@ -59,7 +59,7 @@ export function formatMidX2(x2: number): string {
   return x2 % 2 === 0 ? formatPrice(x2 / 2) : `${formatPrice((x2 - 1) / 2)}5`;
 }
 
-/** A candle interval for labels, units lowercase (D-096): 10_000 → "10s", 60_000 → "1m", 90_000 → "90s". */
+/** A candle interval for labels, units lowercase: 10_000 → "10s", 60_000 → "1m", 90_000 → "90s". */
 export function formatInterval(ms: number): string {
   return ms % 60_000 === 0 ? `${ms / 60_000}m` : `${ms / 1000}s`;
 }
@@ -70,7 +70,7 @@ export function formatQty(qty: number): string {
 }
 
 /**
- * A large count, compact for the status bar (D-073): exact below 10,000, then thousands with one
+ * A large count, compact for the status bar: exact below 10,000, then thousands with one
  * decimal, then millions with two: 9,999 → "9,999", 221,500 → "221.5K", 1,204,300 → "1.20M". The
  * exact figure goes in the tooltip.
  */

@@ -31,7 +31,7 @@ export function priceRange(visible: readonly Candle[], last: number | null, zoom
   return { lo: lo - pad, hi: hi + pad };
 }
 
-/** The axis step in cents: the round step giving at most `maxTicks` labels (D-079: about 12). */
+/** The axis step in cents: the round step giving at most `maxTicks` labels (about 12). */
 export function axisStep(lo: number, hi: number, maxTicks = 12): number {
   return STEPS.find((s) => (hi - lo) / s <= maxTicks) ?? STEPS[STEPS.length - 1];
 }

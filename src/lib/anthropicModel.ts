@@ -8,13 +8,13 @@ import { ModelOutput, StrategyModelOutput } from "./schemas";
 // never by a client component). Claude Haiku 5.5 with structured outputs at low effort; it takes
 // no temperature (only 1 or omitted is accepted), so consistency comes from the fixed prompt, low
 // effort, structured outputs and the cache (D-052). 6 s timeout, no retries: a slow answer falls
-// back offline instead of stalling the demo. Headlines and strategies (D-064) share all of this.
+// back offline instead of stalling the demo. Headlines and strategies share all of this.
 
 export const TIMEOUT_MS = 6_000;
 
 /** One structured-output call: the user's text goes inside `<tag>` tags (angle brackets removed) as data. */
 /**
- * One log line per model call (D-092): token counts and why it stopped, to size max_tokens from real
+ * One log line per model call: token counts and why it stopped, to size max_tokens from real
  * use. Never the user's text, the model's answer or the key.
  */
 export function usageLine(tag: string, usage: { input_tokens: number; output_tokens: number }, stopReason: string | null): string {

@@ -1,10 +1,10 @@
 /**
- * The design tokens (D-068, design v2 from D-094). Every color, font and type size in the app comes from
+ * The design tokens (D-068). Every color, font and type size in the app comes from
  * this file: `layout.tsx` turns it into CSS custom properties on <html> (`cssVariables`), CSS modules
  * use only `var(--…)`, and the canvas chart and the flash hook import the values. `tokens.test.ts`
  * fails on a color literal, a font family or a font size written anywhere else.
  *
- * Two surfaces share one system: the terminal (dark, warm grays, D-094) and the landing page (paper and
+ * Two surfaces share one system: the terminal (dark, warm grays) and the landing page (paper and
  * ink, the `paper…` / `ink…` tokens). Spacing is a 4px scale and every radius is 0 (`geometry.test.ts`).
  *
  * Rules:
@@ -13,9 +13,9 @@
  * - `accent` (amber): ONLY the ticket's SEND button and the active panel's marker. `tokens.test.ts`
  *   pins the selectors allowed to use it. The landing page has no accent: its primary action is ink.
  * - `alert`: the PAUSED badge. Deliberately not `down`, so it never reads as a falling price.
- * - `fair` (D-098): fair value in a mission's debrief, its line and its legend only. The one cool color,
+ * - `fair`: fair value in a mission's debrief, its line and its legend only. The one cool color,
  *   so it never reads as up, down or the accent.
- * - `estimate` (D-101): the student's own value on a mission chart, its line, tag and legend only.
+ * - `estimate`: the student's own value on a mission chart, its line, tag and legend only.
  */
 export const TOKENS = {
   /** The gutter between panels, and the page behind them. */
@@ -42,10 +42,10 @@ export const TOKENS = {
   alertFg: "#FFFFFF",
   /** Chart gridlines. */
   grid: "#24211E",
-  /** The tick flash (D-078): the background behind a price or a book level that just moved up or down. */
+  /** The tick flash: the background behind a price or a book level that just moved up or down. */
   upFlash: "rgba(79, 163, 111, 0.45)",
   downFlash: "rgba(210, 96, 90, 0.45)",
-  /** The BOOK level flash: a 25% tint, not a solid row (D-089). */
+  /** The BOOK level flash: a 25% tint, not a solid row. */
   upFlashSoft: "rgba(79, 163, 111, 0.25)",
   downFlashSoft: "rgba(210, 96, 90, 0.25)",
   /** Horizontal percentage bars (WHO). */
@@ -53,7 +53,7 @@ export const TOKENS = {
   selection: "#3A3733",
   /** Behind a dialog. */
   scrim: "rgba(8, 7, 6, 0.75)",
-  /** The landing page (D-094): warm paper, ink text, rules, and price direction readable on paper. */
+  /** The landing page: warm paper, ink text, rules, and price direction readable on paper. */
   paper: "#F4F0E8",
   ink: "#1C1A17",
   /** Secondary ink: captions, labels, the footer (6.1:1 on paper). */
@@ -61,16 +61,16 @@ export const TOKENS = {
   rule: "#D8D2C6",
   paperUp: "#2E7D4F",
   paperDown: "#B23A32",
-  /** Fair value in the mission debrief (D-098). */
+  /** Fair value in the mission debrief. */
   fair: "#7FA7E8",
-  /** The student's own value on a mission chart (D-101): muted, and unlike price (white), fair value (blue), up, down or the accent. */
+  /** The student's own value on a mission chart: muted, and unlike price (white), fair value (blue), up, down or the accent. */
   estimate: "#B48EAD",
 } as const;
 
 export type Token = keyof typeof TOKENS;
 
 /**
- * The type scale (D-070, D-094): few sizes, big jumps. Terminal: labels 11, data 13, the last price 22.
+ * The type scale: few sizes, big jumps. Terminal: labels 11, data 13, the last price 22.
  * Landing: body 15, the standfirst and proof figures 22, the headline 56 (36 at phone width).
  * Emitted as `--fs-label` etc.
  */
@@ -84,7 +84,7 @@ export const TYPE = {
 } as const;
 
 /**
- * One face per job (D-094), from the font files in src/app/fonts via next/font/local (D-105; `layout.tsx`
+ * One face per job, from the font files in src/app/fonts via next/font/local (`layout.tsx`
  * sets the `--font-plex-…` and `--font-newsreader` variables). Display: headlines on the landing page only. Interface: labels and
  * buttons. Data: numbers only, with tabular figures and a slashed zero. Emitted as `--font-display` etc.
  */
@@ -95,7 +95,7 @@ export const FONTS = {
 } as const;
 
 /**
- * Button tiers (D-069). Primary: the accent fill, one per screen (TKT SEND). Secondary: outlined, for
+ * Button tiers. Primary: the accent fill, one per screen (TKT SEND). Secondary: outlined, for
  * every other action that matters (STRAT START, BACKTEST, the launcher's secondary actions). There is
  * no filled white button. `terminal.module.css` `.secondary` implements this exactly; `tokens.test.ts`
  * compares the two.

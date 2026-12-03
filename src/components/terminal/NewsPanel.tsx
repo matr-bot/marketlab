@@ -27,7 +27,7 @@ function latestImpact(headlines: readonly HeadlineState[]): HeadlineState | null
 
 /**
  * NEWS: the scenario and its headlines. Headlines are typed in the command bar, and the AI's
- * parameters are checked and edited in the NEWS strip under it (D-052); this panel is the record.
+ * parameters are checked and edited in the NEWS strip under it; this panel is the record.
  * The brief and task say what the situation is and what to do; the numbers underneath (price since the open, progress on the target, who made and lost money
  * in the minute after each headline) come from the engine, so they are the debrief.
  */

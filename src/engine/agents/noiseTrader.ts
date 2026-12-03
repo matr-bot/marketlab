@@ -4,7 +4,7 @@ import type { Rng } from "../rng";
 import type { Cents, Side } from "../types";
 import { oldestFirst, type Agent, type AgentContext, type AgentSpec } from "./agent";
 
-// Zero-intelligence noise trader (D-024 to D-026). It has no view on value: at each of its
+// Zero-intelligence noise trader (D-024). It has no view on value: at each of its
 // random arrival times it either cancels one of its orders or sends a new one, buy or sell at
 // random, priced near the mid, with a heavy-tailed size. Sources: Gode & Sunder (1993); Smith,
 // Farmer, Gillemot & Krishnamurthy (2003); Farmer, Patelli & Zovko (2005); size tail from
@@ -23,27 +23,27 @@ export interface NoiseTraderParams {
   readonly xMin: number;
   /** Largest limit order (shares). */
   readonly limitSizeCap: number;
-  /** Largest market order (shares). Big sweeps belong to the whale and panic agents (D-025). */
+  /** Largest market order (shares). Big sweeps belong to the whale and panic agents. */
   readonly marketSizeCap: number;
   /** Probability an arrival cancels one of its resting orders (when it has any). */
   readonly pCancel: number;
   /** Most resting orders a trader keeps; at the cap, the oldest is cancelled before placing. */
   readonly maxResting: number;
-  /** Calm volatility (log return per √s); offsets widen by w = min(volWidenCap, max(1, σ/sigma0)) (D-046). */
+  /** Calm volatility (log return per √s); offsets widen by w = min(volWidenCap, max(1, σ/sigma0)). */
   readonly sigma0: number;
   readonly volWidenCap: number;
 }
 
 export const DEFAULT_NOISE_PARAMS: NoiseTraderParams = {
   pMarket: 0.1,
-  // 8¢ and 2¢ until D-046: noise limits then held 83% of the best-price quantity, so market makers
-  // pulling back under stress did not show in the visible spread (D-036).
+  // 8¢ and 2¢ until noise limits then held 83% of the best-price quantity, so market makers
+  // pulling back under stress did not show in the visible spread.
   mu: 12,
   theta: 0.5,
   alpha: 1.5,
   xMin: 100,
   limitSizeCap: 25_000,
-  // Market orders are capped far lower (D-025): in the seed-187 hour, uncapped noise market
+  // Market orders are capped far lower: in the seed-187 hour, uncapped noise market
   // orders caused a single 38¢ sweep; at 2,000 the largest is 10¢ and depth is unchanged.
   marketSizeCap: 2_000,
   pCancel: 0.35,
@@ -90,7 +90,7 @@ export class NoiseTrader implements Agent {
       return;
     }
     const m = referencePrice(ctx);
-    // Real limit-order traders stand further back when the market is volatile (D-046).
+    // Real limit-order traders stand further back when the market is volatile.
     const widen = Math.min(p.volWidenCap, Math.max(1, ctx.volatility.sigma / p.sigma0));
     const delta = p.mu * this.rng.exponential(1) * widen - p.theta;
     const tick: Cents = ctx.book.tickSize;

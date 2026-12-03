@@ -63,7 +63,7 @@ export type InterpretResponse =
   | { readonly ok: true; readonly source: "offline"; readonly headline: string; readonly preset: string | null; readonly scenario: ScenarioParams | null; readonly message: string }
   | { readonly ok: false; readonly message: string };
 
-// ---------- StrategySpec (D-064) ----------
+// ---------- StrategySpec ----------
 
 /** The request body for a strategy: `{"kind": "strategy", "text": "..."}`. */
 export const StrategyRequest = z.object({ kind: z.literal("strategy"), text: z.string().trim().min(1).max(300) });

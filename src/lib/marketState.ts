@@ -18,7 +18,7 @@ export const MAX_HEADLINES = 50;
 export const MAX_CHAT = 50;
 /** Outcomes of the student's orders kept for the ticket's message line. */
 export const MAX_USER_EVENTS = 50;
-/** Fair-value samples kept for the mission debrief: one per sim second, an hour of them (D-098). */
+/** Fair-value samples kept for the mission debrief: one per sim second, an hour of them. */
 export const MAX_FAIR = 3_600;
 const FAIR_EVERY_MS = 1_000;
 
@@ -58,7 +58,7 @@ export interface MarketState {
   readonly strategy: Omit<FrameStrategy, "newDecisions"> | null;
   /** The current strategy run's decisions, oldest first (the last MAX_DECISIONS_KEPT). */
   readonly decisions: readonly StrategyDecision[];
-  /** Fair value, at most one sample per sim second (unrounded cents), oldest first; drawn only in a mission's debrief (D-098). */
+  /** Fair value, at most one sample per sim second (unrounded cents), oldest first; drawn only in a mission's debrief. */
   readonly fair: readonly FairSample[];
 }
 

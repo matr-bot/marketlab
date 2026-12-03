@@ -175,7 +175,7 @@ export function nextUp(x: number): number {
 
 /**
  * Square root. The spec requires Math.sqrt to be correctly rounded (exact), so it is already the
- * same in every browser; this alias just lets engine math read from one module (D-019).
+ * same in every browser; this alias just lets engine math read from one module.
  */
 export function sqrt(x: number): number {
   return Math.sqrt(x);

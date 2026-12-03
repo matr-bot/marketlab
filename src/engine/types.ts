@@ -6,7 +6,7 @@ export type Side = "buy" | "sell";
 export type OrderId = string;
 
 /**
- * Every kind of trader in the market. Stored on every order (D-009) so each fill records the
+ * Every kind of trader in the market. Stored on every order so each fill records the
  * agent type on both sides and "who moved the price?" attribution is exact.
  */
 export const AGENT_TYPES = ["noise", "marketMaker", "momentum", "value", "panic", "whale", "user"] as const;

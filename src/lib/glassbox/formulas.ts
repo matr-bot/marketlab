@@ -25,7 +25,7 @@ export function money(cents: number): string {
 /** A small ratio in scientific notation with 4 significant figures: 0.0000123456 → "1.235e−5". */
 export function sci(x: number): string {
   if (x === 0) return "0";
-  // Display minus on the number and the exponent alike (D-104): −1.235e−5.
+  // Display minus on the number and the exponent alike: −1.235e−5.
   return x.toExponential(3).replace(/e\+?/, "e").replaceAll("-", MINUS);
 }
 

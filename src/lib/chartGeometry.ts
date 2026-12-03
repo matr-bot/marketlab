@@ -1,10 +1,10 @@
 import type { Candle } from "@/engine/feed";
 
-// The mission chart's geometry (D-101, D-102), pure so it is tested: which candles are drawn, the close
+// The mission chart's geometry (D-101), pure so it is tested: which candles are drawn, the close
 // line, each candle's low–high range, and the vertical scale, with a minimum range so a calm market is not
 // drawn as a storm.
 //
-// Time is drawn honestly (D-102). A candle's close is known only at its end, so it is plotted at the
+// Time is drawn honestly. A candle's close is known only at its end, so it is plotted at the
 // candle's end time, and its range is a bar over its own slot. Nothing moves left of a headline marker:
 // when a headline lands inside a slot, the line holds the last close before it flat up to the marker and
 // the slot's bar starts at the marker. A still-open candle is drawn up to `now`, not to its end.

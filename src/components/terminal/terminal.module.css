@@ -6,12 +6,12 @@
   height: 100vh;
   min-height: 560px;
   min-width: 960px;
-  /* The 2px gutter (D-095): the page color between panels is what separates them. */
+  /* The 2px gutter: the page color between panels is what separates them. */
   gap: 2px;
 }
 
 .grid {
-  /* D-074: left ~65% (chart over TAPE | WHO), right ~35% (BOOK, TKT, EXR once there is a fill). */
+  /* left ~65% (chart over TAPE | WHO), right ~35% (BOOK, TKT, EXR once there is a fill). */
   grid-row: 4;
   display: grid;
   grid-template-columns: minmax(0, 65fr) minmax(340px, 35fr);
@@ -29,7 +29,7 @@
 }
 
 .gp {
-  /* At least 60% of the left column, gap included (D-077). */
+  /* At least 60% of the left column, gap included. */
   flex: 62 1 0;
 }
 
@@ -54,7 +54,7 @@
   min-height: 220px;
 }
 
-/* TKT tabs: ORDER | FILLS | OPEN (D-075). */
+/* TKT tabs: ORDER | FILLS | OPEN. */
 .ticketDesk {
   position: absolute;
   inset: 0;
@@ -80,7 +80,7 @@
   min-height: 0;
 }
 
-/* ---------- drawer (D-074) ---------- */
+/* ---------- drawer ---------- */
 .drawer {
   grid-row: 5;
 }
@@ -147,7 +147,7 @@
   background: var(--bg);
 }
 
-/* Compact: DESK alone, full width, five lines (D-077). */
+/* Compact: DESK alone, full width, five lines. */
 .drawerBody.drawerCompact {
   height: 110px;
   grid-template-columns: minmax(0, 1fr);
@@ -196,7 +196,7 @@
   padding: 4px 4px 0;
 }
 
-/* PAUSED: its own alert treatment, never amber and never the price-down red (D-068). */
+/* PAUSED: its own alert treatment, never amber and never the price-down red. */
 .alertTag {
   align-self: center;
   color: var(--alert-fg);
@@ -225,7 +225,7 @@
   margin-left: 8px;
 }
 
-/* Playback: one segmented control at the right of the status strip (D-073). */
+/* Playback: one segmented control at the right of the status strip. */
 .playback {
   display: inline-flex;
   flex-shrink: 0;
@@ -257,7 +257,7 @@
   max-width: 520px;
   margin-top: 4px;
   padding: 8px 8px;
-  /* A floating layer (D-095): one step up in tone, with a hairline edge instead of a shadow. */
+  /* A floating layer: one step up in tone, with a hairline edge instead of a shadow. */
   background: var(--raised);
   border: 1px solid var(--border);
   display: flex;
@@ -291,12 +291,12 @@
   color: var(--label);
 }
 
-/* The big figure: a price prefix every row shares, in gray at the data size (D-078). */
+/* The big figure: a price prefix every row shares, in gray at the data size. */
 .bigFigure {
   color: var(--label);
 }
 
-/* A control's key, inside it in label gray (D-080). On the amber SEND it is the button's own dark text. */
+/* A control's key, inside it in label gray. On the amber SEND it is the button's own dark text. */
 .keyHint {
   margin-left: 8px;
   color: var(--label);
@@ -316,7 +316,7 @@
   text-align: right;
 }
 
-/* Numbers in Plex Mono (D-096): the body is Plex Sans, so every place a figure is drawn names the mono
+/* Numbers in Plex Mono: the body is Plex Sans, so every place a figure is drawn names the mono
    face here. Labels, buttons and panel names stay sans. */
 .num,
 .up,
@@ -405,7 +405,7 @@
   border: none;
   outline: none;
   color: var(--data);
-  /* Commands and headlines as typed: the parser is case-insensitive, so no uppercase transform (D-096). */
+  /* Commands and headlines as typed: the parser is case-insensitive, so no uppercase transform. */
   font: inherit;
   font-family: var(--font-mono);
   caret-color: var(--data);
@@ -502,7 +502,7 @@
   padding: 4px 8px;
 }
 
-/* WHO: a fixed table (D-076). */
+/* WHO: a fixed table. */
 .whoTable td:first-child,
 .whoTable th:first-child {
   text-align: left;
@@ -545,7 +545,7 @@
   font-size: var(--fs-label);
 }
 
-/* FILLS: columns sized to their content, tight padding, so ten Learn-mode columns fit at 1280 (D-076). */
+/* FILLS: columns sized to their content, tight padding, so ten Learn-mode columns fit at 1280. */
 .table.fillsTable {
   table-layout: auto;
 }
@@ -566,7 +566,7 @@
   padding-bottom: 4px;
 }
 
-/* FILLS totals: labels over values, one row (D-076). */
+/* FILLS totals: labels over values, one row. */
 .totals {
   display: flex;
   justify-content: space-between;
@@ -626,7 +626,7 @@
   white-space: nowrap;
 }
 
-/* Hover rows (D-078). */
+/* Hover rows. */
 .table tbody tr:hover td,
 .bookAsks > .bookRow:hover,
 .bookBids > .bookRow:hover {
@@ -753,7 +753,7 @@
   height: 100%;
 }
 
-/* GP overlays (D-079): the OHLCV readout top-left, and a headline's full text on hover. Pointer events
+/* GP overlays: the OHLCV readout top-left, and a headline's full text on hover. Pointer events
    pass through to the chart. */
 .ohlcv {
   position: absolute;
@@ -802,7 +802,7 @@
   padding: 24px;
 }
 
-/* A named failure, its detail, Restart and what Restart does (D-097). */
+/* A named failure, its detail, Restart and what Restart does. */
 .errorBox {
   display: grid;
   justify-items: start;
@@ -863,7 +863,7 @@
   border-color: var(--label);
 }
 
-/* Secondary action: outlined (D-069; the spec is SECONDARY_BUTTON in tokens.ts). */
+/* Secondary action: outlined (the spec is SECONDARY_BUTTON in tokens.ts). */
 .secondary {
   font-size: var(--fs-label);
   background: transparent;
@@ -972,14 +972,14 @@
   margin-left: -1px;
 }
 
-/* A selected segment (MKT / LMT): white on the border gray, never amber (D-068). */
+/* A selected segment (MKT / LMT): white on the border gray, never amber. */
 .segBtn.segOn {
   background: var(--border);
   border-color: var(--label);
   color: var(--data);
 }
 
-/* The selected side of the ticket (D-068). */
+/* The selected side of the ticket. */
 .segBtn.buyOn,
 .segBtn.buyOn:hover {
   background: var(--up);
@@ -1198,7 +1198,7 @@
   white-space: nowrap;
 }
 
-/* The glass box's rule names: labels, so the interface face, not the mono of the commands (D-096). */
+/* The glass box's rule names: labels, so the interface face, not the mono of the commands. */
 .ruleKey {
   width: 230px;
   color: var(--label);
@@ -1210,7 +1210,7 @@
 }
 
 /* EXR: the first two columns are wider (a clock time, a side); the numbers share the rest. */
-/* ---------- STRAT (D-064) ---------- */
+/* ---------- STRAT ---------- */
 .strat {
   position: absolute;
   inset: 0;
@@ -1238,7 +1238,7 @@
 }
 
 .stratSource {
-  /* Wraps: the student's own words are never cut off (D-088). */
+  /* Wraps: the student's own words are never cut off. */
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -1272,7 +1272,7 @@
 
 .stratStats {
   display: grid;
-  /* As many columns as fit, each wide enough for a dollar figure; the rest wrap (D-086). */
+  /* As many columns as fit, each wide enough for a dollar figure; the rest wrap. */
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: 4px 8px;
   margin: 0;
@@ -1293,7 +1293,7 @@
   gap: 8px;
 }
 
-/* ---------- glass box (D-065), inside the STRATEGY workspace (D-086) ---------- */
+/* ---------- glass box, inside the STRATEGY workspace ---------- */
 .glassGrid {
   flex: 1;
   min-height: 0;
@@ -1304,7 +1304,7 @@
   padding: 4px;
 }
 
-/* A glass-box section: a rule above it, not a box around it (D-095). */
+/* A glass-box section: a rule above it, not a box around it. */
 .glassPart {
   border-top: 1px solid var(--border);
   padding: 4px 8px;
@@ -1402,7 +1402,7 @@
   text-overflow: ellipsis;
 }
 
-/* Narrow screens (D-073): the status strip stays one row; the touch sizes give way (BOOK shows them). */
+/* Narrow screens: the status strip stays one row; the touch sizes give way (BOOK shows them). */
 @media (max-width: 1399px) {
   .quoteSize {
     display: none;
@@ -1418,7 +1418,7 @@
 
 }
 
-/* ---------- STRATEGY workspace (D-086) ---------- */
+/* ---------- STRATEGY workspace ---------- */
 .workspaces {
   display: inline-flex;
   flex-shrink: 0;
@@ -1536,7 +1536,7 @@
   height: 220px;
 }
 
-/* The strip also carries the workspace tabs (D-086): below 1760px the playback controls and the tabs
+/* The strip also carries the workspace tabs: below 1760px the playback controls and the tabs
    drop their key hints (HELP lists them) so the strip keeps headroom, paused included, whatever the
    platform's text rendering. */
 @media (max-width: 1759px) {
@@ -1555,7 +1555,7 @@
   }
 }
 
-/* ---------- MenuSelect: a token-styled select (D-088) ---------- */
+/* ---------- MenuSelect: a token-styled select ---------- */
 .menuSelect {
   position: relative;
   display: inline-block;

@@ -7,9 +7,9 @@ import styles from "./Panel.module.css";
 type PanelProps = {
   /** The panel's name, sentence case ("Who traded"), drawn in the header (D-096). */
   name: string;
-  /** Function code, e.g. "GP": a gray mono hint after the name (D-094). */
+  /** Function code, e.g. "GP": a gray mono hint after the name. */
   code: string;
-  /** What the panel is ("Who moved the price"): part of the screen-reader label, drawn after the name in Learn mode only (D-071, D-072). */
+  /** What the panel is ("Who moved the price"): part of the screen-reader label, drawn after the name in Learn mode only. */
   label: string;
   /** Optional right-aligned gray detail in the header, e.g. `MLAB · 10s` or `60s`. */
   meta?: string;

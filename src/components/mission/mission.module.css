@@ -2,7 +2,7 @@
    the type scale 11 / 13 / 15 / 22 (56 for the grade), sharp corners, a 4px grid, tone instead of boxes.
    One amber element: the ticket's Send (`.sendBtn`). Every other action is outlined or a chip. */
 
-/* The top bar, then the content one 2px gutter below it (D-101): no empty strip of page under the bar. */
+/* The top bar, then the content one 2px gutter below it: no empty strip of page under the bar. */
 .page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -116,7 +116,7 @@
 
 /* ---------- buttons ---------- */
 
-/* The outlined action (SECONDARY_BUTTON, D-069): every important action that is not Send. */
+/* The outlined action (SECONDARY_BUTTON): every important action that is not Send. */
 .action {
   display: inline-flex;
   align-items: center;
@@ -249,7 +249,7 @@
   padding-left: 16px;
 }
 
-/* The brief on paper (D-106): reading, not trading, so it wears the landing page's paper and ink. The
+/* The brief on paper: reading, not trading, so it wears the landing page's paper and ink. The
    terminal tokens are re-pointed for this subtree only; the page turns dark when the market opens. Its one
    action is ink, as on the landing page: no amber on paper. */
 .paper {
@@ -310,7 +310,7 @@
 }
 
 /* minmax(0, 1fr): a column never grows to its content's width, so the chart cannot push the page past a
-   phone's screen (D-104). */
+   phone's screen. */
 .main,
 .side {
   display: grid;
@@ -402,7 +402,7 @@
   font-size: var(--fs-label);
 }
 
-/* Figure 1's numbered notes (D-106): a boxed digit on the panel color, a hairline to its point. */
+/* Figure 1's numbered notes: a boxed digit on the panel color, a hairline to its point. */
 .chartNoteBox {
   fill: var(--panel-bg);
   stroke: var(--data);
@@ -434,19 +434,19 @@
   stroke-width: 1.5;
 }
 
-/* Fair value's tag at the right edge, like the price's and the student's (D-102). */
+/* Fair value's tag at the right edge, like the price's and the student's. */
 .chartFairBox {
   fill: var(--fair);
 }
 
-/* Each candle's low–high range, one faint bar per candle behind the close line (D-101, D-102): an overshoot
+/* Each candle's low–high range, one faint bar per candle behind the close line: an overshoot
    inside a candle stays visible, and no bar reaches left of a headline. */
 .chartRange {
   fill: var(--border);
 }
 
-/* The student's value: a solid level in its own muted color, labelled by a tag at the right edge (D-101).
-   Only the terminal's last-price line and crosshair are dashed (D-079). */
+/* The student's value: a solid level in its own muted color, labelled by a tag at the right edge.
+   Only the terminal's last-price line and crosshair are dashed. */
 .chartEstimate {
   stroke: var(--estimate);
   stroke-width: 1;

@@ -130,7 +130,7 @@ export class Narrator {
 
   private post(now: number): void {
     if (this.queue.length === 0) return;
-    // A headline posts at once (headlines are already 3 s apart, D-051); everything else is paced.
+    // A headline posts at once (headlines are already 3 s apart); everything else is paced.
     const headlineWaiting = this.queue.some((m) => m.kind === "headline");
     if (!headlineWaiting && now - this.lastPost < PACE_MS) return;
     let best = 0;

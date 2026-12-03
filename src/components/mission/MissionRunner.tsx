@@ -40,7 +40,7 @@ export function MissionRunner({ missionId }: { missionId: string }) {
   const [userPaused, setUserPaused] = useState(false);
   const [finished, setFinished] = useState(false);
   const [estimates, setEstimates] = useState<ReadonlyMap<number, Estimate>>(new Map());
-  /** Signal missions (D-099): the student's call on each clue, by clue index (true = trust it). */
+  /** Signal missions: the student's call on each clue, by clue index (true = trust it). */
   const [calls, setCalls] = useState<ReadonlyMap<number, boolean>>(new Map());
   const [notice, setNotice] = useState<string | null>(null);
   const [who, setWho] = useState<ReadonlyMap<number, Attribution>>(new Map());
@@ -126,7 +126,7 @@ export function MissionRunner({ missionId }: { missionId: string }) {
   const lastEvent = market.userEvents.at(-1);
   const target = scenario.target;
   const bought = target === undefined ? 0 : Math.min(target.qty, Math.max(0, target.side === "buy" ? market.desk.position : -market.desk.position));
-  // The narrator's lines, with each called clue as its own line at its time (clues are mission data, D-099).
+  // The narrator's lines, with each called clue as its own line at its time (clues are mission data).
   const clueLines = (mission.clues ?? []).flatMap((c, i) => (calls.has(i) ? [{ seq: `clue-${i}`, time: MISSION_START_MS + c.atSec * 1_000, kind: "clue", text: `Alt data · ${c.text}` }] : []));
   const feed = [...market.chat.filter((c) => c.time >= market.startTime).map((c) => ({ ...c, seq: String(c.seq), text: missionFeedLine(c, market.headlines) })), ...clueLines].sort((a, b) => a.time - b.time);
 
@@ -135,7 +135,7 @@ export function MissionRunner({ missionId }: { missionId: string }) {
     setEstimates((m) => new Map(m).set(index, { index, time: at, estimatePct: pct, baseCents: market.frame.last ?? market.frame.open, positionBefore: market.desk.position }));
   };
 
-  // While a dialog waits for the student, everything behind it is inert (D-104): Tab stays in the dialog,
+  // While a dialog waits for the student, everything behind it is inert: Tab stays in the dialog,
   // and nothing behind it, Finish and debrief included, can be reached, clicked or skipped to.
   const blocked = awaiting !== null;
 
@@ -293,7 +293,7 @@ export function MissionRunner({ missionId }: { missionId: string }) {
             message={notice ?? (lastEvent === undefined ? null : formatUserEvent(lastEvent))}
           />
 
-          {/* Shares and P&L only: an average price would need a cost-basis ledger the score does not use (D-098). */}
+          {/* Shares and P&L only: an average price would need a cost-basis ledger the score does not use. */}
           <section className={styles.card}>
             <span className={styles.label}>Position</span>
             <dl className={styles.kv}>
@@ -317,7 +317,7 @@ export function MissionRunner({ missionId }: { missionId: string }) {
   );
 }
 
-/** `paper`: the brief's surface, paper and ink like the landing page (D-106); the market itself is dark. */
+/** `paper`: the brief's surface, paper and ink like the landing page; the market itself is dark. */
 function Shell({ mission, bar, inert = false, paper = false, children }: { mission: Mission; bar?: ReactNode; inert?: boolean; paper?: boolean; children: ReactNode }) {
   return (
     <div className={paper ? `${styles.page} ${styles.paper}` : styles.page} data-surface={paper ? "paper" : "terminal"}>

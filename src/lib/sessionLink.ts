@@ -2,7 +2,7 @@ import { runLink, type Scenario } from "@/engine/scenarios";
 
 /**
  * The link that reopens this session: the engine's run link (scenario and seed) on the terminal's
- * route (D-082) plus the UI's own settings, today Learn mode (D-072). Relative, so it works on any host.
+ * route (D-082) plus the UI's own settings, today Learn mode. Relative, so it works on any host.
  */
 export function sessionLink(scenario: Scenario, seed: number, learn: boolean): string {
   return `/terminal${runLink(scenario, seed).replace(/^\//, "")}${learn ? "&learn=1" : ""}`;

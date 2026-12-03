@@ -22,7 +22,7 @@ export interface ChartLevel {
   readonly cents: number;
 }
 
-/** A numbered note on the chart (the landing's Figure 1, D-106): a boxed digit next to a point of the price. */
+/** A numbered note on the chart (the landing's Figure 1): a boxed digit next to a point of the price. */
 export interface ChartNote {
   readonly n: number;
   readonly time: number;
@@ -66,7 +66,7 @@ export function MissionChart({
   fairLabel,
 }: {
   candles: readonly Candle[];
-  /** The candles' length (each close is plotted at its candle's end, D-102). */
+  /** The candles' length (each close is plotted at its candle's end). */
   candleMs: number;
   /** Sim ms the mission opened. */
   startTime: number;
@@ -83,11 +83,11 @@ export function MissionChart({
   notes?: readonly ChartNote[];
   height?: number;
   label: string;
-  /** The fair-value tag's text in place of its price (the landing's Figure 1, D-100). */
+  /** The fair-value tag's text in place of its price (the landing's Figure 1). */
   fairLabel?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  // The chart is drawn to its box's width, measured before the first paint (D-104). It never assumes a
+  // The chart is drawn to its box's width, measured before the first paint. It never assumes a
   // width: a guess wider than a phone pushed the page past the screen.
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
@@ -101,7 +101,7 @@ export function MissionChart({
 
   const x1 = Math.max(endTime, now);
   const x0 = startTime - preMs(startTime, x1);
-  // Scale, closes at each candle's end and one low–high bar per candle (D-101, D-102): the bars show an
+  // Scale, closes at each candle's end and one low–high bar per candle: the bars show an
   // overshoot inside a candle, and nothing is drawn moving left of a headline marker.
   const { points, band, yLo, yHi } = chartGeometry(
     candles,
@@ -132,7 +132,7 @@ export function MissionChart({
   for (let t = startTime; t <= x1; t += tStep) timeTicks.push(t);
   const levels = estimates.map((e, i) => ({ ...e, to: i + 1 < estimates.length ? estimates[i + 1].from : x1 }));
 
-  // Tags at the right edge (D-101, D-102), each in its line's color: the last price, the student's current
+  // Tags at the right edge, each in its line's color: the last price, the student's current
   // value and fair value. The last price keeps its place; the others step clear of the tags already placed.
   // An axis price under a tag is not drawn; nothing sits on the lines or the bars.
   const TAG_H = 20;

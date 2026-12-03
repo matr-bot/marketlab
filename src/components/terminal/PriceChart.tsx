@@ -33,7 +33,7 @@ interface Geometry {
   readonly markers: ReadonlyArray<{ readonly x: number; readonly headline: FrameHeadline }>;
 }
 
-/** The chart's layout (D-079), or null when there is nothing to draw yet. Pure: no drawing. */
+/** The chart's layout, or null when there is nothing to draw yet. Pure: no drawing. */
 function layout(w: number, h: number, candles: readonly Candle[], candleMs: number, last: number | null, headlines: readonly FrameHeadline[], zoom: boolean, maxSlot: number): Geometry | null {
   const plotW = w - AXIS_W;
   const plotH = h - TIME_H;
@@ -61,7 +61,7 @@ interface Hover {
 }
 
 /**
- * Price chart (GP, D-079): candles from engine fills with 1px gaps, volume at 25% opacity, a dashed
+ * Price chart (GP): candles from engine fills with 1px gaps, volume at 25% opacity, a dashed
  * last-price line, headline markers with a short code (hover one for the full headline), and a
  * crosshair with the hovered candle's OHLCV top-left (the latest candle when the pointer is away).
  * Click a candle for WHO; double-click to fit the price axis to the last two minutes, again to reset.
@@ -83,9 +83,9 @@ export function PriceChart({
   /** Start of the candle picked for WHO, or null. */
   selected?: number | null;
   onSelect?: (start: number | null) => void;
-  /** The OHLCV readout top-left; off for the small chart in the STRATEGY workspace's corner (D-086). */
+  /** The OHLCV readout top-left; off for the small chart in the STRATEGY workspace's corner. */
   readout?: boolean;
-  /** Widest candle slot in px; the landing replay widens it so three minutes fill the chart (D-087). */
+  /** Widest candle slot in px; the landing replay widens it so three minutes fill the chart. */
   maxSlot?: number;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -115,7 +115,7 @@ export function PriceChart({
     const g = canvas.getContext("2d");
     if (g === null) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = TOKENS.panelBg; // borderless (D-095): the chart is the panel's own surface
+    g.fillStyle = TOKENS.panelBg; // borderless: the chart is the panel's own surface
     g.fillRect(0, 0, size.w, size.h);
     if (geometry !== null) draw(g, geometry, candleMs, last, selected, hover, getComputedStyle(canvas).fontFamily);
   }, [size, geometry, candleMs, last, selected, hover]);
@@ -134,7 +134,7 @@ export function PriceChart({
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
 
-  // Click a candle to see who traded in it (WHO, D-054); click it again to go back to live. The pick waits
+  // Click a candle to see who traded in it (WHO); click it again to go back to live. The pick waits
   // DOUBLE_CLICK_MS, so a double-click (the zoom) picks nothing.
   const onClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (onSelect === undefined || e.detail > 1) return;
@@ -209,7 +209,7 @@ function draw(g: CanvasRenderingContext2D, geo: Geometry, candleMs: number, last
   g.lineWidth = 1;
   g.fillStyle = TOKENS.label;
   g.textAlign = "right";
-  // An axis label the last-price or crosshair tag (14px tall) would cover is not drawn (D-071).
+  // An axis label the last-price or crosshair tag (14px tall) would cover is not drawn.
   const lastY = last === null ? null : Math.round(yOf(last)) + 0.5;
   const hoverY = hover !== null && hover.x < plotW && hover.y < priceH ? hover.y : null;
   for (let p = Math.ceil(lo / step) * step; p <= hi; p += step) {
@@ -326,5 +326,5 @@ function draw(g: CanvasRenderingContext2D, geo: Geometry, candleMs: number, last
       g.fillText(formatPrice(price), w - 4, hoverY);
     }
   }
-  // No axis box (D-095): the gridlines and the gray labels are the axes.
+  // No axis box: the gridlines and the gray labels are the axes.
 }

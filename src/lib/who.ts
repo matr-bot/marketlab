@@ -22,7 +22,7 @@ export interface WhoRow {
 }
 
 /**
- * WHO as a fixed table (D-076): one row per trader type whether it traded or not, so nothing shifts as
+ * WHO as a fixed table: one row per trader type whether it traded or not, so nothing shifts as
  * types come and go, plus OTHER only if a type outside the fixed rows traded. NET is aggressive buying
  * minus aggressive selling. Every number comes from the attribution, which comes from the fill log.
  */

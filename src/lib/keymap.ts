@@ -41,7 +41,7 @@ export function globalAction(key: string, target: EventTarget | null, mods: { ct
 }
 
 /**
- * A workspace key (D-086): Alt/Option + 1 or 2, by the physical key (`code`), so a Mac's Option+1 (which
+ * A workspace key: Alt/Option + 1 or 2, by the physical key (`code`), so a Mac's Option+1 (which
  * types "¡") still works. Works even while typing, as it types nothing a command needs.
  */
 export function workspaceKey(code: string, mods: { ctrl: boolean; meta: boolean; alt: boolean }): Workspace | null {

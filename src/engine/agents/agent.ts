@@ -24,9 +24,9 @@ export interface AgentContext {
   readonly startPrice: Cents;
   /** Shares this agent holds: + long, − short (the simulation tracks it from fills). */
   readonly position: number;
-  /** Realized volatility of the mid (log return per √second of sim time; D-029 to D-032). */
+  /** Realized volatility of the mid (log return per √second of sim time). */
   readonly volatility: VolatilityView;
-  /** Fair value in cents (unrounded). Only value traders use it: everyone else trades without knowing it (D-043). */
+  /** Fair value in cents (unrounded). Only value traders use it: everyone else trades without knowing it. */
   readonly fairValue: number;
   /** Panic sensitivity s of the active headline (1 when none): panic thresholds are divided by it. */
   readonly panicSensitivity: number;
@@ -34,7 +34,7 @@ export interface AgentContext {
   readonly liquidityMultiplier: number;
   /** Highest mid sampled (once per sim second) at or after `sinceMs`, or null if none. */
   maxMidSince(sinceMs: number): number | null;
-  /** This agent's resting orders, oldest first (sorted explicitly by engine sequence; D-026). */
+  /** This agent's resting orders, oldest first (sorted explicitly by engine sequence). */
   myOrders(): RestingOrder[];
   submit(order: AgentOrder): SubmitResult;
   /** Cancel one of this agent's own resting orders. Anyone else's order is UNKNOWN_ORDER. */

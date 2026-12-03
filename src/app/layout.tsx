@@ -4,7 +4,7 @@ import { cssVariables } from "@/components/terminal/tokens";
 import "./globals.css";
 
 // One face per job (D-094). The font files live in src/app/fonts (OFL-1.1, Latin subset), so no build
-// and no visitor ever fetches a font from Google (D-105). Only these weights exist, all upright:
+// and no visitor ever fetches a font from Google. Only these weights exist, all upright:
 // fonts.test.ts fails on any stylesheet that asks for another, so the browser never fakes a weight.
 // Each constant's name becomes its font-family name (IBM_Plex_Sans, …).
 // tokens.ts FONTS turns these into --font-display / --font-sans / --font-mono. Newsreader is not
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${IBM_Plex_Sans.variable} ${IBM_Plex_Mono.variable} ${Newsreader.variable}`} style={cssVariables()}>
-      {/* Browser extensions (Grammarly) add attributes to <body> before React hydrates; that is not a bug of ours (D-089). */}
+      {/* Browser extensions (Grammarly) add attributes to <body> before React hydrates; that is not a bug of ours. */}
       <body suppressHydrationWarning>{children}</body>
     </html>
   );

@@ -10,7 +10,7 @@ import { Simulation } from "./simulation";
 /** The demo seed shown in the status bar. */
 export const DEMO_SEED = 187;
 
-/** Sim time simulated before the first frame, so the chart, tape and volatility are warm (D-038). */
+/** Sim time simulated before the first frame, so the chart, tape and volatility are warm. */
 export const WARMUP_TICKS = 6_000; // 10 minutes: the page opens at 09:40:00.000
 
 /** The demo crowd: who trades, how many, how often (arrivals per second each). */

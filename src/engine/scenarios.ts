@@ -18,7 +18,7 @@ export interface ScenarioShock {
   readonly headline: string;
   readonly shock: ShockParams;
   readonly release?: EconomicRelease;
-  /** An in-line result, meant not to move the price much (Alt-data edge version 3, D-099); the scenario tests read it. */
+  /** An in-line result, meant not to move the price much (Alt-data edge version 3); the scenario tests read it. */
   readonly inLine?: true;
 }
 
@@ -45,7 +45,7 @@ export interface Scenario {
   readonly durationSec: number;
   /**
    * False for a scenario that belongs to a mission and must not be listed in the terminal (launcher,
-   * NEWS picker, HELP, SCN): its version would be readable from a menu (D-099). `?scn=` still opens it.
+   * NEWS picker, HELP, SCN): its version would be readable from a menu. `?scn=` still opens it.
    */
   readonly listed?: false;
 }
@@ -152,7 +152,7 @@ export const SCENARIOS: readonly Scenario[] = [
     ],
     durationSec: 240,
   },
-  // Mission 6, "Alt-data edge" (D-099): three authored versions, one earnings print each, on their own seeds
+  // Mission 6, "Alt-data edge": three authored versions, one earnings print each, on their own seeds
   // so a class shares one version. The alternative-data clues are mission data (src/lib/missions.ts): they
   // never reach the engine and move nothing. Unlisted, so the terminal's menus do not give the version away.
   altData("alt-data-1", 4108, 0.05, "Earnings beat estimates"),
@@ -175,7 +175,7 @@ function altData(id: string, seed: number, fairValuePct: number, headline: strin
   };
 }
 
-/** The scenarios the terminal lists (D-099): every one except those that belong to a mission. */
+/** The scenarios the terminal lists: every one except those that belong to a mission. */
 export const LISTED_SCENARIOS: readonly Scenario[] = SCENARIOS.filter((s) => s.listed !== false);
 
 const BY_ID: ReadonlyMap<string, Scenario> = new Map(SCENARIOS.map((s) => [s.id, s]));

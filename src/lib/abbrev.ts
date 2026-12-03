@@ -1,8 +1,8 @@
 /**
- * The abbreviation dictionary (D-072, D-096): the short forms that appear on screen, each with its
+ * The abbreviation dictionary (D-072): the short forms that appear on screen, each with its
  * meaning. HELP lists them; `abbrev.test.ts` scans the UI's labels against the rules below.
  *
- * D-096 (design v2): labels are sentence case and use the full word wherever the width allows
+ * Design v2: labels are sentence case and use the full word wherever the width allows
  * (Price, Source, Change, Slippage, Volume, Arrival mid). A short form is allowed only in the tight
  * columns listed in `TIGHT`. Acronyms stay in capitals (P&L, B/S, SL, TP, FV, MM, Max DD); units are
  * lowercase (bps, ¢/sh).
@@ -34,7 +34,7 @@ export const FULL_WORD: Readonly<Partial<Record<Abbrev, string>>> = {
   Slip: "Slippage",
 };
 
-/** Where a short form is allowed (D-096): columns too narrow for the full word, by file. */
+/** Where a short form is allowed: columns too narrow for the full word, by file. */
 export const TIGHT: Readonly<Record<string, readonly Abbrev[]>> = {
   "terminal/BookPanel.tsx": ["Qty", "Px"],
   "terminal/TapePanel.tsx": ["Qty", "Px"],

@@ -6,7 +6,7 @@ import { InterpretRequest, StrategyRequest, type ScenarioParams, type StrategyPa
 // POST /api/interpret: the app's only network call (CLAUDE.md, Architecture; D-052). The API key
 // lives only in the server environment (ANTHROPIC_API_KEY, set in Vercel), is never sent to the
 // browser, logged or echoed. Every failure answers 200 with an offline fallback, so the demo
-// never dies because of the network. A body with "kind": "strategy" is a trading idea (D-064);
+// never dies because of the network. A body with "kind": "strategy" is a trading idea;
 // anything else is a headline, exactly as before.
 
 export const maxDuration = 10;

@@ -13,7 +13,7 @@ export const fromWords = (hi: number, lo: number) => {
   u32[0] = lo >>> 0;
   return f64[0];
 };
-// 2^k exactly, from its bits (normal or subnormal), never through pow or ** (D-091).
+// 2^k exactly, from its bits (normal or subnormal), never through pow or **.
 export const pow2 = (k: number) => {
   if (k >= -1022) return fromWords((k + 1023) << 20, 0);
   const bit = k + 1074; // subnormal: a single mantissa bit, 0 … 51
@@ -22,7 +22,7 @@ export const pow2 = (k: number) => {
 
 // Every input is built from integer bit words and exact IEEE arithmetic (+, −, ×): nothing the
 // JavaScript spec leaves implementation-approximated (Math.pow, **, log, exp, trig). A Math.pow
-// with a fractional exponent here gave different inputs on Node 24 than on Node 22 (D-091).
+// with a fractional exponent here gave different inputs on Node 24 than on Node 22.
 export function detMathInputs() {
   const { next, int } = rng(2026);
   const lnIn: number[] = [];

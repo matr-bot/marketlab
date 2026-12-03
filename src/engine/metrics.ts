@@ -5,7 +5,7 @@
 // Returns are taken once per sim second: r_i = (E_i − E_{i−1}) ÷ capital, where E is the strategy's
 // equity (cash + shares × mid) and capital is its size × the first mid it saw. Annualizing uses the
 // sim's own clock: one return per sim second, and a trading year of 252 sessions × 23,400 s (the
-// session runs 09:30 to 16:00). This replaces D-032's "no annualizing" for Sharpe only.
+// session runs 09:30 to 16:00). This replaces the earlier "no annualizing" rule for Sharpe only.
 
 /** Sessions in a trading year. */
 export const TRADING_DAYS_PER_YEAR = 252;

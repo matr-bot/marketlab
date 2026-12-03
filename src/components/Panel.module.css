@@ -19,14 +19,14 @@
   white-space: nowrap;
 }
 
-/* The panel's name, sentence case in the interface face (D-096). */
+/* The panel's name, sentence case in the interface face. */
 .name {
   font-size: inherit;
   font-weight: 500;
   flex-shrink: 0;
 }
 
-/* Its function code beside it, a gray mono hint (D-094): the same text you type to get here. */
+/* Its function code beside it, a gray mono hint: the same text you type to get here. */
 .code {
   font-family: var(--font-mono);
   font-weight: 400;
@@ -54,7 +54,7 @@
 }
 
 /* The active panel: where a typed code opens. A 2px amber line on its top edge, one of the two places
-   amber is allowed (D-094, D-095). */
+   amber is allowed. */
 .active {
   border-top-color: var(--accent);
 }

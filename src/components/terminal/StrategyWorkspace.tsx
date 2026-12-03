@@ -73,7 +73,7 @@ export function StrategyWorkspace({
         <header className={styles.wsHead}>Results</header>
         <div className={`${styles.wsBody} ${styles.wsScroll}`}>
           {strategy === null ? (
-            // One quiet sentence instead of five dashed metrics (D-097).
+            // One quiet sentence instead of five dashed metrics.
             <p className={styles.dim} data-testid="ws-empty">
               No strategy has run yet.
             </p>

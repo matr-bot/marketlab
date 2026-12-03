@@ -10,7 +10,7 @@ import { clampStrategy, type EntryRule, type StrategySpec } from "@/engine/strat
  * What a strategy becomes when the text gives no number for it. The AI's prompt states the same
  * defaults (interpret.ts). Kept here, not in schemas.ts, so the page can parse offline without Zod.
  */
-export const STRATEGY_DEFAULTS = { windowSec: 60, stopLossPct: 0.02, takeProfitPct: 0.02, timeExitSec: 300, qty: 500, cooldownSec: 30 } as const;
+const STRATEGY_DEFAULTS = { windowSec: 60, stopLossPct: 0.02, takeProfitPct: 0.02, timeExitSec: 300, qty: 500, cooldownSec: 30 } as const;
 
 export const OFFLINE_STRATEGY_HELP = "AI unavailable · try simple phrasing: Buy after a 3% drop within 60 seconds, stop loss 2%, take profit 2%.";
 

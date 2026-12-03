@@ -16,7 +16,7 @@ import type { Agent, AgentContext, AgentSpec } from "./agent";
 // 3. it stops early if the mid recovers to within half its threshold of the high;
 // 4. then a `cooldownSec` cooldown before it can panic again.
 // When calm again, it slowly rebuilds its holdings with small passive bids below the market, so a
-// later headline can start a new cascade (repeated shocks, D-045).
+// later headline can start a new cascade (repeated shocks).
 
 export interface PanicTraderParams {
   /** Trigger drop dᵢ ~ U(dropMin, dropMax), as a fraction of the window's high. */

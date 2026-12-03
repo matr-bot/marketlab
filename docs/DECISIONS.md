@@ -3045,3 +3045,33 @@ From the review's PR B. The look passed; the structure read as the standard gene
   reads "got 0.4 bps (0.004%) better than…".
 - Two CPU-heavy unit tests (every mission's warm-up; detMath's NaN sweep) ran past Vitest's 5 s beside the
   new figure test, which runs a market; both get 30 s, as the scenario test did (ff3ac30).
+
+## D-107 · Code cleanliness, with no change in behavior
+
+From the review's PR C. Four commits, each proven to change nothing it shouldn't, then one separate one.
+
+1. **Decision IDs in comments.** 436 in src and scripts become at most one per file, in its header (100
+   left). DECISIONS.md, commit messages and test names keep the trail; test names were left alone because
+   proof.json names its tests by title. Proof: every non-test source file, compiled with comments removed,
+   is byte-identical to main's (124 files), and so is every stylesheet without comments.
+2. **Exports.** `export` dropped from 31 values no other file mentions (COST_FULL_BPS, MAX_CHAT, preMs, …).
+   Unused types that appear in another export's signature keep it, so callers can name them. Proof: each
+   changed line differs only by its leading `export `, and the compiled code is identical once `export`
+   keywords are ignored. Stryker on the two engine files whose output changed (feed.ts 87.93%,
+   simulation.ts 92.88%, no errors); an `export` keyword has no mutant.
+3. **MissionRunner split** into Brief, Shell and LiveMission (the live screen, given the same values and
+   setters as props); MissionRunner keeps the state, the worker and which screen to show. Proof: against a
+   build of main, the rendered DOM is identical at the fraud brief (1440 and 390), its estimate dialog held
+   at the headline and alt-data-2's clue dialog held, and the screenshots match byte for byte. The debrief
+   at the end hold matches except the fair-value line's sample times, which differ between two runs of main
+   as well: fair value is sampled once per animation frame.
+4. **AI usage log off by default.** One `interpret_usage` line per model call only with
+   `MARKETLAB_LOG_USAGE=1` (`logsUsage(env)`, unit-tested). The one intended change, and not on screen.
+5. Separately: the trader descriptions in `src/lib/models.ts` lose their decision IDs. That field is not
+   rendered anywhere, so no screen changes; `models.test.ts` had pinned the IDs and now checks for a plain
+   sentence without one.
+
+Across the PR: the same 1,154 unit tests pass with the same names as on main, plus the new log test; the
+only test lines changed are that import, that test and the models check. The same 82 e2e tests pass.
+proof.json has the same claims backed by the same tests. Terminal.tsx and terminal.module.css are left as
+they are.

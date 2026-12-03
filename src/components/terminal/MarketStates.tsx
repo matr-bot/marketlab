@@ -10,7 +10,7 @@ import styles from "./terminal.module.css";
 const AGENTS = crowdCounts().total;
 
 /**
- * The terminal before its first frame (D-097). Hidden for the first second (the warm-up is about 70 ms),
+ * The terminal before its first frame. Hidden for the first second (the warm-up is about 70 ms),
  * so a normal load shows nothing; a slow one says what is happening.
  */
 export function Opening() {
@@ -21,7 +21,7 @@ export function Opening() {
   );
 }
 
-/** The simulation stopped (D-097): which way it failed, its detail, and Restart on the same run. */
+/** The simulation stopped: which way it failed, its detail, and Restart on the same run. */
 export function Failure({ failure, message, onRestart }: { failure: MarketFailure; message: string; onRestart: () => void }) {
   const { name, detail } = describeFailure(failure, message);
   return (

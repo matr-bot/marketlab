@@ -23,7 +23,7 @@ export interface Estimate {
   readonly estimatePct: number;
   /** The last price before the news (cents). */
   readonly baseCents: number;
-  /** The student's shares when the market stopped before the news (signal missions score it, D-099). */
+  /** The student's shares when the market stopped before the news (signal missions score it). */
   readonly positionBefore: number;
 }
 

@@ -14,7 +14,7 @@ const Sep = () => <span className={styles.statusSep} aria-hidden />;
  * The status strip, one row (D-073):
  * `MLAB 186.93 −0.02 (−0.01%) │ Bid 186.93 × 6,342 Ask 186.94 × 113 │ Volume 221.5K │ 09:40:20 │ ● Paused │ Simulated`,
  * then the playback control on the right (`controls`). Change is measured from the scenario open, the
- * same baseline as NEWS (D-067). Volume is compact with the exact figure as its tooltip. Below 1400px
+ * same baseline as NEWS. Volume is compact with the exact figure as its tooltip. Below 1400px
  * wide the touch sizes give way (BOOK's first rows show them), so the strip stays one row.
  */
 export function StatusBar({ frame, openPrice, paused, controls }: { frame: Frame; openPrice: number | null; paused: boolean; controls: ReactNode }) {

@@ -15,7 +15,7 @@ import type { EconomicRelease } from "./economicReleases";
 // execute immediately, so the next agent sees the market the previous one left. Deterministic:
 // same seed + same config → identical fills (fingerprint-tested).
 //
-// Random streams (D-018, D-023): each agent's arrival times come from "arrivals/<id>" and its
+// Random streams: each agent's arrival times come from "arrivals/<id>" and its
 // decisions from "decisions/<id>", so changing how an agent decides never moves anyone's
 // arrival times, and changing one agent never shifts another agent's numbers.
 
@@ -28,7 +28,7 @@ export interface SimulationConfig {
   readonly agents: readonly AgentSpec[];
   /** Realized-volatility settings (default: 5 s sampling, 30 s and 120 s half-lives). */
   readonly volatility?: VolatilityParams;
-  /** Fair-value settings (default: a slow random walk, D-043). */
+  /** Fair-value settings (default: a slow random walk). */
   readonly fundamental?: FundamentalParams;
   /** Optional hooks for reports and tests; they observe only and cannot change anything. */
   readonly observer?: SimulationObserver;
@@ -41,12 +41,12 @@ export interface SimulationObserver {
   onTickEnd?(window: TickWindow): void;
 }
 
-export const DEFAULT_START_PRICE: Cents = 18_700;
+const DEFAULT_START_PRICE: Cents = 18_700;
 
-/** At most one headline per this much sim time (D-051): the market digests one before the next. */
+/** At most one headline per this much sim time: the market digests one before the next. */
 export const SHOCK_SPACING_MS = 3_000;
 /** Headlines (and their P&L records) kept; older ones are dropped. */
-export const SHOCK_HISTORY = 50;
+const SHOCK_HISTORY = 50;
 
 /** The student's trader: orders from the page enter the market as this owner (agent type "user"). */
 export const USER_ID = "user";
@@ -54,7 +54,7 @@ export const USER_ID = "user";
 export const MAX_USER_ORDER_QTY = 100_000;
 /** Largest position, long or short, a student can build, in shares. */
 export const MAX_USER_POSITION = 500_000;
-/** Commands waiting for the next tick; more than this are refused so a burst can never pile up work (D-051). */
+/** Commands waiting for the next tick; more than this are refused so a burst can never pile up work. */
 export const MAX_PENDING_USER_COMMANDS = 20;
 /** Outcomes kept for the page; older ones are dropped. */
 export const USER_EVENT_HISTORY = 100;
@@ -81,7 +81,7 @@ export interface UserEvent {
   readonly time: number;
   /** order: what a command did when it ran; cancel: a cancel-all; fill: a resting order of the student's was filled later by someone else. */
   readonly kind: "order" | "cancel" | "fill";
-  /** Who sent it: the student by hand, or the student's strategy (D-062). */
+  /** Who sent it: the student by hand, or the student's strategy. */
   readonly source: "manual" | "strategy";
   readonly side: Side | null;
   readonly orderType: "market" | "limit" | null;
@@ -140,14 +140,14 @@ export interface ShockEvent {
   readonly fairValueAfter: number;
 }
 
-/** How long after a headline its P&L impact is measured (D-047). */
+/** How long after a headline its P&L impact is measured. */
 export const IMPACT_HORIZON_MS = 60_000;
 
 /**
  * Who made and lost money in the first minute after a headline: for each agent type, the change in
  * (cash + position × mid) from the shock to 60 s later, in whole cents (rounded once, at the end).
  * `pnlByType` is null until the minute has passed. Market makers losing here is adverse selection:
- * they trade with value traders who know the news (D-047).
+ * they trade with value traders who know the news.
  */
 export interface ShockImpact {
   /** The headline's `seq`. */
@@ -184,7 +184,7 @@ export class Simulation {
   private readonly scheduled: { at: number; shock: ShockParams; label: string; headline?: string; release?: EconomicRelease }[] = [];
   /** The student's commands waiting for the next tick, in the order they were sent. */
   private userQueue: UserCommand[] = [];
-  /** The student's strategy, running or stopped, or null before the first one (D-062). */
+  /** The student's strategy, running or stopped, or null before the first one. */
   private strategyRunner: StrategyRunner | null = null;
   /** Replaced strategies still closing leftover shares; dropped once flat. */
   private retiring: StrategyRunner[] = [];
@@ -255,9 +255,9 @@ export class Simulation {
 
   /**
    * Queue a headline. It is applied at the start of the next tick, before any agent acts, so the
-   * same seed + the same shocks at the same ticks always give the same market (D-043). Refused,
+   * same seed + the same shocks at the same ticks always give the same market. Refused,
    * with nothing queued, if one is already waiting or the last was under SHOCK_SPACING_MS of sim
-   * time ago (D-051), so a burst of commands can never pile up work.
+   * time ago, so a burst of commands can never pile up work.
    */
   applyShock(shock: ShockParams, label: string, headline?: string, release?: EconomicRelease): ShockResult {
     const at = this.clock.now; // the next tick starts here
@@ -382,7 +382,7 @@ export class Simulation {
   }
 
   /**
-   * Queue the student's strategy to start at the start of the next tick (D-062). It replaces any
+   * Queue the student's strategy to start at the start of the next tick. It replaces any
    * strategy already running, which first closes its own shares. The spec is clamped here; one that
    * cannot be (an unknown rule, a non-number) is refused with nothing queued.
    */

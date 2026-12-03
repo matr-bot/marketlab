@@ -12,7 +12,7 @@ const RULES: ReadonlyArray<{ code: string; pattern: RegExp }> = [
 ];
 
 /** What offline mode can do, said the same way everywhere (QA #4). */
-export const OFFLINE_RULE = "offline, only clear events work (a rate hike, fraud, a beat, a miss, a downgrade), or type FED, CEO, BEAT or DOWNGRADE on its own.";
+const OFFLINE_RULE = "offline, only clear events work (a rate hike, fraud, a beat, a miss, a downgrade), or type FED, CEO, BEAT or DOWNGRADE on its own.";
 export const OFFLINE_HELP = `AI unavailable · ${OFFLINE_RULE}`;
 
 /** The preset a headline clearly matches, or null. */
@@ -21,7 +21,7 @@ export function offlineMatch(headline: string): string | null {
 }
 
 /** The preset a headline clearly matches and the words that matched it, or null. It matches events, never names: "CEO tweets" is not fraud. */
-export function offlineMatchWords(headline: string): { code: string; words: string } | null {
+function offlineMatchWords(headline: string): { code: string; words: string } | null {
   for (const r of RULES) {
     const m = r.pattern.exec(headline);
     if (m !== null) return { code: presetByCode(r.code)!.code, words: m[0].trim().slice(0, 40) };

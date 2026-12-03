@@ -20,8 +20,8 @@ export function download(name: string, text: string, type: string) {
 }
 
 /**
- * The glass box's four parts (D-065), shared by the overlay (BACKTEST in TRADE) and the STRATEGY
- * workspace's centre column (D-086). `strategy` is null for a preview not started yet: then the
+ * The glass box's four parts, shared by the overlay (BACKTEST in TRADE) and the STRATEGY
+ * workspace's centre column. `strategy` is null for a preview not started yet: then the
  * formulas show the rules without a run's numbers, and the Python is generated from the draft.
  */
 export function GlassBoxBody({

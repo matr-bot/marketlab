@@ -6,9 +6,9 @@ import { ascii, formatNumber, formatQty, formatSignedDollars, formatSignedPct as
 // An event mission has three parts, each answering one question a portfolio manager would ask:
 //   Valuation (40): how close was your fair value to the real one?
 //   Trading (40):   did you trade at good prices relative to value? (P&L marked to fair value)
-//   Execution (20): what did your own orders cost? (slippage versus the arrival mid, D-010)
+//   Execution (20): what did your own orders cost? (slippage versus the arrival mid)
 // The execution mission scores completion (50) and cost (50) instead.
-// Size counts (D-104): points for how well you traded are earned on a real position, so trading and
+// Size counts: points for how well you traded are earned on a real position, so trading and
 // execution scale with the shares traded up to SIZE_FULL_SHARES, and the execution mission's cost with the
 // share of the target filled. One share at the bottom earns almost nothing. Parts are whole points.
 
@@ -35,17 +35,17 @@ export interface ValuationCall {
 }
 
 /** Percentage points off at which a valuation call earns nothing. */
-export const VALUATION_ZERO_PP = 3;
+const VALUATION_ZERO_PP = 3;
 /** P&L at fair value, in bps of what was traded, that earns full trading points. */
 export const TRADING_FULL_BPS = 100;
 /** Slippage (bps) that still earns full execution points, and the level that earns none. */
-export const EXEC_FULL_BPS = 3;
-export const EXEC_ZERO_BPS = 30;
+const EXEC_FULL_BPS = 3;
+const EXEC_ZERO_BPS = 30;
 /** The execution mission's cost part: the same, with its own bounds. */
-export const COST_FULL_BPS = 5;
-export const COST_ZERO_BPS = 60;
+const COST_FULL_BPS = 5;
+const COST_ZERO_BPS = 60;
 /** Shares traded (both sides) at which trading and execution can earn full points; linear below. */
-export const SIZE_FULL_SHARES = 1_000;
+const SIZE_FULL_SHARES = 1_000;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 /** 1 at or below `full`, 0 at or above `zero`, a straight line between. */
@@ -154,12 +154,12 @@ export function scoreExecutionMission(target: { readonly qty: number; readonly s
   ]);
 }
 
-/** Positioning by result (D-099): the bps that earn full points, and the size a bet must reach for full points. */
+/** Positioning by result: the bps that earn full points, and the size a bet must reach for full points. */
 export const POSITION_FULL_BPS = 150;
-export const POSITION_FULL_SHARES = 1_000;
+const POSITION_FULL_SHARES = 1_000;
 /** Positioning by restraint (mixed signals): full points up to this size either way, none at RESTRAINT_ZERO_SHARES. */
-export const RESTRAINT_FULL_SHARES = 1_000;
-export const RESTRAINT_ZERO_SHARES = 10_000;
+const RESTRAINT_FULL_SHARES = 1_000;
+const RESTRAINT_ZERO_SHARES = 10_000;
 
 /** The student's call on one clue beside whether it turned out right (null: no call made). */
 export interface ClueCall {
@@ -177,7 +177,7 @@ export interface PrePrint {
 }
 
 /**
- * Positioning points (D-099).
+ * Positioning points.
  * - "result": the pre-print position's P&L from the price before the print to fair value after it, in
  *   bps of the position's value; full at POSITION_FULL_BPS, scaled by size up to POSITION_FULL_SHARES so
  *   a one-share bet cannot earn full marks.
@@ -251,7 +251,7 @@ function whole(x: number): number {
 const money = formatSignedDollars;
 
 /**
- * The result a student copies for their professor (D-104): plain lines with the ASCII hyphen, never the
+ * The result a student copies for their professor: plain lines with the ASCII hyphen, never the
  * display minus, so a pasted "-6.0%" or "-$56" is a number in Excel and Google Sheets.
  */
 export function resultText(title: string, seed: number, score: MissionScore): string {

@@ -5,7 +5,7 @@ import { KeyHint } from "./KeyHint";
 import styles from "./terminal.module.css";
 
 /**
- * Playback on the status strip (D-073, D-074): `Pause 1× 2× 4× 8× │ Session Help`. The same commands as
+ * Playback on the status strip (D-073): `Pause 1× 2× 4× 8× │ Session Help`. The same commands as
  * the command bar, one click away; the selected speed is white on the border gray, never amber. RERUN
  * and LINK live in the SESSION popover (and still work typed).
  */

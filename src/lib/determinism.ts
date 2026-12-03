@@ -25,7 +25,7 @@ export interface DeterminismRun {
 export interface DeterminismResult {
   readonly runs: readonly DeterminismRun[];
   /**
-   * The engine NaN guard (D-091): the first NaN or ±Infinity found in any agent's state or any value fed
+   * The engine NaN guard: the first NaN or ±Infinity found in any agent's state or any value fed
    * into the state hash, checked after every tick of both runs, as "run tick N: path = value"; null if
    * none. NaN payloads are the one thing that legitimately differs between JavaScript engines, so the
    * market must never hold one.
@@ -75,7 +75,7 @@ export function findNonFinite(value: unknown, path: string, seen = new WeakSet<o
 }
 
 /**
- * The demo crowd with every agent object kept for inspection (D-091): each spec's `create` is wrapped
+ * The demo crowd with every agent object kept for inspection: each spec's `create` is wrapped
  * to remember what it returns. Ids, types, rates and random streams are untouched, so the market is the
  * same one the product runs (the pinned hashes prove it).
  */
@@ -112,11 +112,11 @@ function record(id: string, sim: Simulation, ticks: number, agents: Array<{ id: 
 }
 
 /**
- * A double's bits as hex, every NaN as the canonical 0x7ff8000000000000 (D-091): a NaN's payload is
+ * A double's bits as hex, every NaN as the canonical 0x7ff8000000000000: a NaN's payload is
  * implementation-defined (V8 keeps it; SpiderMonkey and JavaScriptCore canonicalize it), so it is not
  * part of what must be identical.
  */
-export const bitsOf = (() => {
+const bitsOf = (() => {
   const f64 = new Float64Array(1);
   const u32 = new Uint32Array(f64.buffer);
   return (x: number) => {

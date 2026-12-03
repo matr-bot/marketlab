@@ -1,6 +1,6 @@
 import { ln } from "./detMath";
 
-// Seeded random numbers for the whole simulation (D-017 to D-021). Same seed → same numbers →
+// Seeded random numbers for the whole simulation (D-017). Same seed → same numbers →
 // same market, in every browser. Nothing in src/engine may use Math.random (lint-enforced).
 //
 // Generator: xoshiro128** (Blackman & Vigna, "Scrambled Linear Pseudorandom Number Generators",
@@ -47,7 +47,7 @@ export class Rng {
     private readonly labels: readonly string[],
   ) {
     // The root is seeded straight from the seed, exactly as the reference C program does. A
-    // stream is seeded from a hash of the seed and its whole path (D-018), so every path gives a
+    // stream is seeded from a hash of the seed and its whole path, so every path gives a
     // different generator and order matters: a/b ≠ b/a, a/a ≠ the root. JSON encoding keeps the
     // path unambiguous whatever characters labels contain ("a/b" as one label ≠ a then b).
     const sm = { z: labels.length === 0 ? BigInt(seed) : fnv1a64(JSON.stringify([seed, ...labels])) };
@@ -62,7 +62,7 @@ export class Rng {
     }
   }
 
-  /** A generator for a user-visible seed: an integer 0 … 4,294,967,295 (D-022). */
+  /** A generator for a user-visible seed: an integer 0 … 4,294,967,295. */
   static fromSeed(seed: number): Rng {
     if (!Number.isInteger(seed) || seed < 0 || seed >= TWO32) {
       throw new RangeError(`seed must be an integer in 0..4294967295, got ${seed}`);
@@ -71,7 +71,7 @@ export class Rng {
   }
 
   /**
-   * An independent named sub-stream (D-018), e.g. `rng.stream("noise-3")`. Its numbers depend
+   * An independent named sub-stream, e.g. `rng.stream("noise-3")`. Its numbers depend
    * only on the seed and the full path of labels from the root, never on how many numbers anyone
    * has drawn, so adding, removing or changing one agent never shifts another agent's numbers.
    */

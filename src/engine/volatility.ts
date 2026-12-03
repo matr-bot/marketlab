@@ -1,15 +1,15 @@
 import { exp, ln, sqrt } from "./detMath";
 
-// Realized volatility of the mid price (D-029 to D-032).
+// Realized volatility of the mid price (D-029).
 //
 // - Measured from the MID sampled on a fixed sim-time grid, never from trade prices: trades bounce
-//   between bid and ask, which made trade-based volatility 2.3x the mid-based value (D-029).
+//   between bid and ask, which made trade-based volatility 2.3x the mid-based value.
 // - Sampled every 5 s: sampling every second overstates it ~1.7x because the noise-only mid
-//   flickers (measured with the volatility signature plot, D-030).
+//   flickers (measured with the volatility signature plot).
 // - Two exponentially weighted moving averages (EWMA, RiskMetrics 1996) of per-second squared log
 //   returns: a fast one (30 s half-life) that reacts to a shock within seconds, and a slow one
-//   (120 s) that is steady. Users of the estimate take the larger of the two (D-031).
-// - Units: log return per √second of sim time. In cents per √second: σ × mid (D-032).
+//   (120 s) that is steady. Users of the estimate take the larger of the two.
+// - Units: log return per √second of sim time. In cents per √second: σ × mid.
 
 export interface VolatilityParams {
   /** Sampling interval in sim ms (a multiple of the 100 ms tick). */
@@ -97,7 +97,7 @@ export class VolatilityEstimator {
 
   /**
    * Fold in the mid at a sample time. `midX2` is bid + ask (doubled mid, an integer), or null if a
-   * side of the book is empty, in which case the sample is skipped (D-032): the next return is taken
+   * side of the book is empty, in which case the sample is skipped: the next return is taken
    * from the last good mid and divided by the real elapsed time, so it stays a fair per-second rate.
    */
   sample(timeMs: number, midX2: number | null): void {

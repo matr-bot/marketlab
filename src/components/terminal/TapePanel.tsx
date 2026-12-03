@@ -10,7 +10,7 @@ const ROWS = 60;
 /**
  * Time & sales: every trade, newest first. The price is green when it ticked up from the previous
  * trade and red when it ticked down, with no arrow (D-071); the side that crossed the spread is a
- * neutral label (D-067, D-068).
+ * neutral label.
  */
 export function TapePanel({ tape }: { tape: readonly FrameTrade[] }) {
   const rows = tape.slice(0, ROWS);
@@ -28,8 +28,8 @@ export function TapePanel({ tape }: { tape: readonly FrameTrade[] }) {
         <tbody>
           {rows.map((t) => {
             const buyer = t.aggressor === "buy";
-            // The price's color is its tick (up or down from the previous trade), with no arrow (D-071);
-            // who crossed the spread is a neutral label (D-067, D-068).
+            // The price's color is its tick (up or down from the previous trade), with no arrow;
+            // who crossed the spread is a neutral label.
             const tick = t.tick === "up" ? styles.up : styles.down;
             return (
               <tr key={t.seq} data-aggressor={t.aggressor} data-tick={t.tick}>

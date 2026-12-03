@@ -146,7 +146,7 @@ export class StrategyRunner {
   cash = 0;
   /** Completed round trips (exits that closed shares). */
   trades = 0;
-  /** size × the first mid it saw, in cents: what returns are measured against (D-063). Null until then. */
+  /** size × the first mid it saw, in cents: what returns are measured against. Null until then. */
   capital: number | null = null;
 
   constructor(
@@ -179,7 +179,7 @@ export class StrategyRunner {
     return this.log;
   }
 
-  /** Every mid the rules saw, oldest first: the input the glass box's Python replays (D-065). */
+  /** Every mid the rules saw, oldest first: the input the glass box's Python replays. */
   get mids(): readonly (readonly [number, number])[] {
     return this.seen;
   }

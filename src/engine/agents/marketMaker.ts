@@ -4,7 +4,7 @@ import type { BookView } from "../matchingEngine";
 import type { Cents, RestingOrder, Side } from "../types";
 import type { Agent, AgentContext, AgentSpec } from "./agent";
 
-// Avellaneda–Stoikov market maker (D-033 to D-036). Avellaneda & Stoikov (2008), "High-frequency
+// Avellaneda–Stoikov market maker (D-033). Avellaneda & Stoikov (2008), "High-frequency
 // trading in a limit order book", Quantitative Finance 8(3). Inventory limits as in Guéant,
 // Lehalle & Fernandez-Tapia (2013).
 //
@@ -19,7 +19,7 @@ export interface MarketMakerParams {
   readonly gamma: number;
   /** Fill-intensity decay k, per cent: fills fall off as e^(−k·distance). */
   readonly k: number;
-  /** Rolling horizon τ in seconds (the market never "closes", D-034). */
+  /** Rolling horizon τ in seconds (the market never "closes"). */
   readonly tauSec: number;
   /** Shares per lot; inventory q is measured in lots. */
   readonly lotSize: number;
@@ -32,7 +32,7 @@ export interface MarketMakerParams {
   /** Calm volatility (log return per √s) that size is measured against. */
   readonly sigma0: number;
   /**
-   * Caps in cents on the inventory skew |r − s| and on the half-spread δ/2 (D-047). Neither binds in
+   * Caps in cents on the inventory skew |r − s| and on the half-spread δ/2. Neither binds in
    * calm markets; under stress the uncapped formulas can put the reservation price below zero and an
    * ask at 1¢. A real desk has the same limits: it quotes wide in a crash, never at absurd prices.
    */
@@ -42,8 +42,8 @@ export interface MarketMakerParams {
 
 export const DEFAULT_MM_PARAMS: MarketMakerParams = {
   gamma: 0.01,
-  // Fitted from fill rates in the full demo market (D-049): quoting at k = 1.5 measures k = 1.52, a
-  // self-consistent fit; profitable on 12 of 12 calm runs. (D-033 had set 1.0 by a P&L sweep, in a
+  // Fitted from fill rates in the full demo market: quoting at k = 1.5 measures k = 1.52, a
+  // self-consistent fit; profitable on 12 of 12 calm runs. (An earlier P&L sweep had set 1.0, in a
   // market with no value traders to anchor the price.)
   k: 1.5,
   tauSec: 60,
@@ -67,7 +67,7 @@ export interface QuoteInputs {
   readonly othersBestBid: Cents | null;
   readonly othersBestAsk: Cents | null;
   readonly tick: Cents;
-  /** A headline's liquidity multiplier on the base size (default 1, D-053). */
+  /** A headline's liquidity multiplier on the base size (default 1). */
   readonly liquidity?: number;
 }
 
@@ -98,7 +98,7 @@ export function computeQuotes(p: MarketMakerParams, i: QuoteInputs): Quotes {
 
   let bidPrice = toTick(reservation - spread / 2, i.tick, "down");
   let askPrice = toTick(reservation + spread / 2, i.tick, "up");
-  // Post-only (D-035): never at or through another trader's best price on the other side. The
+  // Post-only: never at or through another trader's best price on the other side. The
   // bid can only move down and the ask only up, so bid < ask still holds afterwards. The clamp can
   // push a price off the legal range (bid below one tick, ask above the cap); that side then has
   // no legal post-only price and is not quoted (Codex review).
@@ -147,13 +147,13 @@ export class MarketMaker implements Agent {
       liquidity: ctx.liquidityMultiplier,
     });
 
-    // Replace a side only if its price or size changed (D-036): an unchanged quote keeps its
+    // Replace a side only if its price or size changed: an unchanged quote keeps its
     // time priority. Cancel everything that changes first, then place, so the market maker never
     // briefly crosses its own quotes.
     const toPlace: Array<{ side: Side; quote: Quote }> = [];
     for (const side of ["buy", "sell"] as const) {
       const wanted = side === "buy" ? quotes.bid : quotes.ask;
-      const resting: RestingOrder[] = own.filter((o) => o.side === side); // oldest first (agent contract, D-026)
+      const resting: RestingOrder[] = own.filter((o) => o.side === side); // oldest first (agent contract)
       const keep = wanted !== null && resting.length === 1 && resting[0].price === wanted.price && resting[0].qty === wanted.qty;
       if (keep) continue;
       for (const o of resting) ctx.cancel(o.id);

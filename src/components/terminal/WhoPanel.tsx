@@ -9,13 +9,13 @@ import styles from "./terminal.module.css";
 const signed = (n: number) => (n > 0 ? `+${formatQty(n)}` : formatQty(n));
 
 /**
- * WHO moved the price (D-054, D-076): aggressive volume by trader type as a fixed table, one row per
+ * WHO moved the price (D-054): aggressive volume by trader type as a fixed table, one row per
  * type whether it traded or not (zero rows in gray), so nothing shifts as types come and go. SELL QTY
  * hit bids, BUY QTY lifted asks; % is the type's share of all aggressive volume in the window (whole
  * percentages that sum to 100); NET is buying minus selling. The last 60 s by default; a clicked GP
  * candle shows that candle's window (the header says which).
  */
-/** `full`: trader names in full ("Market makers"; "You" without its explanation), for the landing page, which cannot abbreviate (D-106). */
+/** `full`: trader names in full ("Market makers"; "You" without its explanation), for the landing page, which cannot abbreviate. */
 export function WhoPanel({ who, full = false }: { who: Attribution; full?: boolean }) {
   const { rows, net } = whoTable(who);
   const main = who.selling.shares >= who.buying.shares ? { word: "selling", side: who.selling } : { word: "buying", side: who.buying };

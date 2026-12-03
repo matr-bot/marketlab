@@ -52,19 +52,19 @@ interface Run {
   readonly seed: number;
   /** Bumped by RERUN, SEED and SCN to start the market again from the open. */
   readonly runId: number;
-  /** The student's strategy, started again at the open of a rerun (D-062). */
+  /** The student's strategy, started again at the open of a rerun. */
   readonly strategy: StrategySpec | null;
 }
 
-/** The panels on the fixed grid, plus the drawer (D-074). The active one has the amber border. */
+/** The panels on the fixed grid, plus the drawer. The active one has the amber border. */
 type PanelId = "GP" | "TAPE" | "WHO" | "BOOK" | "TKT" | "DRAWER";
-/** Desk messages that open a collapsed drawer: a headline always, panic and vacuum unless the student collapsed it since (D-074). */
+/** Desk messages that open a collapsed drawer: a headline always, panic and vacuum unless the student collapsed it since. */
 const DRAWER_KINDS: ReadonlySet<string> = new Set(["headline", "panic", "vacuum"]);
 
 
 /**
  * Ask /api/interpret; if the route is unreachable (no Wi-Fi) fall back here the same way, and if the
- * firewall's rate limit answered 429 before the route (D-092), say so with the route's own wording.
+ * firewall's rate limit answered 429 before the route, say so with the route's own wording.
  */
 async function interpret(headline: string): Promise<InterpretResponse> {
   try {
@@ -81,7 +81,7 @@ async function interpret(headline: string): Promise<InterpretResponse> {
   }
 }
 
-/** Ask /api/interpret for a strategy (D-064); the same fallbacks as headlines (D-092). */
+/** Ask /api/interpret for a strategy; the same fallbacks as headlines. */
 async function interpretStrategyText(text: string): Promise<StrategyResponse> {
   try {
     const res = await fetch("/api/interpret", {
@@ -111,7 +111,7 @@ function showRunInAddressBar(scenario: Scenario, seed: number, learn: boolean) {
 }
 
 /**
- * The terminal (D-074): a fixed grid, chart, TAPE and WHO on the left, BOOK, TKT and EXR (once there is
+ * The terminal: a fixed grid, chart, TAPE and WHO on the left, BOOK, TKT and EXR (once there is
  * a fill) on the right, and a bottom drawer for STRAT, CHAT and NEWS. A typed function code focuses its
  * panel or opens its drawer pane; nothing sits on screen as an empty box.
  */
@@ -132,15 +132,15 @@ export function Terminal() {
   const [selectedCandle, setSelectedCandle] = useState<number | null>(null);
   const [active, setActive] = useState<PanelId>("GP");
   const [ticketTab, setTicketTabState] = useState<TicketTab>("ORDER");
-  /** Orders in the execution report the student has seen on FILLS (D-075). */
+  /** Orders in the execution report the student has seen on FILLS. */
   const [fillsSeen, setFillsSeen] = useState(0);
   // The drawer: collapsed in free play; open on NEWS when a scenario opens (its brief, task and calendar).
   const scenarioOnLoad = initial !== null && initial.run.scenario.id !== FREE_PLAY.id;
-  // closed: the tab row; compact: DESK alone, full width, five lines (what a headline opens); full: STRATEGY beside DESK or NEWS (D-077).
+  // closed: the tab row; compact: DESK alone, full width, five lines (what a headline opens); full: STRATEGY beside DESK or NEWS.
   const [drawerMode, setDrawerMode] = useState<DrawerMode>(scenarioOnLoad ? "full" : "closed");
   const drawerOpen = drawerMode !== "closed";
   const [drawerSide, setDrawerSide] = useState<DrawerSide>(scenarioOnLoad ? "NEWS" : "DESK");
-  /** The student collapsed the drawer: only a headline reopens it (D-074). */
+  /** The student collapsed the drawer: only a headline reopens it. */
   const dismissed = useRef(false);
   /** Unread on the side tab not showing: the last desk message seq and headline count already seen. */
   const [seen, setSeen] = useState({ desk: -1, news: 0 });
@@ -149,18 +149,18 @@ export function Terminal() {
   const [strat, setStrat] = useState<StratState>({ phase: "compose", message: null });
   /** The English behind the strategy that was started: what the glass box quotes. */
   const [built, setBuilt] = useState<{ text: string; source: StratSource; reason: string } | null>(null);
-  /** TRADE (the terminal) or STRATEGY (builder, glass box, results), D-086. */
+  /** TRADE (the terminal) or STRATEGY (builder, glass box, results). */
   const [workspace, setWorkspace] = useState<Workspace>("TRADE");
-  /** The example is offered once, the first time STRATEGY opens with nothing built (D-088). */
+  /** The example is offered once, the first time STRATEGY opens with nothing built. */
   const examplePreloaded = useRef(false);
-  /** The strategy's equity per sim second, as the engine recorded it (D-086). */
+  /** The strategy's equity per sim second, as the engine recorded it. */
   const [equity, setEquity] = useState<readonly number[]>([]);
   const pendingApply = useRef(false);
   const wantRunData = useRef(false);
   const latestSeqRef = useRef(-1);
   const say = useCallback((text: string, seen?: number) => setReply({ text, seen: seen ?? latestSeqRef.current }), []);
 
-  // The worker decides whether a headline is accepted (at most one per 3 s of sim time, D-051).
+  // The worker decides whether a headline is accepted (at most one per 3 s of sim time).
   const onShockResult = useCallback(
     (r: PresetResult) => {
       say(r.ok ? `${r.code} · ${r.headline}${r.note ? ` · ${r.note}` : ""}` : r.message);
@@ -186,7 +186,7 @@ export function Terminal() {
   );
   const spec: RunSpec | null = run === null ? null : { seed: run.seed, scenarioId: run.scenario.id, runId: run.runId, strategy: run.strategy };
   const { status, restart: restartMarket, sendShock, sendRelease, sendParams, requestWho, sendCustomShock, sendOrder, sendCancel, sendStrategy, sendStopStrategy, requestRunData } = useMarket(spec, { speed, paused }, { onShockResult, onOrderResult, onWho, onRunData });
-  // The equity curve (D-086): each time the engine records a second of equity, fetch its record. Sampled by
+  // The equity curve: each time the engine records a second of equity, fetch its record. Sampled by
   // the engine at exact sim seconds, so the same seed and spec give the same curve; runs in TRADE too.
   const equityPoints = status.kind === "live" ? (status.market.strategy?.points ?? 0) : 0;
   useEffect(() => {
@@ -204,12 +204,12 @@ export function Terminal() {
   const headlineCount = market?.headlines.length ?? 0;
   const markSeen = useCallback((side: DrawerSide) => setSeen((s) => (side === "DESK" ? { ...s, desk: lastChatSeq } : { ...s, news: headlineCount })), [lastChatSeq, headlineCount]);
   /**
-   * Open the drawer (D-077). "full" (the default) shows STRATEGY beside DESK or NEWS; "compact" is DESK
+   * Open the drawer. "full" (the default) shows STRATEGY beside DESK or NEWS; "compact" is DESK
    * alone and never shrinks a drawer that is already full. NEWS is always full: its brief needs room.
    */
   /**
-   * Switch workspace (D-086). The first time STRATEGY opens with nothing built, the builder gets the
-   * example (D-088): fixed data, no AI call, so the glass box is full and START is ready.
+   * Switch workspace. The first time STRATEGY opens with nothing built, the builder gets the
+   * example: fixed data, no AI call, so the glass box is full and START is ready.
    */
   const openWorkspace = (w: Workspace) => {
     if (w === "STRATEGY" && !examplePreloaded.current && strat.phase === "compose" && market?.strategy == null) {
@@ -247,7 +247,7 @@ export function Terminal() {
   );
 
   /**
-   * A function code (D-074, D-075): STRAT, CHAT and NEWS open the drawer (CHAT on the DESK side); TKT
+   * A function code: STRAT, CHAT and NEWS open the drawer (CHAT on the DESK side); TKT
    * and EXR open the ticket's ORDER and FILLS tabs; the panels on the grid take the amber border.
    */
   const open = useCallback(
@@ -275,7 +275,7 @@ export function Terminal() {
     return true;
   }, [news, sendParams]);
 
-  /** Start the previewed strategy: clamped by the engine's own rules, through the command queue (D-062). False if there is none. */
+  /** Start the previewed strategy: clamped by the engine's own rules, through the command queue. False if there is none. */
   const startStrategy = (): boolean => {
     if (strat.phase !== "preview") return false;
     let clamped: StrategySpec;
@@ -296,7 +296,7 @@ export function Terminal() {
   const submitStrategy = async (text: string) => {
     openDrawer();
     setStrat({ phase: "interpreting", text });
-    say("Reading…"); // inline while the AI works (D-097); its answer replaces it
+    say("Reading…"); // inline while the AI works; its answer replaces it
     const answer = await interpretStrategyText(text);
     if (!answer.ok) {
       setStrat({ phase: "compose", message: answer.message });
@@ -438,10 +438,10 @@ export function Terminal() {
     }
   };
 
-  /** A headline in the student's own words: the AI's clamped params become an editable preview (D-052). */
+  /** A headline in the student's own words: the AI's clamped params become an editable preview. */
   const interpretHeadline = async (headline: string) => {
     setNews({ phase: "interpreting", headline });
-    say("Reading…"); // inline while the AI works (D-097); its answer replaces it
+    say("Reading…"); // inline while the AI works; its answer replaces it
     const answer = await interpret(headline);
     if (!answer.ok) {
       setNews({ phase: "idle" });
@@ -481,7 +481,7 @@ export function Terminal() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Global keys (D-080): Space and F1-F4, never while typing in a field. The handler is refreshed each
+  // Global keys: Space and F1-F4, never while typing in a field. The handler is refreshed each
   // render (it reads the current state) and installed once.
   const globalKeys = useRef<(e: KeyboardEvent) => void>(() => undefined);
   useEffect(() => {
@@ -509,7 +509,7 @@ export function Terminal() {
   }, []);
 
   // Desk messages open a collapsed drawer on its DESK side: a headline always, panic or a liquidity vacuum
-  // unless the student collapsed the drawer since the last headline (D-074). Messages already there when
+  // unless the student collapsed the drawer since the last headline. Messages already there when
   // the market opens (the warm-up) only prime the count.
   const chatLog = market?.chat;
   useEffect(() => {
@@ -521,7 +521,7 @@ export function Terminal() {
     const fresh = chatLog.filter((c) => c.seq > from);
     const headline = fresh.some((c) => c.kind === "headline");
     if (headline) dismissed.current = false;
-    // Compact: DESK alone, full width, so the chart keeps its height during a shock (D-077).
+    // Compact: DESK alone, full width, so the chart keeps its height during a shock.
     if (!drawerOpen && fresh.some((c) => DRAWER_KINDS.has(c.kind)) && !dismissed.current) {
       setDrawerMode("compact");
       setDrawerSide("DESK");
@@ -537,7 +537,7 @@ export function Terminal() {
   const scenario = run?.scenario ?? FREE_PLAY;
   const shown = latestEvent !== null && latestEvent.seq > reply.seen ? formatUserEvent(latestEvent) : reply.text;
 
-  /** The strategy builder; `showRules` off in the STRATEGY workspace, whose glass box has them (D-088). */
+  /** The strategy builder; `showRules` off in the STRATEGY workspace, whose glass box has them. */
   const stratPanel = (showRules: boolean) => (
     <StrategyPanel
       state={strat}
@@ -554,7 +554,7 @@ export function Terminal() {
     />
   );
 
-  /** Name (sentence case, D-096), screen-reader label, right-aligned header detail and body of a function, wherever it is shown (D-071). */
+  /** Name (sentence case), screen-reader label, right-aligned header detail and body of a function, wherever it is shown. */
   const fn = (code: FunctionCode): { name: string; label: string; meta?: string; body: ReactNode } => {
     switch (code) {
       case "GP":
@@ -571,7 +571,7 @@ export function Terminal() {
         return {
           name: "Ticket",
           label: "Order ticket",
-          // FILLS: its cost columns are in basis points, said once in the header (D-075).
+          // FILLS: its cost columns are in basis points, said once in the header.
           meta: ticketTab === "FILLS" ? "bps" : undefined,
           body: <TicketDesk tab={ticketTab} onTab={setTicketTab} frame={frame} exr={m.exr} fillsUnread={Math.max(0, (m.exr?.orders.length ?? 0) - fillsSeen)} lastEvent={latestEvent} paused={paused} onCommand={onCommand} />,
         };
@@ -580,7 +580,7 @@ export function Terminal() {
       case "NEWS":
         return { name: "News", label: "Scenario & headlines", body: <NewsPanel scenario={scenario} market={m} onCommand={onCommand} /> };
       case "EXR":
-        // Not a panel of its own any more: the ticket's FILLS tab (D-075).
+        // Not a panel of its own any more: the ticket's FILLS tab.
         return { name: "Fills", label: "Execution report", body: <ExecPanel exr={m.exr} /> };
     }
   };
@@ -594,7 +594,7 @@ export function Terminal() {
       </Panel>
     );
   };
-  // The glass box for the STRATEGY workspace (D-086): the strategy that is running, or the preview being
+  // The glass box for the STRATEGY workspace: the strategy that is running, or the preview being
   // edited (clamped exactly as START would clamp it, so it shows what the engine would run).
   const downloadRun = () => {
     wantRunData.current = true;

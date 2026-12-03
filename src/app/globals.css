@@ -1,5 +1,5 @@
 /* Colors, fonts and sizes: every one comes from src/components/terminal/tokens.ts, set on <html> by
-   layout.tsx (D-068, D-094). This file only uses them. */
+   layout.tsx (D-068). This file only uses them. */
 :root {
   color-scheme: dark;
 }
@@ -18,13 +18,13 @@ body {
 body {
   background: var(--bg);
   color: var(--data);
-  /* The interface face (D-096): labels, buttons and panel names in Plex Sans. Numbers are set in Plex
+  /* The interface face: labels, buttons and panel names in Plex Sans. Numbers are set in Plex
      Mono where they are drawn (terminal.module.css lists them). */
   font-family: var(--font-sans);
   font-size: var(--fs-data);
   line-height: 1.35;
   /* Tabular figures on the body too (every digit the same width, so a number that misses the mono
-     face still never jitters) and a slashed zero (D-078). */
+     face still never jitters) and a slashed zero. */
   font-variant-numeric: tabular-nums slashed-zero;
   font-feature-settings: "tnum" 1, "zero" 1;
   -webkit-font-smoothing: antialiased;
@@ -49,7 +49,7 @@ input {
   font: inherit;
 }
 
-/* Only weights 400, 500 and 600 are loaded, all upright (D-105): bold, strong and table headers default
+/* Only weights 400, 500 and 600 are loaded, all upright: bold, strong and table headers default
    to 700, which the browser would fake, so they use the heaviest weight we load. */
 b,
 strong,

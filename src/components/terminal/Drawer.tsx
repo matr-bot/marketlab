@@ -9,7 +9,7 @@ export type DrawerSide = "DESK" | "NEWS";
 export type DrawerMode = "closed" | "compact" | "full";
 
 /**
- * The bottom drawer (D-074, D-077): STRAT, CHAT and NEWS share it. Closed it is one row of tabs, so the
+ * The bottom drawer (D-074): STRAT, CHAT and NEWS share it. Closed it is one row of tabs, so the
  * chart and tape get the screen. Compact (what a headline opens) is DESK alone, full width, five lines,
  * newest on top. Full (STRATEGY opened by hand, or NEWS) shows two panes: the strategy on the left and
  * DESK or NEWS on the right. Unread counts sit on the side tab that is not showing.

@@ -147,7 +147,7 @@ function expectSubmitInvariants(order: OrderInput, r: Extract<SubmitResult, { ok
   for (let i = 0; i < r.fills.length; i++) {
     const f = r.fills[i];
     expect(f.qty).toBeGreaterThan(0);
-    // Integer money (D-001, D-019): price, size and notional are exact integers.
+    // Integer money: price, size and notional are exact integers.
     expect(Number.isSafeInteger(f.price) && Number.isSafeInteger(f.qty) && Number.isSafeInteger(f.price * f.qty)).toBe(true);
     expect(f.aggressor).toBe(order.side);
     expect(f.buy.ownerId).not.toBe(f.sell.ownerId); // no self-trades, ever

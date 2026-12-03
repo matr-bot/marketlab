@@ -35,7 +35,7 @@ export function summarizeUnit(report) {
 }
 
 /**
- * The claims, each backed by named tests and said in one plain sentence on the landing page (D-106); the
+ * The claims, each backed by named tests and said in one plain sentence on the landing page; the
  * test names stay in proof.json. A claim is shown only if every one of its tests is found and
  * passed; otherwise it is left out (never shown on faith).
  */
@@ -57,7 +57,7 @@ export function backedClaims(tests) {
   });
 }
 
-/** The CI jobs that prove cross-platform determinism (D-091): .github/workflows/ci.yml. */
+/** The CI jobs that prove cross-platform determinism: .github/workflows/ci.yml. */
 export const CROSS_PLATFORM_JOBS = ["determinism (ubuntu-latest, 22)", "determinism (ubuntu-latest, 24)", "determinism (macos-latest, 22)", "determinism (macos-latest, 24)", "browser-determinism"];
 /** In capitals like the other labels; the page sets it in sentence case, so the platform names live in the sentence. */
 export const CROSS_PLATFORM_LABEL = "DETERMINISTIC REPLAY ACROSS SYSTEMS AND BROWSERS";
@@ -67,7 +67,7 @@ export const CROSS_PLATFORM_SENTENCE = "The same seed gives the same market, fil
  * The cross-platform verdict from a commit's GitHub check runs:
  * - "failed" when any required job finished otherwise than successfully or cancelled: it blocks the build;
  * - "pending" when any is missing or still running (and none failed): the build waits;
- * - "incomplete" when all finished but one or more were cancelled (a runner that never came, D-103): the
+ * - "incomplete" when all finished but one or more were cancelled (a runner that never came): the
  *   build proceeds like one whose jobs were still running at the deadline, without the cross-platform claim;
  * - "passed" when every one succeeded.
  * @param {Array<{ name: string, status: string, conclusion: string | null }>} runs

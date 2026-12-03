@@ -35,8 +35,8 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
   const text = `${side.toUpperCase()} ${qty.trim()}${type === "limit" ? ` @ ${price.trim()}` : ""}`;
   const cmd = qty.trim() === "" || (type === "limit" && price.trim() === "") ? null : parseCommand(text);
   const order = cmd !== null && cmd.kind === "order" ? cmd.order : null;
-  // Why SEND is disabled (QA #10), as a short label (D-072); the full reason is the tooltip. Text that
-  // is not a number parses as a headline (D-061), so the ticket says what it needs itself.
+  // Why SEND is disabled (QA #10), as a short label; the full reason is the tooltip. Text that
+  // is not a number parses as a headline, so the ticket says what it needs itself.
   const blocked: { label: string; reason: string } | null =
     order !== null
       ? null
@@ -64,7 +64,7 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
     setSide(s);
     if (type === "limit") fillPrice(s === "buy" ? frame.bid : frame.ask);
   };
-  // The ticket's letters (D-080), with focus anywhere inside TKT: B, S, M, L. They are not valid in QTY
+  // The ticket's letters, with focus anywhere inside TKT: B, S, M, L. They are not valid in QTY
   // or PX, so they never take a character from a field. ↵ in a field sends, as before.
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const action = ticketAction(e.key, { ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey });
@@ -77,7 +77,7 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
     else chooseType(action);
   };
 
-  // What the order would do, from the book on screen: one line of data (D-072); slippage in basis
+  // What the order would do, from the book on screen: one line of data; slippage in basis
   // points of the mid. Learn mode adds the words and cents per share.
   let preview: string;
   let explain: ReactNode = null;
@@ -234,7 +234,7 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
         </div>
       )}
 
-      {/* The outcome of the last order; not drawn until there is one (D-073). */}
+      {/* The outcome of the last order; not drawn until there is one. */}
       {lastEvent !== null ? (
         <div className={styles.lastMessage} data-testid="ticket-message">
           {formatUserEvent(lastEvent)}
@@ -246,7 +246,7 @@ export function TicketPanel({ frame, lastEvent, paused, onCommand }: { frame: Fr
   );
 }
 
-/** OPEN (D-075): the student's resting limit orders, newest last, with Cancel all. */
+/** OPEN: the student's resting limit orders, newest last, with Cancel all. */
 export function OpenOrders({ orders, onCommand }: { orders: Frame["desk"]["openOrders"]; onCommand: (text: string) => void }) {
   return (
     <div className={styles.openOrders} data-testid="open-orders">

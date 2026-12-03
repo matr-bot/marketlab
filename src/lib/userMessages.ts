@@ -6,7 +6,7 @@ import { formatAvgPrice, formatPrice, formatQty } from "./format";
  * (D-072). Every number in it comes from the event the engine logged.
  */
 export function formatUserEvent(e: UserEvent): string {
-  // The strategy's orders say so, so they are never mistaken for the student's own (D-062).
+  // The strategy's orders say so, so they are never mistaken for the student's own.
   return e.source === "strategy" ? `STRAT · ${describe(e)}` : describe(e);
 }
 

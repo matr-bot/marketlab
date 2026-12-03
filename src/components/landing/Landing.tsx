@@ -6,11 +6,11 @@ import type { AgentModel } from "@/lib/models";
 import { Figure } from "./Figure";
 import styles from "./landing.module.css";
 
-// The landing page (D-100, design v2 step C; less template in D-106): financial press on paper. One idea,
+// The landing page (D-100): financial press on paper. One idea,
 // said once: an event-driven investing simulator. Read the news, value the stock, trade the panic, get
 // scored. Figure 1 is the real engine replaying the rate shock, price against fair value, with three
 // numbered notes that show how a mission works. The missions are the product; the Pro terminal and the
-// generated proof are one click away. No stat is typed by hand (D-085): the crowd,
+// generated proof are one click away. No stat is typed by hand: the crowd,
 // the seed, the build and the proof come from data. No amber on this page.
 
 const KIND: Readonly<Record<Mission["kind"], string>> = { event: "Event", execution: "Execution", signal: "Alternative data" };
@@ -59,7 +59,7 @@ export function Landing({ agents, models, demoSeed, build, proof }: { agents: nu
           </p>
         </div>
         <Figure seed={demoSeed} />
-        {/* The market itself is a glass box (D-083): who the traders in Figure 1 are, and the published model behind each, one click away. */}
+        {/* The market itself is a glass box: who the traders in Figure 1 are, and the published model behind each, one click away. */}
         <details className={styles.layer} data-testid="agents">
           <summary>
             <span className={styles.plus} aria-hidden />

@@ -1,7 +1,7 @@
 import { nextUp } from "./detMath";
 import type { Rng } from "./rng";
 
-// When each order source (an agent) sends its next order (D-020, D-021).
+// When each order source (an agent) sends its next order (D-020).
 //
 // Each source is a Poisson process: on average `rate` orders per second, with independent,
 // exponentially distributed gaps between them, so arrivals are irregular rather than evenly

@@ -29,7 +29,7 @@ export interface FundamentalParams {
 }
 
 export const DEFAULT_FUNDAMENTAL_PARAMS: FundamentalParams = {
-  sigmaV: 2.0e-5, // ≈ 0.37¢/√s at $187: half the observed calm mid volatility (D-032)
+  sigmaV: 2.0e-5, // ≈ 0.37¢/√s at $187: half the observed calm mid volatility
   stepMs: 1_000,
   bound: 5,
 };
@@ -117,7 +117,7 @@ export class Fundamental {
   /**
    * A headline at `timeMs`. V jumps by the shock (shocks compound: each headline is new news). If a
    * shock is still active, each setting takes the more stressed of the two (larger sensitivity and
-   * volatility, smaller liquidity) and the window runs to the later end (D-043, D-053), so repeated
+   * volatility, smaller liquidity) and the window runs to the later end, so repeated
    * headlines never multiply stress without limit.
    */
   shock(raw: ShockParams, timeMs: number): ShockParams {

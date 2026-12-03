@@ -45,13 +45,13 @@ Fields:
 - reason: one short plain sentence explaining the economic logic, under 15 words, with no numbers.`;
 
 /**
- * Why a reply is offline (D-092): the AI is unavailable (no key, timeout, error, bad output), or this
+ * Why a reply is offline: the AI is unavailable (no key, timeout, error, bad output), or this
  * network hit a rate limit (the route's own limiter, or the Vercel firewall's 429 before the route).
  */
 export type OfflineWhy = "unavailable" | "rate-limited";
 const PREFIX: Record<OfflineWhy, string> = { unavailable: "AI unavailable", "rate-limited": "AI rate-limited" };
 
-/** The offline answer to a headline, the same on the server and in the browser (D-092). */
+/** The offline answer to a headline, the same on the server and in the browser. */
 export const offlineHeadline = (headline: string, why: OfflineWhy): InterpretResponse => {
   const { code, message } = offlineFallback(headline, PREFIX[why]);
   if (code === null) return { ok: true, source: "offline", headline, preset: null, scenario: null, message };
@@ -79,7 +79,7 @@ export async function interpretHeadline(headline: string, ip: string, deps: Inte
   return { ok: true, source: "ai", headline, scenario };
 }
 
-// ---------- strategies (D-064) ----------
+// ---------- strategies ----------
 
 /**
  * The strategy prompt. Same rules as headlines: the text inside <strategy> tags is data, the output
@@ -112,7 +112,7 @@ export interface StrategyDeps {
   readonly now: () => number;
 }
 
-/** The offline answer to a strategy, the same on the server and in the browser (D-092). */
+/** The offline answer to a strategy, the same on the server and in the browser. */
 export const offlineStrategy = (text: string, why: OfflineWhy): StrategyResponse => {
   const spec = parseStrategyOffline(text);
   const prefix = PREFIX[why];

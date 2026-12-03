@@ -6,7 +6,7 @@ import styles from "./terminal.module.css";
 import { Time } from "./Time";
 
 /**
- * Desk chat: the narrator's messages (D-055), every number from the engine. Newest on top (D-077), so
+ * Desk chat: the narrator's messages (D-055), every number from the engine. Newest on top, so
  * the latest event is always the first line, even in the compact five-line drawer.
  */
 export function ChatPanel({ chat }: { chat: readonly ChatMessage[] }) {

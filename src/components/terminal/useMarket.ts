@@ -19,7 +19,7 @@ export interface RunSpec {
   readonly seed: number;
   readonly scenarioId: string;
   readonly runId: number;
-  /** A strategy to start at the open (RERUN and SEED keep the student's strategy running; D-062). */
+  /** A strategy to start at the open (RERUN and SEED keep the student's strategy running). */
   readonly strategy?: StrategySpec | null;
 }
 
@@ -28,7 +28,7 @@ export interface MarketControls {
   readonly speed: number;
   readonly paused: boolean;
   /**
-   * Sim ms the worker must not run past (D-098): it checks before every tick, so a mission holding at a
+   * Sim ms the worker must not run past: it checks before every tick, so a mission holding at a
    * headline's time stops one tick before the headline lands, before any agent can trade on it.
    */
   readonly holdAt?: number;
@@ -39,14 +39,14 @@ export interface MarketHandlers {
   readonly onShockResult: (result: PresetResult) => void;
   /** An order or cancel was queued, or refused (bad size, queue full). What it did arrives in the next frames. */
   readonly onOrderResult: (result: UserQueueResult) => void;
-  /** The worker answered a WHO request for a window (a clicked candle, D-054). */
+  /** The worker answered a WHO request for a window (a clicked candle). */
   readonly onWho: (attribution: Attribution) => void;
   /** The strategy's run data arrived, for the glass box's download. */
   readonly onRunData: (data: RunData | null) => void;
 }
 
 /**
- * Starts the simulation worker for a run and asks it for one frame per animation frame (D-037). The
+ * Starts the simulation worker for a run and asks it for one frame per animation frame. The
  * next request goes out only after the previous frame has arrived, so frames never queue up. While
  * the tab is hidden the browser stops animation frames, so the market pauses with it. Nothing starts
  * until `run` is known (the page reads the link first), so the market is never built twice.
@@ -54,7 +54,7 @@ export interface MarketHandlers {
 export function useMarket(run: RunSpec | null, controls: MarketControls, handlers: MarketHandlers) {
   // The status is tagged with the run that produced it, so a restart (RERUN, SEED, SCN) reads as
   // "opening" at once, with no state set inside the effect, and a late frame from the old market is ignored.
-  // `attempt` counts Restarts after a failure (D-097): a fresh worker on the same run.
+  // `attempt` counts Restarts after a failure: a fresh worker on the same run.
   const [attempt, setAttempt] = useState(0);
   const key = run === null ? null : `${run.scenarioId}:${run.seed}:${run.runId}:${attempt}`;
   const [held, setHeld] = useState<{ key: string | null; status: MarketStatus }>({ key: null, status: { kind: "opening" } });
@@ -147,7 +147,7 @@ export function useMarket(run: RunSpec | null, controls: MarketControls, handler
   const post = useCallback((msg: ToWorker) => workerRef.current?.postMessage(msg), []);
   return {
     status,
-    /** After a failure: start a fresh worker on the same scenario and seed, from the open (D-097). */
+    /** After a failure: start a fresh worker on the same scenario and seed, from the open. */
     restart: useCallback(() => setAttempt((n) => n + 1), []),
     sendShock: useCallback((code: string) => post({ type: "shock", code }), [post]),
     sendRelease: useCallback((indicator: Indicator, actual: number | null) => post({ type: "release", indicator, ...(actual === null ? {} : { actual }) }), [post]),

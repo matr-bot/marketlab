@@ -57,7 +57,7 @@ export interface ReportOptions {
   mmParams?: MarketMakerParams;
   /** Multiply the volatility the market makers see (a stub, for "what if volatility were 4×"). */
   mmSigmaMultiplier?: number;
-  /** Multiply the volatility the noise traders see too (D-046: their offsets widen with it). */
+  /** Multiply the volatility the noise traders see too (their offsets widen with it). */
   noiseSigmaMultiplier?: number;
 }
 

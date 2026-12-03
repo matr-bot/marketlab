@@ -30,8 +30,8 @@ export const SHARPE_NOTE =
 
 const PLACEHOLDER = "e.g. buy 500 after a 3% drop, stop 1%";
 
-/** The spec on one line of data (D-072): `Buy after a drop 3%/60s · 500 shares · SL 1% · TP 0.5% · exit 120s`. */
-export function compactRule(s: StrategySpec): string {
+/** The spec on one line of data: `Buy after a drop 3%/60s · 500 shares · SL 1% · TP 0.5% · exit 120s`. */
+function compactRule(s: StrategySpec): string {
   const pct = (x: number) => `${Number((x * 100).toFixed(4))}%`;
   const parts = [`${RULE_LABELS[s.entry.rule]} ${pct(s.entry.pct)}/${s.entry.windowSec}s`, `${formatQty(s.qty)} shares`];
   if (s.stopLossPct !== null) parts.push(`SL ${pct(s.stopLossPct)}`);
@@ -58,12 +58,12 @@ function viewOf(v: number | null): string {
 }
 
 /** A decision without its time: `Stop loss: sell 500 · mid 179.94 vs level 180.03`. */
-export function decisionText(d: StrategyDecision): string {
+function decisionText(d: StrategyDecision): string {
   return decisionLine(d).slice(formatSimTime(d.time).length + 1);
 }
 
 /** One line for a decision, with the numbers the rule compared. */
-export function decisionLine(d: StrategyDecision): string {
+function decisionLine(d: StrategyDecision): string {
   const what = `${d.side === "buy" ? "buy" : "sell"} ${formatQty(d.qty)}`;
   const why: Record<StrategyDecision["reason"], string> = { entry: "entry", stopLoss: "stop loss", takeProfit: "take profit", timeExit: "time exit", stopped: "stopped by you" };
   const cmp = d.mid !== null && d.level !== null ? ` · mid ${dollars(d.mid)} vs level ${dollars(d.level)}` : d.heldSec !== null ? ` · held ${d.heldSec} s` : "";
@@ -93,7 +93,7 @@ export function StrategyPanel({
   onStop: () => void;
   onReveal: () => void;
   onNew: () => void;
-  /** The rules in words under the preview fields; off where a glass box shows them (D-088). */
+  /** The rules in words under the preview fields; off where a glass box shows them. */
   showRules?: boolean;
 }) {
   const [text, setText] = useState("");
@@ -160,7 +160,7 @@ export function StrategyPanel({
             <KeyHint k="Esc" />
           </button>
         </div>
-        {/* The rules in words; the STRATEGY workspace leaves them to its glass box (D-088). */}
+        {/* The rules in words; the STRATEGY workspace leaves them to its glass box. */}
         {showRules && (
           <ul className={styles.stratRules} data-testid="strat-rules">
             {lines.map((l) => (

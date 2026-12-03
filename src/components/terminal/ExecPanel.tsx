@@ -17,7 +17,7 @@ const per = (x2: number | null, qty: number) => (x2 === null ? null : perShareCe
  * arrival mid and cents per share. All figures come from the fill log. A positive cost is money lost
  * to the market; negative is price improvement.
  */
-export function ExecPanel({ exr, showTotals = true, empty = "No orders yet." }: { exr: FrameExecution | null; /** False for a subset of the orders, whose totals the engine's are not (D-086). */ showTotals?: boolean; /** The one quiet sentence when there is nothing to report (D-097). */ empty?: string }) {
+export function ExecPanel({ exr, showTotals = true, empty = "No orders yet." }: { exr: FrameExecution | null; /** False for a subset of the orders, whose totals the engine's are not. */ showTotals?: boolean; /** The one quiet sentence when there is nothing to report. */ empty?: string }) {
   const learn = useLearn();
   if (exr === null || exr.orders.length === 0) {
     return (
@@ -88,7 +88,7 @@ export function ExecPanel({ exr, showTotals = true, empty = "No orders yet." }: 
             </div>
           </dl>
         ) : (
-          // Totals as labels over values (D-076): Slippage = spread + impact (+ resting), in dollars, and in bps.
+          // Totals as labels over values: Slippage = spread + impact (+ resting), in dollars, and in bps.
           <dl className={styles.totals}>
             <div title="Total slippage in dollars: the sum of every order's cost versus its arrival mid.">
               <dt>Slippage</dt>

@@ -32,17 +32,17 @@ export function ordersBeyond(orders: readonly OpenOrder[], asks: readonly DepthL
   return orders.filter((o) => !shown.has(`${o.side} ${o.price}`));
 }
 
-/** The widest depth bar, in % of the row: the largest level never tints the whole row (D-071). */
-export const BAR_MAX_PCT = 50;
+/** The widest depth bar, in % of the row: the largest level never tints the whole row. */
+const BAR_MAX_PCT = 50;
 
 /**
  * One level, with a depth bar behind it, right-anchored: width = this level's size ÷ the largest size
- * shown, scaled to BAR_MAX_PCT. The tint is the side (D-068), so there is no SIDE column (D-071).
+ * shown, scaled to BAR_MAX_PCT. The tint is the side, so there is no SIDE column.
  * `mine`: the student's shares resting here (outlined row, tooltip).
  */
 function Level({ level, side, maxQty, mine }: { level: DepthLevel; side: "BID" | "ASK"; maxQty: number; mine: number }) {
   const px = formatPrice(level.price);
-  // The cents bright, the dollars gray: 186.|96 (D-081).
+  // The cents bright, the dollars gray: 186.|96.
   const big = px.length - 2;
   return (
     <div className={`${styles.bookRow} ${mine > 0 ? styles.bookMine : ""}`} data-side={side} data-price={level.price} data-qty={level.qty} data-mine={mine > 0 || undefined} title={mine > 0 ? `Your order: ${formatQty(mine)} of these ${formatQty(level.qty)} shares` : undefined}>
@@ -58,7 +58,7 @@ function Level({ level, side, maxQty, mine }: { level: DepthLevel; side: "BID" |
 }
 
 /**
- * Best bid/ask and the levels behind them, each with a depth bar in its side's muted tint (D-068)
+ * Best bid/ask and the levels behind them, each with a depth bar in its side's muted tint
  * so thinning liquidity is visible at a glance. No change highlights here: price flashes belong
  * to the status bar and TAPE. Asks sit above the spread (best at the bottom), bids below it (best
  * at the top), the same number on each side, so the spread is always centered and the panel full.
@@ -74,7 +74,7 @@ export function BookPanel({ frame }: { frame: Frame }) {
     return () => observer.disconnect();
   }, []);
   // The tick flash on a level whose size changed since the last frame: up if it grew (or is new), down
-  // if it shrank (D-078). Compared after each render, from the rows on screen.
+  // if it shrank. Compared after each render, from the rows on screen.
   const sizes = useRef<Map<string, number> | null>(null);
   useLayoutEffect(() => {
     const box = boxRef.current;

@@ -28,11 +28,11 @@ interface ProofData {
 }
 
 const day = (iso: string) => iso.slice(0, 10);
-/** proof.json's claim labels ("DETERMINISTIC REPLAY") in the page's sentence case (D-096, D-100). */
+/** proof.json's claim labels ("DETERMINISTIC REPLAY") in the page's sentence case. */
 const sentence = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 
 /**
- * PROOF (D-085): every number comes from public/proof.json, computed from the test and mutation
+ * PROOF: every number comes from public/proof.json, computed from the test and mutation
  * reports when the site was built; this file contains no figure. Without the file the section is not
  * drawn. Each claim is shown only if the tests behind it passed in that build.
  */
@@ -73,7 +73,7 @@ export function Proof({ terminal }: { terminal: string }) {
           </span>
         )}
       </div>
-      {/* One plain sentence per claim (D-106); a claim exists only if its tests passed in this build, and
+      {/* One plain sentence per claim; a claim exists only if its tests passed in this build, and
           their names are in the layer below and in proof.json. */}
       <ul className={styles.claims} data-testid="proof-claims">
         {proof.claims.map((c) => (

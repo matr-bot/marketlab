@@ -13,11 +13,11 @@ import { normalizeMinus } from "@/lib/format";
 
 export type Command =
   | { readonly kind: "empty" }
-  /** A preset headline: FED, CEO, BEAT, DOWNGRADE (D-048). */
+  /** A preset headline: FED, CEO, BEAT, DOWNGRADE. */
   | { readonly kind: "shock"; readonly code: string; readonly headline: string }
   /** Hypothetical economic release; null means the catalog's authored actual. */
   | { readonly kind: "release"; readonly indicator: Indicator; readonly actual: number | null }
-  /** Any other text: a headline for the AI to interpret (D-052). */
+  /** Any other text: a headline for the AI to interpret. */
   | { readonly kind: "news"; readonly headline: string }
   /** The student's own headline: fair-value change as a fraction (−0.03 = −3%), panic sensitivity, duration in seconds. */
   | { readonly kind: "customShock"; readonly fairValuePct: number; readonly panicSensitivity: number; readonly durationSec: number }
@@ -33,9 +33,9 @@ export type Command =
   | { readonly kind: "link" }
   | { readonly kind: "help" }
   | { readonly kind: "session" }
-  /** Open a function in the active panel (CLAUDE.md, Command bar; D-066). */
+  /** Open a function in the active panel (CLAUDE.md, Command bar). */
   | { readonly kind: "open"; readonly code: FunctionCode }
-  /** A trading idea for the strategy agent: `STRAT buy after a 3% drop` (D-064). */
+  /** A trading idea for the strategy agent: `STRAT buy after a 3% drop`. */
   | { readonly kind: "strategy"; readonly text: string }
   | { readonly kind: "stopStrategy" }
   | { readonly kind: "error"; readonly message: string };
@@ -44,7 +44,7 @@ export type Command =
 export const FUNCTION_CODES = ["GP", "WHO", "CHAT", "TAPE", "BOOK", "TKT", "STRAT", "NEWS", "EXR"] as const;
 export type FunctionCode = (typeof FUNCTION_CODES)[number];
 
-/** Longest accepted command (D-051). */
+/** Longest accepted command. */
 export const MAX_COMMAND_LENGTH = 200;
 /** Speeds the SPEED command accepts, as multiples of real time. */
 export const SPEEDS = [1, 2, 4, 8] as const;
@@ -149,7 +149,7 @@ export function parseCommand(input: string): Command {
   if (all.length === 1 && all[0].toUpperCase() === "MLAB") return { kind: "error", message: "Type a code or a headline after MLAB, e.g. MLAB FED. Type HELP for the list of commands." };
   const words = all[0].toUpperCase() === "MLAB" ? all.slice(1) : all;
   const verb = words[0].toUpperCase();
-  // Numbers typed or pasted with the display minus (−) read like "-" (D-104); a headline keeps its own text.
+  // Numbers typed or pasted with the display minus (−) read like "-"; a headline keeps its own text.
   const args = words.slice(1).map(normalizeMinus);
   const news: Command = { kind: "news", headline: input.trim().replace(/\s+/g, " ") };
   const unknown: Command = { kind: "error", message: `Unknown command "${input.trim()}". Type HELP for the list of commands.` };
@@ -163,7 +163,7 @@ export function parseCommand(input: string): Command {
     if (args.length > 1 && !numeric) return news;
     return parseRelease(verb as Indicator, args);
   }
-  // A function code alone opens it; followed by words it is a headline (D-061), except STRAT and NEWS below.
+  // A function code alone opens it; followed by words it is a headline, except STRAT and NEWS below.
   if (args.length === 0 && (FUNCTION_CODES as readonly string[]).includes(verb)) return { kind: "open", code: verb as FunctionCode };
   // STRAT is not an English word: whatever follows is the strategy. NEWS <headline> is a headline
   // without the prefix. Both keep the text as typed (spacing tidied).

@@ -36,7 +36,7 @@ function headlineText(h: FrameHeadline): string {
 /**
  * The notes for a replay so far: 1 at the first headline; 2 at the lowest price after it, below fair value
  * by the gap it states; 3 at the first candle that has climbed back half of that gap. 2 and 3 appear
- * together. Candles close at their end (D-102).
+ * together. Candles close at their end.
  */
 export function figureNotes(
   candles: readonly Candle[],

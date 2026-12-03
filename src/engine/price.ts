@@ -1,7 +1,7 @@
 import type { Cents } from "./types";
 import { MAX_PRICE_CENTS } from "./validation";
 
-// The one place a computed (floating-point) price becomes a whole-cent price (D-019, D-027).
+// The one place a computed (floating-point) price becomes a whole-cent price (D-019).
 
 /**
  * Round a computed price to the tick grid. Buys round DOWN and sells round UP, so rounding never

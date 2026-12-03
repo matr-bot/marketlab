@@ -444,5 +444,7 @@ price?", the strategy agent + glass box, the execution report.
 - TypeScript strict mode. Small, focused commits with clear messages.
 - Every engine change comes with Vitest tests. Run tests before committing.
 - Plan before large changes: explain the plan, then implement.
+- Decision IDs (D-107): DECISIONS.md, commit messages and test names carry them; in code, at most one per
+  file, in its header comment.
 - Visual style: see "Design System" above (tokens only, gray labels, white numbers, amber only for
   the active panel / primary action / cursor, sharp borders, keyboard first).

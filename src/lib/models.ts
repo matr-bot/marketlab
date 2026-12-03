@@ -3,7 +3,7 @@ import type { AgentType } from "@/engine/types";
 
 /**
  * The crowd as the landing page explains it (D-083): each trader type in plain words, then the
- * published model behind it, its citation and the decisions that set our parameters. Counts come from
+ * published model behind it, its citation and how MarketLab sets its parameters. Counts come from
  * the demo crowd itself (`demoAgents`), never typed in.
  */
 export interface AgentModel {
@@ -13,7 +13,7 @@ export interface AgentModel {
   readonly plain: string;
   readonly model: string;
   readonly citation: string;
-  /** How MarketLab uses it, with the decisions that record it. */
+  /** How MarketLab uses it; the decisions behind the numbers are in docs/DECISIONS.md. */
   readonly detail: string;
 }
 
@@ -24,7 +24,7 @@ export const AGENT_MODELS: readonly AgentModel[] = [
     plain: "Quote a price to buy and a price to sell, and earn the gap.",
     model: "Avellaneda–Stoikov optimal market making",
     citation: "Avellaneda, M. & Stoikov, S. (2008). High-frequency trading in a limit order book. Quantitative Finance, 8(3), 217–224.",
-    detail: "Quotes around a reservation price that leans against inventory; the spread widens with volatility and risk aversion. Fill-rate decay k = 1.5, estimated from the simulated fill rates; skew and half-spread capped at 25¢ (D-033 to D-036, D-047, D-049).",
+    detail: "Quotes around a reservation price that leans against inventory; the spread widens with volatility and risk aversion. Fill-rate decay k = 1.5, estimated from the simulated fill rates; skew and half-spread capped at 25¢.",
   },
   {
     type: "value",
@@ -32,7 +32,7 @@ export const AGENT_MODELS: readonly AgentModel[] = [
     plain: "Buy below what they think the stock is worth, sell above it.",
     model: "Fundamentalist agents in the Chiarella–Iori fundamentalist–chartist–noise framework",
     citation: "Chiarella, C. & Iori, G. (2002). A simulation analysis of the microstructure of double auction markets. Quantitative Finance, 2(5), 346–353.",
-    detail: "Each trades toward a belief about fair value, which follows a random walk and jumps on news; a headline moves fair value, and these traders move the price toward it (D-044).",
+    detail: "Each trades toward a belief about fair value, which follows a random walk and jumps on news; a headline moves fair value, and these traders move the price toward it.",
   },
   {
     type: "panic",
@@ -40,7 +40,7 @@ export const AGENT_MODELS: readonly AgentModel[] = [
     plain: "Sell when the drop passes their own pain point; one panic sets off the next.",
     model: "Heterogeneous threshold cascade",
     citation: "Granovetter, M. (1978). Threshold models of collective behavior. American Journal of Sociology, 83(6), 1420–1443.",
-    detail: "Each has a different drawdown threshold, so a fall that triggers the most nervous pushes the price to the next threshold; they rebuild positions once the market is calm (D-045).",
+    detail: "Each has a different drawdown threshold, so a fall that triggers the most nervous pushes the price to the next threshold; they rebuild positions once the market is calm.",
   },
   {
     type: "noise",
@@ -48,7 +48,7 @@ export const AGENT_MODELS: readonly AgentModel[] = [
     plain: "Send small random orders, the everyday background of a market.",
     model: "Zero-intelligence traders",
     citation: "Gode, D. K. & Sunder, S. (1993). Allocative efficiency of markets with zero-intelligence traders. Journal of Political Economy, 101(1), 119–137.",
-    detail: "Orders arrive as a Poisson process at random prices around the mid; they spread out and widen with volatility (D-046).",
+    detail: "Orders arrive as a Poisson process at random prices around the mid; they spread out and widen with volatility.",
   },
 ];
 

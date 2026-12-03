@@ -14,7 +14,8 @@ describe("crowd models (D-083)", () => {
     expect(AGENT_MODELS.map((m) => m.type).sort()).toEqual(types);
     for (const m of AGENT_MODELS) {
       expect(m.citation).toMatch(/\(\d{4}\)/);
-      expect(m.detail).toMatch(/D-0\d\d/);
+      expect(m.detail).toMatch(/\.$/); // a plain sentence; the decisions behind it live in DECISIONS.md
+      expect(m.detail).not.toMatch(/D-\d{3}/);
     }
   });
 });

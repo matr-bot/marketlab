@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { formatSimTime } from "@/engine/simClock";
 import { scenarioById } from "@/engine/scenarios";
 import { figureNotes } from "@/lib/figureNotes";
+import { MISSION_START_MS } from "@/lib/missions";
 import { formatElapsed } from "@/lib/format";
 import { MissionChart } from "../mission/MissionChart";
 import { Time } from "../terminal/Time";
@@ -19,6 +20,8 @@ const FIGURE_NO = 1;
 const LOOP_MS = 90_000;
 /** 4× real time: a loop of about 22 s. */
 const SPEED = 4;
+/** Real ms the last frame, with all three notes, stays on screen before the loop starts again (D-106). */
+export const HOLD_MS = 8_000;
 /** Desk lines in the log. */
 const LOG_LINES = 5;
 /** Figure 1's notes, by number (figureNotes.ts). */
@@ -34,12 +37,15 @@ const HANDLERS = { onShockResult: noop, onOrderResult: noop, onWho: noop, onRunD
  */
 export function Figure({ seed }: { seed: number }) {
   const [loop, setLoop] = useState(0);
-  const { status } = useMarket({ seed, scenarioId: SCENARIO.id, runId: loop, strategy: null }, { speed: SPEED, paused: false }, HANDLERS);
+  // The worker stops at the loop's end (`holdAt`, as a mission holds before a headline), so the last frame,
+  // with all three notes, stays on screen for HOLD_MS before the same market starts again. Every scenario's
+  // market opens at MISSION_START_MS (missions.test.ts), so the end is known before the first frame.
+  const { status } = useMarket({ seed, scenarioId: SCENARIO.id, runId: loop, strategy: null }, { speed: SPEED, paused: false, holdAt: MISSION_START_MS + LOOP_MS }, HANDLERS);
   const market = status.kind === "live" ? status.market : null;
   const done = market !== null && market.frame.time - market.startTime >= LOOP_MS;
   useEffect(() => {
     if (!done) return;
-    const t = window.setTimeout(() => setLoop((n) => n + 1), 0);
+    const t = window.setTimeout(() => setLoop((n) => n + 1), HOLD_MS);
     return () => window.clearTimeout(t);
   }, [done]);
   const log = market === null ? [] : market.chat.filter((c) => c.time >= market.startTime).slice(-LOG_LINES).reverse();
@@ -48,7 +54,7 @@ export function Figure({ seed }: { seed: number }) {
   const notes = market === null ? [] : figureNotes(market.candles, market.frame.candleMs, market.headlines.filter((h) => h.time >= market.startTime), market.fair, market.frame.time);
 
   return (
-    <figure className={styles.figure} data-testid="figure" data-loop={loop}>
+    <figure className={styles.figure} data-testid="figure" data-loop={loop} data-held={done || undefined}>
       <div className={styles.figureFrame} data-testid="replay" aria-label={`Replay of the ${SCENARIO.title.toLowerCase()} scenario, seed ${seed}`}>
         <div className={styles.figureHead}>
           <span>

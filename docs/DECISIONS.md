@@ -3016,9 +3016,13 @@ From the review's PR B. The look passed; the structure read as the standard gene
   - The numbered list under the chart keeps its three lines in place, hidden until their note is drawn, so
     the page does not shift as the replay loops. A headline that lifts value gets only note 1: nothing
     tests a claim about a rise.
+  - The notes appear about 7 s (real time) before the loop ends, so the replay holds its last frame, all
+    three notes on it, for 8 s (`HOLD_MS`) before the same market starts again. The worker stops at the
+    loop's end with `holdAt`, as a mission holds before a headline; an e2e checks that the clock, the loop
+    and the notes stay put through the hold, then the loop restarts.
 - **The comparison is two sentences under the hero**, not a section of three claims: "Paper trading replays
   prices that ignore you. Here, your orders move the price, and you commit to a value before the crowd
-  reacts."
+  reacts." The lede no longer says "where your own orders move the price", so it is said once.
 - **For classes is one paragraph** of what a professor does: "Send your class a mission link. Everyone gets
   the same market, so scores compare, and students paste their result from the debrief. Nothing to
   install; no accounts."

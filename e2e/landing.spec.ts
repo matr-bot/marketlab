@@ -15,6 +15,7 @@ test("the pitch: Newsreader headline on paper, ink primary action to the first m
   expect(await h1.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/Newsreader/i);
   await expect(page.getByTestId("hero-line")).toContainText("trade against 77 simulated traders"); // the crowd's size, from the agent list
   await expect(page.getByTestId("hero-line")).toContainText("scored");
+  await expect(page.getByTestId("hero-line")).not.toContainText("move the price"); // said once, in the line below (D-106)
   // D-106: the comparison is two sentences under the hero, not a section of three claims.
   await expect(page.getByTestId("hero-versus")).toHaveText("Paper trading replays prices that ignore you. Here, your orders move the price, and you commit to a value before the crowd reacts.");
   await expect(page.getByRole("heading", { name: /How a mission works|Why it isn/ })).toHaveCount(0);
@@ -38,7 +39,7 @@ test("the pitch: Newsreader headline on paper, ink primary action to the first m
 });
 
 test("Figure 1 replays the rate shock from the real engine, price against fair value, with a caption from data", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(70_000);
   await page.goto("/");
   await expect(page.getByTestId("figure-caption")).toContainText("Figure 1 — Rate shock, seed 187, replayed live.");
   const figure = page.getByTestId("figure");
@@ -48,7 +49,7 @@ test("Figure 1 replays the rate shock from the real engine, price against fair v
   // D-106: the trader table names its traders in full; the terminal can abbreviate, the landing cannot.
   await expect(figure.getByTestId("who")).toContainText("Market makers");
   await expect(figure.getByTestId("who")).not.toContainText(/\bMM\b/);
-  await expect(figure).toHaveAttribute("data-loop", "1", { timeout: 40_000 }); // a new loop: a RERUN of the same market
+  await expect(figure).toHaveAttribute("data-loop", "1", { timeout: 50_000 }); // a new loop: a RERUN of the same market, after the hold
   // The market is a glass box: who the traders are, and the model behind each, one click away.
   const agents = page.getByTestId("agents");
   await agents.locator("summary").click();
@@ -75,6 +76,26 @@ test("Figure 1's three notes appear on the replay once each moment has happened,
   const [x1, x2, x3] = [await box(1), await box(2), await box(3)];
   expect(x1).toBeLessThan(x2);
   expect(x2).toBeLessThan(x3);
+});
+
+test("Figure 1 holds its last frame, all three notes on it, for 8 s before the loop starts again (D-106)", async ({ page }) => {
+  test.setTimeout(80_000);
+  await page.goto("/");
+  const figure = page.getByTestId("figure");
+  await expect(figure).toHaveAttribute("data-held", "true", { timeout: 45_000 });
+  const clock = figure.getByTestId("replay").locator("span").nth(1);
+  const heldAt = await clock.textContent();
+  const shown = page.getByTestId("figure-notes").locator("li[data-shown]");
+  await expect(shown).toHaveCount(3);
+  // Still the same loop, the same frame and all three notes most of the way through the hold…
+  await page.waitForTimeout(7_000);
+  await expect(figure).toHaveAttribute("data-loop", "0");
+  expect(await clock.textContent()).toBe(heldAt);
+  await expect(shown).toHaveCount(3);
+  await expect(figure.getByTestId("chart-note")).toHaveCount(3);
+  // …then the same market starts again.
+  await expect(figure).toHaveAttribute("data-loop", "1", { timeout: 5_000 });
+  await expect(figure).not.toHaveAttribute("data-held", /.*/);
 });
 
 test("at phone width nothing runs past the screen: the page never scrolls sideways", async ({ page }) => {

@@ -44,7 +44,7 @@ export function Landing({ agents, models, demoSeed, build, proof }: { agents: nu
             Read the news. Value the stock. Trade the panic.
           </h1>
           <p className={styles.standfirst} data-testid="hero-line">
-            The market holds when a headline lands. You work out what the stock is now worth, then trade against {agents} simulated traders in a real order book, where your own orders move the price. Then you get scored like an analyst.
+            The market holds when a headline lands. You work out what the stock is now worth, then trade against {agents} simulated traders in a real order book. Then you get scored like an analyst.
           </p>
           <p className={styles.versus} data-testid="hero-versus">
             Paper trading replays prices that ignore you. Here, your orders move the price, and you commit to a value before the crowd reacts.

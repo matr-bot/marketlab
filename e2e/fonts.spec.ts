@@ -7,6 +7,16 @@ type Miss = { text: string; family: string; weight: string; style: string; why: 
 
 async function fontMisses(page: Page): Promise<{ checked: number; misses: Miss[] }> {
   await page.evaluate(() => document.fonts.ready);
+  // Text that rendered after `ready` (a live panel) may still be loading its face: load every face in use,
+  // so "loaded" below means the file was fetched. A weight we don't ship has no face to load either way.
+  await page.evaluate(async () => {
+    const used = new Set<string>();
+    for (const el of document.body.querySelectorAll("*")) {
+      const cs = getComputedStyle(el);
+      used.add(`${cs.fontStyle} ${cs.fontWeight} 12px ${cs.fontFamily.split(",")[0]}`);
+    }
+    await Promise.all([...used].map((f) => document.fonts.load(f).catch(() => [])));
+  });
   return page.evaluate(() => {
     const faces = [...document.fonts].map((f) => ({
       family: f.family.replace(/^["']|["']$/g, ""),

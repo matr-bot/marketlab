@@ -35,13 +35,14 @@ export function summarizeUnit(report) {
 }
 
 /**
- * The claims, each backed by named tests. A claim is shown only if every one of its tests is found and
+ * The claims, each backed by named tests and said in one plain sentence on the landing page (D-106); the
+ * test names stay in proof.json. A claim is shown only if every one of its tests is found and
  * passed; otherwise it is left out (never shown on faith).
  */
 export const CLAIMS = [
-  { id: "replay", label: "DETERMINISTIC REPLAY", tests: [{ file: "src/engine/simulation.test.ts", title: /byte-identical fill log/ }, { file: "src/engine/feed.test.ts", title: /identical fill log for the same number of ticks/ }] },
-  { id: "money", label: "INTEGER-CENT MONEY", tests: [{ file: "src/engine/matchingEngine.test.ts", title: /rejects limit price off tick/ }, { file: "src/engine/boundary.test.ts", title: /integer money/ }] },
-  { id: "network", label: "RUNS IN THE BROWSER", tests: [{ file: "src/lib/network.test.ts", title: /calls fetch only with an allowed same-origin path/ }, { file: "src/lib/network.test.ts", title: /keeps the engine and the worker off the network/ }] },
+  { id: "replay", label: "DETERMINISTIC REPLAY", sentence: "The same seed gives the same market, fill for fill, at any speed or frame rate.", tests: [{ file: "src/engine/simulation.test.ts", title: /byte-identical fill log/ }, { file: "src/engine/feed.test.ts", title: /identical fill log for the same number of ticks/ }] },
+  { id: "money", label: "INTEGER-CENT MONEY", sentence: "Money is kept in whole cents, so nothing is lost to rounding, and a price off the penny tick is rejected.", tests: [{ file: "src/engine/matchingEngine.test.ts", title: /rejects limit price off tick/ }, { file: "src/engine/boundary.test.ts", title: /integer money/ }] },
+  { id: "network", label: "RUNS IN THE BROWSER", sentence: "The market runs in your browser: the engine and its worker never touch the network.", tests: [{ file: "src/lib/network.test.ts", title: /calls fetch only with an allowed same-origin path/ }, { file: "src/lib/network.test.ts", title: /keeps the engine and the worker off the network/ }] },
 ];
 
 /**
@@ -52,13 +53,15 @@ export function backedClaims(tests) {
   return CLAIMS.flatMap((c) => {
     const found = c.tests.map((t) => tests.find((x) => x.file === t.file && t.title.test(x.title)));
     if (found.some((f) => f === undefined || f.status !== "passed")) return [];
-    return [{ id: c.id, label: c.label, tests: found.map((f) => ({ file: f.file, title: f.title, name: f.name ?? f.title })) }];
+    return [{ id: c.id, label: c.label, sentence: c.sentence, tests: found.map((f) => ({ file: f.file, title: f.title, name: f.name ?? f.title })) }];
   });
 }
 
 /** The CI jobs that prove cross-platform determinism (D-091): .github/workflows/ci.yml. */
 export const CROSS_PLATFORM_JOBS = ["determinism (ubuntu-latest, 22)", "determinism (ubuntu-latest, 24)", "determinism (macos-latest, 22)", "determinism (macos-latest, 24)", "browser-determinism"];
-export const CROSS_PLATFORM_LABEL = "DETERMINISTIC · identical on Linux/macOS · Chromium/Firefox/WebKit";
+/** In capitals like the other labels; the page sets it in sentence case, so the platform names live in the sentence. */
+export const CROSS_PLATFORM_LABEL = "DETERMINISTIC REPLAY ACROSS SYSTEMS AND BROWSERS";
+export const CROSS_PLATFORM_SENTENCE = "The same seed gives the same market, fill for fill, at any speed or frame rate, on Linux and macOS and in Chromium, Firefox and WebKit.";
 
 /**
  * The cross-platform verdict from a commit's GitHub check runs:
@@ -85,11 +88,11 @@ export function crossPlatformVerdict(runs) {
 
 /**
  * The replay claim with the cross-platform evidence folded in, when CI passed: the label becomes
- * CROSS_PLATFORM_LABEL and the CI jobs join the unit tests behind it.
- * @param {Array<{ id: string, label: string, tests: Array<{ file: string, title: string, name: string }> }>} claims
+ * CROSS_PLATFORM_LABEL, the sentence CROSS_PLATFORM_SENTENCE, and the CI jobs join the unit tests behind it.
+ * @param {Array<{ id: string, label: string, sentence: string, tests: Array<{ file: string, title: string, name: string }> }>} claims
  * @param {string} runUrl
  */
 export function withCrossPlatform(claims, runUrl) {
-  return claims.map((c) => (c.id !== "replay" ? c : { ...c, label: CROSS_PLATFORM_LABEL, tests: [...c.tests, ...CROSS_PLATFORM_JOBS.map((j) => ({ file: runUrl, title: `CI job: ${j}`, name: `CI ${j}` }))] }));
+  return claims.map((c) => (c.id !== "replay" ? c : { ...c, label: CROSS_PLATFORM_LABEL, sentence: CROSS_PLATFORM_SENTENCE, tests: [...c.tests, ...CROSS_PLATFORM_JOBS.map((j) => ({ file: runUrl, title: `CI job: ${j}`, name: `CI ${j}` }))] }));
 }
 

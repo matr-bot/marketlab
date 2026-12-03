@@ -15,7 +15,8 @@ const signed = (n: number) => (n > 0 ? `+${formatQty(n)}` : formatQty(n));
  * percentages that sum to 100); NET is buying minus selling. The last 60 s by default; a clicked GP
  * candle shows that candle's window (the header says which).
  */
-export function WhoPanel({ who }: { who: Attribution }) {
+/** `full`: trader names in full ("Market makers"; "You" without its explanation), for the landing page, which cannot abbreviate (D-106). */
+export function WhoPanel({ who, full = false }: { who: Attribution; full?: boolean }) {
   const { rows, net } = whoTable(who);
   const main = who.selling.shares >= who.buying.shares ? { word: "selling", side: who.selling } : { word: "buying", side: who.buying };
   const top = topType(main.side);
@@ -43,7 +44,7 @@ export function WhoPanel({ who }: { who: Attribution }) {
             const zero = r.sell === 0 && r.buy === 0;
             return (
               <tr key={r.key} data-type={r.key} data-zero={zero || undefined} className={zero ? styles.whoZero : undefined} title={r.name}>
-                <td>{r.label}</td>
+                <td>{full ? r.name.split(":")[0] : r.label}</td>
                 <td>{formatQty(r.sell)}</td>
                 <td>{formatQty(r.buy)}</td>
                 <td className={styles.whoPct}>

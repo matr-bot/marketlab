@@ -121,6 +121,12 @@
   color: var(--ink);
 }
 
+.versus {
+  max-width: 62ch;
+  margin-top: 16px;
+  color: var(--ink-secondary);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -232,6 +238,38 @@
   color: var(--label);
 }
 
+/* The notes on Figure 1 (D-106): one line each, numbered like the boxes on the chart. A note's line keeps
+   its place before its marker is drawn, so the page never shifts as the replay loops. */
+.notes {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.notes li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 8px;
+  align-items: baseline;
+  min-height: 20px;
+}
+
+.notes li:not([data-shown]) {
+  visibility: hidden;
+}
+
+.noteNo {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+
 .caption {
   margin-top: 8px;
   font-size: var(--fs-data);
@@ -262,24 +300,6 @@
   max-width: 64ch;
 }
 
-.columns3 {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px;
-}
-
-.columns3 > div {
-  padding-top: 12px;
-  border-top: 1px solid var(--ink);
-}
-
-.columnTitle {
-  margin-bottom: 8px;
-  font-size: var(--fs-body);
-  font-weight: 600;
-}
-
 .missions {
   grid-column: 1 / -1;
   list-style: none;
@@ -308,32 +328,20 @@
   color: var(--ink-secondary);
 }
 
+.missionFact {
+  color: var(--ink);
+}
+
+.missionLength {
+  font-size: var(--fs-label);
+  color: var(--ink-secondary);
+}
+
 .missionTitle {
   font-family: var(--font-display);
   font-size: var(--fs-hero);
   font-weight: 500;
   line-height: 1.2;
-}
-
-.missionTag {
-  color: var(--ink-secondary);
-}
-
-.classes {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 32px;
-}
-
-.classes .lead {
-  grid-column: auto;
-}
-
-.checks {
-  display: grid;
-  gap: 8px;
-  padding-left: 20px;
 }
 
 /* ---------- proof ---------- */
@@ -371,10 +379,6 @@
 
 .claimLabel {
   font-weight: 500;
-}
-
-.claimTest {
-  color: var(--ink-secondary);
 }
 
 .passed {
@@ -475,9 +479,7 @@
     font-size: var(--fs-display-mobile);
   }
 
-  .columns3,
   .missions,
-  .classes,
   .figureBottom,
   .claims li {
     grid-template-columns: minmax(0, 1fr);

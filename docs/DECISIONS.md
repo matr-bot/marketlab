@@ -2996,3 +2996,48 @@ at build time, and the download sometimes failed. A deploy should not depend on 
 - **To change a weight later:** copy the file from `@fontsource/<family>` (`files/<family>-latin-<weight>-normal.woff2`)
   into `src/app/fonts/` and add it to `layout.tsx`; the tests fail until both agree.
 - Characters outside the Latin subset (→, ␣, ↵) still fall back to a system font, as before.
+
+## D-106 · The landing page, less template
+
+From the review's PR B. The look passed; the structure read as the standard generated landing page
+(hero, three steps, missions, three claims against competitors, a checklist, proof).
+
+- **"How a mission works" is three numbered notes on Figure 1.** `src/lib/figureNotes.ts` places them from
+  the replay's own frames: 1 at the headline ("RATES +0.75 vs +0.25 expected: fair value −3.0%. In a mission,
+  the market holds here while you set your value."), 2 at the lowest price after it ("Panic sellers push
+  the price 2.5% below fair value."), 3 at the first finished candle that has closed half way back ("Value
+  traders buy it back toward fair value."). The review asked for "market holds here" on note 1, but this
+  replay is the terminal's scenario and does not hold, so the note says what a mission would do.
+  - Notes 2 and 3 appear together, and only once the climb back is in a finished candle. Drawn live from
+    the first dip, note 2 would have been false for a few seconds: value traders, not panic sellers, led
+    the first candle's selling. `figureNotes.test.ts` runs Figure 1's market (rate shock, seed 187) and
+    checks, at every frame, that each note on screen is true to the fill log (panic sellers the top sellers
+    into the low; value traders net buyers of the climb), and that a note never moves once shown.
+  - The numbered list under the chart keeps its three lines in place, hidden until their note is drawn, so
+    the page does not shift as the replay loops. A headline that lifts value gets only note 1: nothing
+    tests a claim about a rise.
+- **The comparison is two sentences under the hero**, not a section of three claims: "Paper trading replays
+  prices that ignore you. Here, your orders move the price, and you commit to a value before the crowd
+  reacts."
+- **For classes is one paragraph** of what a professor does: "Send your class a mission link. Everyone gets
+  the same market, so scores compare, and students paste their result from the debrief. Nothing to
+  install; no accounts."
+- **Mission rows: one fact and a length.** `Mission.tagline` is now `fact`, e.g. "EPS restated from $8.00 to
+  $7.52."; `missions.test.ts` fails if a number in a fact is not in that mission's own evidence, setup or
+  clues (or its clue count). The length is the scenario's duration, worded as on the brief. The review's
+  "3 clues, 1 of them wrong" is true only of version 2, and the list links to version 1, so the row says
+  "3 clues before earnings at 2:00, and any of them can be wrong."
+- **Proof in plain sentences.** Each claim in `scripts/proofLib.mjs` carries one sentence for the page; the
+  test names stay in proof.json and in "How each number was produced". The cross-platform label became
+  "DETERMINISTIC REPLAY ACROSS SYSTEMS AND BROWSERS": the page sets labels in sentence case, which had
+  turned the old one's platform names into "linux/macos · chromium"; the platforms are in its sentence.
+- **Figure 1 names traders in full** ("Market makers"): `WhoPanel`'s `full` prop. The terminal keeps MM.
+- **Mission briefs on paper.** The brief re-points the terminal tokens to paper and ink for its subtree
+  (`.paper` in `mission.module.css`), with a Newsreader title, ruled objective and an ink "Open the market";
+  no amber on paper. The page turns dark when the market opens.
+- **Execution in plain words.** "Your orders paid 0.7 bps (0.007%) more than the price when you sent each
+  order." Every bps figure in a score carries its percent, and the debrief's first one adds "1 bps = 0.01%"
+  (trading for event missions, cost for the execution mission, execution for alt-data). Price improvement
+  reads "got 0.4 bps (0.004%) better than…".
+- Two CPU-heavy unit tests (every mission's warm-up; detMath's NaN sweep) ran past Vitest's 5 s beside the
+  new figure test, which runs a market; both get 30 s, as the scenario test did (ff3ac30).

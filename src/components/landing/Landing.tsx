@@ -1,15 +1,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FREE_PLAY } from "@/engine/scenarios";
-import { MISSION_LIST, type Mission } from "@/lib/missions";
+import { MISSION_LIST, missionScenario, type Mission } from "@/lib/missions";
 import type { AgentModel } from "@/lib/models";
 import { Figure } from "./Figure";
 import styles from "./landing.module.css";
 
-// The landing page (D-100, design v2 step C): financial press on paper. One idea, said once: an
-// event-driven investing simulator. Read the news, value the stock, trade the panic, get scored. Figure 1
-// is the real engine replaying the rate shock, price against fair value. The missions are the product; the
-// Pro terminal and the generated proof are one click away. No stat is typed by hand (D-085): the crowd,
+// The landing page (D-100, design v2 step C; less template in D-106): financial press on paper. One idea,
+// said once: an event-driven investing simulator. Read the news, value the stock, trade the panic, get
+// scored. Figure 1 is the real engine replaying the rate shock, price against fair value, with three
+// numbered notes that show how a mission works. The missions are the product; the Pro terminal and the
+// generated proof are one click away. No stat is typed by hand (D-085): the crowd,
 // the seed, the build and the proof come from data. No amber on this page.
 
 const KIND: Readonly<Record<Mission["kind"], string>> = { event: "Event", execution: "Execution", signal: "Alternative data" };
@@ -27,7 +28,6 @@ export function Landing({ agents, models, demoSeed, build, proof }: { agents: nu
           MarketLab
         </Link>
         <nav className={styles.nav} aria-label="Sections">
-          <a href="#how">How it works</a>
           <a href="#missions">Missions</a>
           <a href="#classes">For classes</a>
           <a href="#proof">Proof</a>
@@ -45,6 +45,9 @@ export function Landing({ agents, models, demoSeed, build, proof }: { agents: nu
           </h1>
           <p className={styles.standfirst} data-testid="hero-line">
             The market holds when a headline lands. You work out what the stock is now worth, then trade against {agents} simulated traders in a real order book, where your own orders move the price. Then you get scored like an analyst.
+          </p>
+          <p className={styles.versus} data-testid="hero-versus">
+            Paper trading replays prices that ignore you. Here, your orders move the price, and you commit to a value before the crowd reacts.
           </p>
           <p className={styles.actions}>
             <a className={styles.primary} href={`/mission/${first.id}`} data-testid="start-mission">
@@ -77,26 +80,6 @@ export function Landing({ agents, models, demoSeed, build, proof }: { agents: nu
         </details>
       </section>
 
-      <section className={styles.section} id="how" aria-labelledby="how-h">
-        <h2 id="how-h" className={styles.sectionTitle}>
-          How a mission works
-        </h2>
-        <div className={styles.columns3} data-testid="how">
-          <div>
-            <h3 className={styles.columnTitle}>Value it</h3>
-            <p>The market holds before the headline lands, so nobody has traded on it yet. You read the evidence an analyst would have, such as restated earnings, a rate surprise or new guidance, and set your fair value.</p>
-          </div>
-          <div>
-            <h3 className={styles.columnTitle}>Trade it</h3>
-            <p>The crowd reacts. Panic sellers overshoot, market makers pull back, value traders buy the gap. Buy below your value and sell above it; a large order walks the book and costs you.</p>
-          </div>
-          <div>
-            <h3 className={styles.columnTitle}>Debrief</h3>
-            <p>The real fair value is drawn beside the price, so the overreaction is the gap between two lines. You are scored on your valuation, your trading against value, and what your orders cost.</p>
-          </div>
-        </div>
-      </section>
-
       <section className={styles.section} id="missions" aria-labelledby="missions-h">
         <h2 id="missions-h" className={styles.sectionTitle}>
           The missions
@@ -109,46 +92,21 @@ export function Landing({ agents, models, demoSeed, build, proof }: { agents: nu
                   {KIND[m.kind]} · {m.difficulty}
                 </span>
                 <span className={styles.missionTitle}>{m.title}</span>
-                <span className={styles.missionTag}>{m.tagline}</span>
+                <span className={styles.missionFact}>{m.fact}</span>
+                <span className={styles.missionLength}>About {Math.round(missionScenario(m).durationSec / 60)} minutes of market time</span>
               </a>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className={styles.section} aria-labelledby="why-h">
-        <h2 id="why-h" className={styles.sectionTitle}>
-          Why it isn&apos;t a chatbot or paper trading
-        </h2>
-        <div className={styles.columns3}>
-          <div>
-            <h3 className={styles.columnTitle}>Your orders move the price</h3>
-            <p>Paper trading replays prices that ignore you. Here every order goes through a real limit order book: sell into a panic and you push the price down yourself.</p>
-          </div>
-          <div>
-            <h3 className={styles.columnTitle}>You value the news first</h3>
-            <p>A chatbot can explain a panic after the fact. Here the market holds on the headline, you commit to a number, and only then do you see the crowd react and the true fair value.</p>
-          </div>
-          <div>
-            <h3 className={styles.columnTitle}>Every move is explained</h3>
-            <p>Each fill records who traded. The debrief says how many shares the panic sellers dumped and how many the value traders bought, computed from the fill log, not written by an AI.</p>
-          </div>
-        </div>
-      </section>
-
       <section className={styles.section} id="classes" aria-labelledby="classes-h">
         <h2 id="classes-h" className={styles.sectionTitle}>
           For classes and investment clubs
         </h2>
-        <div className={styles.classes}>
-          <p className={styles.lead}>Assign a mission with a link. Every student who opens it gets the same market, with the same headlines at the same moments, so their scores are comparable. They copy their scored result for you from the debrief.</p>
-          <ul className={styles.checks}>
-            <li>No accounts and no installs: it runs in the browser.</li>
-            <li>The same seeded market for the whole class.</li>
-            <li>Scores for valuation, trading against value and execution.</li>
-            <li>The Pro terminal for open labs: order book, tape, plain-English strategies and their Python.</li>
-          </ul>
-        </div>
+        <p className={styles.lead} data-testid="classes">
+          Send your class a mission link. Everyone gets the same market, so scores compare, and students paste their result from the debrief. Nothing to install; no accounts.
+        </p>
       </section>
 
       {proof}

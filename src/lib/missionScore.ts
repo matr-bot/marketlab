@@ -62,6 +62,21 @@ function scaledBy(detail: string, unscaled: number, points: number, reason: stri
   return whole(unscaled) > whole(points) ? `${detail} ${reason}, so this part is scaled to ${whole(points)}.` : detail;
 }
 
+/**
+ * Basis points with their percent: "0.7 bps (0.007%)". The first in a debrief also says what a basis point
+ * is, "294 bps (2.94%; 1 bps = 0.01%)", so every later one reads without a glossary.
+ */
+function bpsText(bps: number, digits: number, first: boolean): string {
+  return `${formatNumber(bps, digits)} bps (${formatNumber(bps / 100, digits + 2)}%${first ? "; 1 bps = 0.01%" : ""})`;
+}
+
+/** Slippage against the arrival mid, said as the price when the student sent each order; negative is a gain. */
+function slipText(slip: number, first: boolean): string {
+  return slip < 0
+    ? `Your orders got ${bpsText(-slip, 1, first)} better than the price when you sent each order.`
+    : `Your orders paid ${bpsText(slip, 1, first)} more than the price when you sent each order.`;
+}
+
 /** "You traded 1 share; full points need 1,000" — the reason for a part scaled by shares traded. */
 const tradedReason = (qty: number) => `You traded ${sharesText(qty)}; full points need ${formatQty(SIZE_FULL_SHARES)}`;
 
@@ -102,13 +117,13 @@ export function scoreEventMission(calls: readonly ValuationCall[], desk: Desk, t
   const trading = tradingFull * sizeFactor(totals);
   const tradingText =
     traded > 0
-      ? scaledBy(`Marked to fair value you made ${money(vPnl)}, ${formatNumber(bps, 0)} bps on what you traded.`, tradingFull, trading, tradedReason(totals!.qty))
+      ? scaledBy(`Marked to fair value you made ${money(vPnl)}, ${bpsText(bps, 0, true)} on what you traded.`, tradingFull, trading, tradedReason(totals!.qty))
       : "You didn't trade, so there was no gap between price and value to earn.";
 
   const slip = totals?.slippageBps ?? null;
   const execFull = traded > 0 && slip !== null ? 20 * falling(slip, EXEC_FULL_BPS, EXEC_ZERO_BPS) : 0;
   const execution = execFull * sizeFactor(totals);
-  const execText = traded > 0 && slip !== null ? scaledBy(`Your orders paid ${formatNumber(slip, 1)} bps versus the mid when each arrived.`, execFull, execution, tradedReason(totals!.qty)) : "No orders, so no execution cost to grade.";
+  const execText = traded > 0 && slip !== null ? scaledBy(slipText(slip, false), execFull, execution, tradedReason(totals!.qty)) : "No orders, so no execution cost to grade.";
 
   return finish([
     { key: "valuation", label: "Valuation", points: whole(valuation), max: 40, detail: calls.length === 0 ? "No headline landed before the debrief." : callText },
@@ -134,7 +149,7 @@ export function scoreExecutionMission(target: { readonly qty: number; readonly s
       detail:
         slip === null || filled === 0
           ? "No fills, so no cost to grade."
-          : scaledBy(`You paid ${formatNumber(slip, 1)} bps versus the mid when each order arrived.`, costFull, cost, `You ${verb} ${formatQty(filled)} of ${formatQty(target.qty)} shares; full points need all of them`),
+          : scaledBy(slipText(slip, true), costFull, cost, `You ${verb} ${formatQty(filled)} of ${formatQty(target.qty)} shares; full points need all of them`),
     },
   ]);
 }
@@ -218,7 +233,7 @@ export function scoreSignalMission(clues: readonly ClueCall[], rule: "result" | 
     { key: "clues", label: "Clue calls", points: whole(cluePoints), max: 20, detail: `${correct} of ${clues.length} calls right: trust the clues that held, ignore the ones that did not.` },
     { key: "positioning", label: "Positioning", points: whole(positioning), max: 30, detail: posText },
     { key: "valuation", label: "Valuation", points: whole(valuation), max: 30, detail: valText },
-    { key: "execution", label: "Execution", points: whole(execution), max: 20, detail: traded && slip !== null ? scaledBy(`Your orders paid ${formatNumber(slip, 1)} bps versus the mid when each arrived.`, execFull, execution, tradedReason(totals!.qty)) : "No orders, so no execution cost to grade." },
+    { key: "execution", label: "Execution", points: whole(execution), max: 20, detail: traded && slip !== null ? scaledBy(slipText(slip, true), execFull, execution, tradedReason(totals!.qty)) : "No orders, so no execution cost to grade." },
   ]);
 }
 

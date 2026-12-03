@@ -24,7 +24,7 @@ interface ProofData {
     readonly commit: string;
     readonly uncommitted: readonly string[];
   } | null;
-  readonly claims: ReadonlyArray<{ readonly id: string; readonly label: string; readonly tests: ReadonlyArray<{ readonly file: string; readonly title: string; readonly name: string }> }>;
+  readonly claims: ReadonlyArray<{ readonly id: string; readonly label: string; readonly sentence: string; readonly tests: ReadonlyArray<{ readonly file: string; readonly title: string; readonly name: string }> }>;
 }
 
 const day = (iso: string) => iso.slice(0, 10);
@@ -73,17 +73,14 @@ export function Proof({ terminal }: { terminal: string }) {
           </span>
         )}
       </div>
-      {/* Each claim names the tests that back it; a claim exists only if they passed in this build. */}
+      {/* One plain sentence per claim (D-106); a claim exists only if its tests passed in this build, and
+          their names are in the layer below and in proof.json. */}
       <ul className={styles.claims} data-testid="proof-claims">
         {proof.claims.map((c) => (
-          <li key={c.id} data-claim={c.id}>
+          <li key={c.id} data-claim={c.id} title={c.tests.map((t) => `${t.file}: ${t.title}`).join("\n")}>
             <span className={styles.claimLabel}>{sentence(c.label)}</span>
             <span>
-              {c.tests.map((t) => (
-                <span key={t.title} className={styles.claimTest} title={`${t.file}: ${t.title}`}>
-                  {t.name} <span className={styles.passed}>✓</span>{" "}
-                </span>
-              ))}
+              {c.sentence} <span className={styles.passed}>✓</span>
             </span>
           </li>
         ))}

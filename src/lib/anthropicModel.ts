@@ -17,6 +17,14 @@ const TIMEOUT_MS = 6_000;
  * One log line per model call: token counts and why it stopped, to size max_tokens from real
  * use. Never the user's text, the model's answer or the key.
  */
+/**
+ * Whether to write the usage line: only with MARKETLAB_LOG_USAGE=1, so production logs stay quiet unless
+ * someone is sizing max_tokens or tracking cost.
+ */
+export function logsUsage(env: Readonly<Record<string, string | undefined>>): boolean {
+  return env.MARKETLAB_LOG_USAGE === "1";
+}
+
 export function usageLine(tag: string, usage: { input_tokens: number; output_tokens: number }, stopReason: string | null): string {
   return JSON.stringify({ event: "interpret_usage", tag, input_tokens: usage.input_tokens, output_tokens: usage.output_tokens, stop_reason: stopReason });
 }
@@ -32,7 +40,7 @@ function createParseCall<S extends z.ZodType>(apiKey: string, system: string, sc
         system,
         messages: [{ role: "user", content: `<${tag}>${text.replace(/[<>]/g, "")}</${tag}>` }],
       });
-      console.log(usageLine(tag, response.usage, response.stop_reason));
+      if (logsUsage(process.env)) console.log(usageLine(tag, response.usage, response.stop_reason));
       if (response.stop_reason === "refusal") return { kind: "refusal" };
       if (response.stop_reason === "max_tokens") return { kind: "truncated" };
       if (response.parsed_output === null) return { kind: "invalid" };

@@ -98,6 +98,42 @@ test("Figure 1 holds its last frame, all three notes on it, for 8 s before the l
   await expect(figure).not.toHaveAttribute("data-held", /.*/);
 });
 
+test("at 1280×720 Figure 1's chart is on the first screen, its notes in the margin beside it (D-108)", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  const chart = page.getByTestId("figure").getByTestId("mission-chart");
+  await expect(chart.locator("svg")).toBeVisible();
+  const box = (await chart.boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(720);
+  await expect(page.getByTestId("figure-notes").locator("li[data-shown]")).toHaveCount(3, { timeout: 30_000 });
+  const notes = (await page.getByTestId("figure-notes").boundingBox())!;
+  expect(notes.x).toBeGreaterThan(box.x + box.width); // beside the chart, not under it
+  expect(notes.y).toBeLessThan(box.y + box.height);
+  // For classes is the missions section's last paragraph: no heading of its own, nothing in the nav.
+  await expect(page.getByRole("heading", { name: /For classes/ })).toHaveCount(0);
+  await expect(page.getByRole("navigation").getByText("For classes")).toHaveCount(0);
+  await expect(page.locator("#missions #classes")).toHaveCount(1);
+});
+
+test("charts mark the open with a hairline labelled before, and each candle's range as a thin line (D-108)", async ({ page }) => {
+  await page.goto("/");
+  const chart = page.getByTestId("figure").getByTestId("mission-chart");
+  await expect(chart.getByTestId("chart-start")).toContainText("before");
+  await expect(chart.getByTestId("chart-start").locator("rect")).toHaveCount(0);
+  await expect(chart.getByTestId("chart-range")).toHaveAttribute("d", /^(M[\d.]+,[\d.]+V[\d.]+)+$/, { timeout: 15_000 });
+});
+
+test("at phone width Figure 1's notes stay a list under the chart (D-108)", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByTestId("figure-notes").locator("li[data-shown]")).toHaveCount(3, { timeout: 30_000 });
+  const chart = (await page.getByTestId("figure").getByTestId("mission-chart").boundingBox())!;
+  const notes = (await page.getByTestId("figure-notes").boundingBox())!;
+  expect(notes.y).toBeGreaterThan(chart.y + chart.height);
+});
+
 test("at phone width nothing runs past the screen: the page never scrolls sideways", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");

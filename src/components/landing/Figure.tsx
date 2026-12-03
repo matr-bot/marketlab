@@ -110,7 +110,7 @@ export function Figure({ seed }: { seed: number }) {
         })}
       </ol>
       <figcaption className={styles.caption} data-testid="figure-caption">
-        Figure {FIGURE_NO} — {SCENARIO.title}, seed {seed}, replayed live. The white line is the price, each gray bar the range it traded in over one candle; the blue line is fair value, what value traders believe the stock is worth.
+        Figure {FIGURE_NO} — {SCENARIO.title}, seed {seed}, replayed live. The white line is the price, each thin gray line the range it traded in over one candle; the blue line is fair value, what value traders believe the stock is worth.
       </figcaption>
     </figure>
   );

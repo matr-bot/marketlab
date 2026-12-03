@@ -672,11 +672,11 @@
 }
 
 .depthBid {
-  background: var(--up-tint);
+  background: var(--depth-up);
 }
 
 .depthAsk {
-  background: var(--down-tint);
+  background: var(--depth-down);
 }
 
 /* TAPE aggressor: the side that crossed, in the side hues (not price direction). */

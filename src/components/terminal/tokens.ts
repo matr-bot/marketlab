@@ -34,9 +34,12 @@ export const TOKENS = {
   disabled: "#5C5954",
   up: "#4FA36F",
   down: "#D2605A",
-  /** BOOK depth bars: the side's color, muted. */
+  /** The side's color, muted: the ticket's selected Buy or Sell. */
   upTint: "rgba(79, 163, 111, 0.16)",
   downTint: "rgba(210, 96, 90, 0.16)",
+  /** BOOK's depth bars only (D-108): half the tint, so a number on a bar keeps 90% of its contrast. */
+  depthUp: "rgba(79, 163, 111, 0.08)",
+  depthDown: "rgba(210, 96, 90, 0.08)",
   accent: "#E8A33D",
   alert: "#A8322C",
   alertFg: "#FFFFFF",
@@ -71,7 +74,8 @@ export type Token = keyof typeof TOKENS;
 
 /**
  * The type scale: few sizes, big jumps. Terminal: labels 11, data 13, the last price 22.
- * Landing: body 15, the standfirst and proof figures 22, the headline 56 (36 at phone width).
+ * Landing: body 15, the standfirst and proof figures 22, the headline 48 (36 at phone width; D-108).
+ * Missions: the debrief's grade 56.
  * Emitted as `--fs-label` etc.
  */
 export const TYPE = {
@@ -80,7 +84,10 @@ export const TYPE = {
   fsBody: "15px",
   fsHero: "22px",
   fsDisplayMobile: "36px",
-  fsDisplay: "56px",
+  /** The landing headline: 48 (was 56) so Figure 1 is on a 1280×720 first screen (D-108). */
+  fsDisplay: "48px",
+  /** The mission debrief's grade, the one larger figure (it kept 56 when the headline went to 48). */
+  fsGrade: "56px",
 } as const;
 
 /**

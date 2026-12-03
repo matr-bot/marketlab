@@ -90,6 +90,7 @@ export function LiveMission({
     <Shell
       mission={mission}
       inert={blocked}
+      fill
       bar={
         <div className={styles.controls}>
           <div className={styles.clock} aria-label="Time in the mission">
@@ -153,6 +154,7 @@ export function LiveMission({
               markers={landed}
               estimates={levels}
               label={`${COMPANY.ticker} price since the mission opened`}
+              fill
             />
             {awaiting?.kind === "headline" && <EstimateDialog key={`h${awaiting.index}`} headline={plan[awaiting.index]} evidence={mission.evidence[awaiting.index]?.facts ?? []} base={market.frame.last ?? market.frame.open} onSubmit={(pct) => lockIn(awaiting.index, pct)} />}
             {awaiting?.kind === "clue" && <ClueDialog key={`c${awaiting.index}`} clue={mission.clues![awaiting.index]} number={awaiting.index + 1} of={mission.clues!.length} onCall={(trusted) => setCalls((m) => new Map(m).set(awaiting.index, trusted))} />}

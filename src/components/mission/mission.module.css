@@ -372,12 +372,59 @@
   overflow: hidden;
 }
 
+/* The live mission at wide widths (D-108): the screen below the top bar is the content row, the chart takes
+   whatever height the quote and the feed leave, and both columns end at the bottom of the screen. The
+   chart's box is placed absolutely inside its card, so its size comes from the grid, never from the svg.
+   Narrow: stacked at natural heights, the chart 320px tall. */
+.chartFill {
+  height: 320px;
+}
+
+@media (min-width: 961px) {
+  .pageFill {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  .pageFill .live {
+    min-height: 0;
+  }
+
+  .pageFill .main {
+    grid-template-rows: auto minmax(260px, 1fr) auto;
+    align-content: stretch;
+  }
+
+  .pageFill .chartWrap {
+    min-height: 260px;
+  }
+
+  .pageFill .chartFill {
+    position: absolute;
+    inset: 8px 0;
+    height: auto;
+  }
+
+  /* The right column: the last card takes the leftover height, and the Pro link sits on a panel, so no
+     page background shows under either column. */
+  .pageFill .side {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    align-content: stretch;
+  }
+
+  .pageFill .proLink {
+    padding: 12px;
+    background: var(--panel-bg);
+  }
+}
+
 .chartSvg {
   display: block;
 }
 
-.chartPre {
-  fill: var(--raised);
+.chartStart {
+  stroke: var(--border);
+  stroke-width: 1;
 }
 
 .chartGrid {
@@ -441,8 +488,11 @@
 
 /* Each candle's low–high range, one faint bar per candle behind the close line: an overshoot
    inside a candle stays visible, and no bar reaches left of a headline. */
+/* Each candle's low–high range: a thin vertical line (D-108), quieter than the price line. */
 .chartRange {
-  fill: var(--border);
+  fill: none;
+  stroke: var(--label);
+  stroke-width: 1;
 }
 
 /* The student's value: a solid level in its own muted color, labelled by a tag at the right edge.
@@ -744,7 +794,7 @@
   place-items: center;
   background: var(--bg);
   font-family: var(--font-mono);
-  font-size: var(--fs-display);
+  font-size: var(--fs-grade);
   font-weight: 600;
 }
 

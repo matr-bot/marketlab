@@ -46,7 +46,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 24px;
-  padding-top: 24px;
+  padding-top: 16px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--ink);
 }
@@ -82,7 +82,7 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 24px;
-  padding-top: 64px;
+  padding-top: 32px;
   animation: heroIn 300ms ease-out both;
 }
 
@@ -100,13 +100,33 @@
   grid-column: 1 / span 9;
 }
 
+/* Wide (D-108): headline and standfirst left, the comparison and actions beside them, bottoms aligned, so
+   Figure 1's chart ends inside a 1280×720 screen. */
+@media (min-width: 1100px) {
+  .pitch {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px;
+    align-items: end;
+  }
+
+  .pitchSide .versus {
+    margin-top: 0;
+  }
+
+  .pitchSide .actions {
+    margin-top: 20px;
+  }
+}
+
 .kicker {
   font-size: var(--fs-label);
   color: var(--ink-secondary);
 }
 
 .headline {
-  margin: 12px 0 20px;
+  margin: 8px 0 16px;
   font-family: var(--font-display);
   font-size: var(--fs-display);
   font-weight: 500;
@@ -268,6 +288,37 @@
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: 600;
+}
+
+/* Wide (D-108): the notes as sidenotes in a margin column beside the replay, starting level with the chart
+   (below the frame's header), Tufte-style; the caption stays under the frame. Narrow: the list below. */
+@media (min-width: 1100px) {
+  .figure {
+    display: grid;
+    grid-template-columns: minmax(0, 9fr) minmax(0, 3fr);
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .figureFrame {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .notes {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 16px;
+    margin-top: 0;
+    padding-top: 44px;
+    font-size: var(--fs-data);
+    line-height: 1.45;
+  }
+
+  .caption {
+    grid-column: 1;
+    grid-row: 2;
+  }
 }
 
 .caption {

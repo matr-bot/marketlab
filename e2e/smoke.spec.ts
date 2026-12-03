@@ -35,10 +35,11 @@ test("the market is alive on load: prices change within 5 seconds, with no conso
     expect(r.labelColor).toBe(LABEL);
   }
   await expect(page.getByTestId("book").getByText("Spread")).toBeVisible();
-  // BOOK's depth bars are the side of the book in muted tints: bids green, asks red (D-068).
+  // BOOK's depth bars are the side of the book in muted tints: bids green, asks red (D-068), at half the
+  // ticket's tint so the numbers on them stay readable (D-108).
   const barColors = await page.getByTestId("book").locator("[data-side] [aria-hidden]").evaluateAll((els) => els.map((e) => [e.parentElement!.getAttribute("data-side"), getComputedStyle(e).backgroundColor]));
   expect(barColors.length).toBeGreaterThan(0);
-  for (const [side, c] of barColors) expect(c).toBe(side === "BID" ? computed("upTint") : computed("downTint"));
+  for (const [side, c] of barColors) expect(c).toBe(side === "BID" ? computed("depthUp") : computed("depthDown"));
   // The same number of levels on each side, centered on the spread.
   const book = page.getByTestId("book");
   const levels = Number(await book.getAttribute("data-levels"));

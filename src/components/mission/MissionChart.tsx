@@ -61,7 +61,8 @@ export function MissionChart({
   fair = [],
   fills = [],
   notes = [],
-  height = 320,
+  height: fixedHeight = 320,
+  fill = false,
   label,
   fairLabel,
 }: {
@@ -82,6 +83,8 @@ export function MissionChart({
   /** Numbered notes, explained beside the chart by its page. */
   notes?: readonly ChartNote[];
   height?: number;
+  /** Fill the box's height, as its stylesheet sizes it (the live mission, D-108); `height` until measured. */
+  fill?: boolean;
   label: string;
   /** The fair-value tag's text in place of its price (the landing's Figure 1). */
   fairLabel?: string;
@@ -89,15 +92,22 @@ export function MissionChart({
   const box = useRef<HTMLDivElement>(null);
   // The chart is drawn to its box's width, measured before the first paint. It never assumes a
   // width: a guess wider than a phone pushed the page past the screen.
-  const [width, setWidth] = useState(0);
+  // With `fill`, the height is measured the same way; the box's size comes from CSS, never from the svg.
+  const [size, setSize] = useState({ width: 0, height: 0 });
   useLayoutEffect(() => {
     const el = box.current;
     if (el === null) return;
-    setWidth(Math.max(240, Math.floor(el.getBoundingClientRect().width)));
-    const ro = new ResizeObserver(([e]) => setWidth(Math.max(240, Math.floor(e.contentRect.width))));
+    const measure = (w: number, h: number) => setSize({ width: Math.max(240, Math.floor(w)), height: Math.max(200, Math.floor(h)) });
+    const r = el.getBoundingClientRect();
+    measure(r.width, r.height);
+    const ro = new ResizeObserver(([e]) => measure(e.contentRect.width, e.contentRect.height));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  const width = size.width;
+  const height = fill && size.height > 0 ? size.height : fixedHeight;
+  const boxClass = fill ? `${styles.chartBox} ${styles.chartFill}` : styles.chartBox;
+  const boxStyle = fill ? undefined : { height };
 
   const x1 = Math.max(endTime, now);
   const x0 = startTime - preMs(startTime, x1);
@@ -120,7 +130,16 @@ export function MissionChart({
   const line = (pts: readonly { t: number; v: number }[]) => pts.map((p, i) => `${i === 0 ? "M" : "L"}${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join("");
 
   const path = line(points);
-  const rangePath = band.map((b) => `M${X(b.t0).toFixed(1)},${Y(b.hi).toFixed(1)}H${X(b.t1).toFixed(1)}V${Y(b.lo).toFixed(1)}H${X(b.t0).toFixed(1)}Z`).join("");
+  // Each candle's range as one thin vertical line at the middle of its slot (D-108): the overshoot shows,
+  // without a gray block behind the price. A flat candle still draws a 1px stub.
+  const rangePath = band
+    .map((b) => {
+      const x = ((X(b.t0) + X(b.t1)) / 2).toFixed(1);
+      const top = Y(b.hi);
+      const bottom = Math.max(Y(b.lo), top + 1);
+      return `M${x},${top.toFixed(1)}V${bottom.toFixed(1)}`;
+    })
+    .join("");
   // Fair value is a step: it holds until the next news moves it, so it never slopes into a headline.
   const fairPath = fair.map((f, i) => (i === 0 ? `M${X(f.time).toFixed(1)},${Y(f.cents).toFixed(1)}` : `H${X(f.time).toFixed(1)}V${Y(f.cents).toFixed(1)}`)).join("");
   const last = points.at(-1);
@@ -156,12 +175,20 @@ export function MissionChart({
   const fairY = place(lastFair === undefined ? null : Y(lastFair.cents));
   const underTag = (y: number) => placed.some((t) => Math.abs(y - t) < TAG_H * 0.7);
 
-  if (width === 0) return <div ref={box} className={styles.chartBox} style={{ height }} data-testid="mission-chart" />;
+  if (width === 0) return <div ref={box} className={boxClass} style={boxStyle} data-testid="mission-chart" />;
 
   return (
-    <div ref={box} className={styles.chartBox} style={{ height }} data-testid="mission-chart">
+    <div ref={box} className={boxClass} style={boxStyle} data-testid="mission-chart">
       <svg width={width} height={height} role="img" aria-label={label} className={styles.chartSvg}>
-        <rect x={X(x0)} y={PAD.top} width={Math.max(0, X(startTime) - X(x0))} height={innerH} className={styles.chartPre} />
+        {/* Where the mission (or replay) opens: a hairline at 0:00, the calm before it labelled "before" (D-108). */}
+        {startTime > x0 && (
+          <g data-testid="chart-start">
+            <line x1={X(startTime)} x2={X(startTime)} y1={PAD.top} y2={PAD.top + innerH} className={styles.chartStart} />
+            <text x={X(startTime) - 4} y={PAD.top + 10} textAnchor="end" className={styles.chartAxis}>
+              before
+            </text>
+          </g>
+        )}
         {ticks.map((v) => (
           <g key={v}>
             <line x1={PAD.left} x2={PAD.left + innerW} y1={Y(v)} y2={Y(v)} className={styles.chartGrid} />

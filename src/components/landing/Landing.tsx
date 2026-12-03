@@ -29,7 +29,6 @@ export function Landing({ agents, models, demoSeed, build, proof }: { agents: nu
         </Link>
         <nav className={styles.nav} aria-label="Sections">
           <a href="#missions">Missions</a>
-          <a href="#classes">For classes</a>
           <a href="#proof">Proof</a>
           <a href={terminal} data-testid="nav-terminal">
             Pro terminal
@@ -38,25 +37,31 @@ export function Landing({ agents, models, demoSeed, build, proof }: { agents: nu
       </header>
 
       <section className={styles.hero} aria-labelledby="pitch">
+        {/* Wide: the headline alone on the left; the standfirst, the comparison and the actions beside it,
+            top-aligned with the headline, so Figure 1 is on the first screen (D-108). Narrow: one column. */}
         <div className={styles.pitch}>
           <p className={styles.kicker}>An event-driven investing simulator</p>
-          <h1 id="pitch" className={styles.headline}>
-            Read the news. Value the stock. Trade the panic.
-          </h1>
-          <p className={styles.standfirst} data-testid="hero-line">
-            The market holds when a headline lands. You work out what the stock is now worth, then trade against {agents} simulated traders in a real order book. Then you get scored like an analyst.
-          </p>
-          <p className={styles.versus} data-testid="hero-versus">
-            Paper trading replays prices that ignore you. Here, your orders move the price, and you commit to a value before the crowd reacts.
-          </p>
-          <p className={styles.actions}>
+          <div className={styles.pitchMain}>
+            <h1 id="pitch" className={styles.headline}>
+              Read the news. Value the stock. Trade the panic.
+            </h1>
+          </div>
+          <div className={styles.pitchSide}>
+            <p className={styles.standfirst} data-testid="hero-line">
+              The market holds when a headline lands. You work out what the stock is now worth, then trade against {agents} simulated traders in a real order book. Then you get scored like an analyst.
+            </p>
+            <p className={styles.versus} data-testid="hero-versus">
+              Paper trading replays prices that ignore you. Here, your orders move the price, and you commit to a value before the crowd reacts.
+            </p>
+            <p className={styles.actions}>
             <a className={styles.primary} href={`/mission/${first.id}`} data-testid="start-mission">
               Start the first mission
             </a>
             <a className={styles.textLink} href={terminal} data-testid="open-terminal">
               Open the Pro terminal
             </a>
-          </p>
+            </p>
+          </div>
         </div>
         <Figure seed={demoSeed} />
         {/* The market itself is a glass box: who the traders in Figure 1 are, and the published model behind each, one click away. */}
@@ -98,13 +103,8 @@ export function Landing({ agents, models, demoSeed, build, proof }: { agents: nu
             </li>
           ))}
         </ul>
-      </section>
-
-      <section className={styles.section} id="classes" aria-labelledby="classes-h">
-        <h2 id="classes-h" className={styles.sectionTitle}>
-          For classes and investment clubs
-        </h2>
-        <p className={styles.lead} data-testid="classes">
+        {/* For classes, as the missions section's last word (D-108); #classes still lands here. */}
+        <p className={styles.lead} id="classes" data-testid="classes">
           Send your class a mission link. Everyone gets the same market, so scores compare, and students paste their result from the debrief. Nothing to install; no accounts.
         </p>
       </section>

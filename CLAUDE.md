@@ -123,8 +123,9 @@ never uses a real company's name, logo or exact screens.
 - Background `#000000`; panels `#0A0A0A`; borders `#1F1F1F`.
 - Data `#E6E6E6`: all numbers. Labels `#7A7A7A`: panel titles, column headers, units, secondary text.
 - Up `#26A65B` / down `#E5484D`: price direction (candles, last price and its flash, change, the TAPE
-  price and arrow by tick). Also, as the side of the book: BOOK depth bars in muted tints, and the TKT
-  BUY/SELL toggle when selected. TAPE's side column is a neutral gray B/S (D-067, refined by D-068).
+  price and arrow by tick). Also, as the side of the book: BOOK depth bars in their own fainter tints
+  (`depthUp`/`depthDown`, half the ticket's, so a number on a bar keeps 90% of its contrast; D-108), and
+  the TKT BUY/SELL toggle when selected (`upTint`/`downTint`). TAPE's side column is a neutral gray B/S (D-067, refined by D-068).
 - Accent amber `#F5A623`: ONLY the active panel's border, the one primary action on a screen (TKT
   SEND; START SESSION on the launcher) and the command-line cursor. `tokens.test.ts` enforces it.
 - PAUSED: a white-on-red `● Paused` badge (`alert`), never amber and never the price-down red.
@@ -200,13 +201,16 @@ figure typed into the landing components.
 ### Landing (`/`, D-100, design v2 step C)
 Financial press on paper: paper and ink tokens, a Newsreader headline, Plex Sans for words and Plex Mono
 for figures, a 12-column grid, 96px between sections with thin rules, no amber, and one 300ms fade on
-the hero at load (no scroll reveals). In order (D-106): the pitch, with two sentences on paper trading
-under it (ink "Start the first mission", the Pro terminal as a text link); Figure 1, the real engine
+the hero at load (no scroll reveals). In order (D-106, D-108): the pitch, a 48px headline, and beside
+it at wide widths the standfirst, two sentences on paper trading and the actions (ink "Start the
+first mission", the Pro terminal as a text link); Figure 1, on the first 1280×720 screen: the real engine
 replaying the rate shock with price against fair value, three numbered notes placed from the replay's data
-(`figureNotes.ts`; how a mission works) and a caption from data (the trader models one click away under
-it); the missions (`MISSION_LIST`, each with one fact from its own data and its length); for classes, one
-paragraph; the generated proof, one plain sentence per claim. Mission briefs are on paper too; the
-mission turns dark when the market opens.
+(`figureNotes.ts`; how a mission works), in a margin column beside it at wide widths, and a caption from
+data (the trader models one click away under it); the missions (`MISSION_LIST`, each with one fact from its
+own data and its length), ending with one paragraph for classes; the generated proof, one plain sentence
+per claim. Mission briefs are on paper too; the mission turns dark when the market opens. Charts mark the
+open with a hairline labelled "before" and draw each candle's range as a thin vertical line; the live
+mission fills the screen's height.
 Static. No launcher: scenario, seed and Learn mode live in the terminal (SESSION, `SCN`, `SEED`,
 `?learn=1`), and old `/?scn=&seed=` links still redirect to `/terminal`.
 

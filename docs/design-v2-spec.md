@@ -21,7 +21,7 @@ STEP B — De-box the terminal
 - Qty presets and secondary actions: plain text buttons; hover = tonal fill.
 
 STEP C — Landing as financial press
-- Light page: bg #F3EFE7, ink #141414, rules in #D8D2C6. Newsreader headline ~56px, tracking -2%, sentence case.
+- Light page: bg #F3EFE7, ink #141414, rules in #D8D2C6. Newsreader headline 48px (56px until D-108), tracking -2%, sentence case.
 - The dark replay (chart + WHO + replay log) sits on the page as a framed object with a thin ink border, like a figure in a newspaper, with a caption line in Plex Sans ("Figure 1 — Rate shock, seed 187, replayed live").
 - Sections as newspaper columns on a 12-col grid, 96px section gaps, thin rules between sections. Agent table and proof in Plex Mono figures.
 - One 300ms fade on hero load. No scroll reveals.
@@ -29,7 +29,8 @@ STEP C — Landing as financial press
 STEP D — States
 - Loading: "Starting 77 agents…" with live count. Empty: one quiet sentence (no "—"). Worker crash: named error + Restart. AI interpreting: inline "Reading…". Test each state.
 
-Type scale: 56 / 22 / 13 / 11 on the landing; 22 (last price) / 13 / 11 in the terminal. Nothing in between.
+Type scale: 48 / 22 / 13 / 11 on the landing (the headline was 56; 48 since D-108, so Figure 1 is on a 1280×720 first
+screen); 22 (last price) / 13 / 11 in the terminal; the mission debrief's grade keeps 56. Nothing in between.
 Motion: tick flash 150ms, drawer 120ms ease-out, slight background lift on hover. Nothing else moves.
 
 ---

@@ -3075,3 +3075,35 @@ Across the PR: the same 1,154 unit tests pass with the same names as on main, pl
 only test lines changed are that import, that test and the models check. The same 82 e2e tests pass.
 proof.json has the same claims backed by the same tests. Terminal.tsx and terminal.module.css are left as
 they are.
+
+## D-108 · Layout polish: Figure 1 on the first screen, quieter charts, a full-height mission
+
+Presentation only; no engine change. Ideas from Tufte CSS (sidenotes), FT Origami (hairlines, thin range
+marks), Observable Plot (notes anchored to data) and Perspective (quiet bars behind dense numbers); no code
+from them.
+
+- **Figure 1 above the fold at 1280×720.** At ≥1100px the pitch is two columns under the kicker: the
+  headline alone on the left (7 of 12); the standfirst, the paper-trading sentences and both actions in the
+  right 5, top-aligned with the headline. The masthead and hero spacing are tighter (all on the 4px scale);
+  the chart ends at y≈715. The figure beside the headline was considered and not taken: it
+  would shrink the chart and leave no room for the margin notes. An e2e checks the chart ends inside 720px.
+- **The headline is 48px, not 56.** This changes the landing's type scale from 56 / 22 / 13 / 11 to
+  48 / 22 / 13 / 11 (`TYPE.fsDisplay`; docs/design-v2-spec.md updated). The mission debrief's grade used the
+  same token and keeps 56 through its own `fsGrade`.
+- **Charts (Figure 1 and every mission chart):** the shaded "before" block is a 1px hairline at 0:00 with a
+  small "before" label; each candle's low–high range is a thin vertical line at the middle of its slot
+  instead of a filled bar (a candle split by a headline, D-102, keeps one line per part). The figure's
+  caption says "thin gray line". The x-axis stays as it was: Figure 1's ends at the loop's end, which the
+  line reaches during the hold.
+- **Sidenotes.** At ≥1100px Figure 1's three notes sit in a margin column beside the frame (9 + 3 columns),
+  starting level with the chart, stacked in order; below that, the numbered list under the figure as before.
+- **The live mission fills the screen.** At wide widths the page is a full-height grid: the chart's card
+  takes the height the quote and the feed leave (`MissionChart` `fill`: the box is sized by the grid and
+  measured, never sized by the svg), and the right column's last card stretches, with the Pro link on a
+  panel, so both columns end at the bottom of a 1280×720 screen with no page background below. Narrow:
+  stacked, the chart 320px.
+- **For classes** is the last paragraph of the missions section, without a heading; `#classes` still lands
+  on it, and the nav no longer lists it.
+- **BOOK depth bars** use their own tokens, `depthUp`/`depthDown`, at half the ticket's tint (0.08). A unit
+  test computes WCAG contrast: a number on a bar keeps ≥ 90% of its contrast on a bare panel (the old 0.16
+  tint kept 80%). `upTint`/`downTint` stay for the ticket's Buy/Sell.

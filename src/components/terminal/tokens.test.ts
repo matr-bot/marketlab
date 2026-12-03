@@ -167,3 +167,27 @@ describe("color tokens (D-068)", () => {
     expect(filled).toEqual([]);
   });
 });
+
+describe("BOOK depth bars (D-108)", () => {
+  // WCAG relative luminance of an sRGB color, and the contrast ratio of two.
+  const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const lum = (c: number[]) => {
+    const [r, g, b] = c.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a: number[], b: number[]) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  /** An rgba token laid over a panel. */
+  const over = (rgba: string, base: number[]) => {
+    const [r, g, b, a] = rgba.match(/[\d.]+/g)!.map(Number);
+    return base.map((v, i) => Math.round((1 - a) * v + a * [r, g, b][i]));
+  };
+
+  it("keeps a number on a bar at 90% or more of its contrast on a bare panel", () => {
+    const panel = rgb(TOKENS.panelBg);
+    const data = rgb(TOKENS.data);
+    const bare = ratio(data, panel);
+    for (const bar of [TOKENS.depthUp, TOKENS.depthDown]) expect(ratio(data, over(bar, panel)) / bare, bar).toBeGreaterThanOrEqual(0.9);
+    // The ticket's tint, which the bars used before, did not: that is why the bars have their own tokens.
+    expect(ratio(data, over(TOKENS.upTint, panel)) / bare).toBeLessThan(0.9);
+  });
+});

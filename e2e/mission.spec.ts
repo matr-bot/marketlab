@@ -12,6 +12,25 @@ const errorsOn = (page: Page) => {
   return errors;
 };
 
+test("live mission at 1280×720: the chart fills the height and both columns end at the bottom of the screen (D-108)", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/mission/fraud");
+  await page.getByTestId("mission-open").click();
+  await expect(page.getByTestId("mission-chart").locator("svg")).toBeVisible({ timeout: 20_000 });
+  const left = await page.getByTestId("mission-feed").evaluate((e) => e.getBoundingClientRect().bottom);
+  const right = await page.locator("aside").evaluate((e) => e.getBoundingClientRect().bottom);
+  expect(Math.abs(left - 720)).toBeLessThanOrEqual(1);
+  expect(Math.abs(right - 720)).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(720);
+  // The chart took the space: taller than its 320px default.
+  const h = await page.getByTestId("mission-chart").locator("svg").evaluate((e) => e.getBoundingClientRect().height);
+  expect(h).toBeGreaterThan(320);
+  // Nothing below the columns shows the page background: the right column's last panel is panel-colored.
+  const last = await page.locator("aside > *").last().evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(last).toBe(computed("panelBg"));
+});
+
 test("fraud: held before the headline, value it, trade it, get scored", async ({ page }) => {
   test.setTimeout(90_000);
   const errors = errorsOn(page);

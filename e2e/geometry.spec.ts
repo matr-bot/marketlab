@@ -28,8 +28,8 @@ test("numbers use tabular figures with a slashed zero in the self-hosted mono fo
     const cs = getComputedStyle(el);
     return { family: cs.fontFamily, numeric: cs.fontVariantNumeric };
   });
-  expect(style.family).toMatch(/IBM Plex Mono/i); // D-094
-  expect(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check(`13px "IBM Plex Mono"`); })).toBe(true);
+  expect(style.family).toMatch(/IBM.Plex.Mono/i); // D-094
+  expect(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check(`13px "IBM_Plex_Mono"`); })).toBe(true);
   expect(style.numeric).toContain("tabular-nums");
   expect(style.numeric).toContain("slashed-zero");
 });
@@ -40,13 +40,13 @@ test("labels, buttons and panel names in Plex Sans; numbers and the code hint in
   const family = (locator: ReturnType<typeof page.locator>) => locator.evaluate((el) => getComputedStyle(el).fontFamily);
   const gp = page.locator("[data-panel=GP] header");
   await expect(gp.locator("h2")).toHaveText("Chart");
-  expect(await family(gp.locator("h2"))).toMatch(/IBM Plex Sans/i);
-  expect(await family(gp.getByText("GP", { exact: true }))).toMatch(/IBM Plex Mono/i);
-  expect(await family(page.getByTestId("ticket-send"))).toMatch(/IBM Plex Sans/i);
-  expect(await family(page.getByTestId("status-quote").getByText("Bid", { exact: true }))).toMatch(/IBM Plex Sans/i);
-  expect(await family(page.getByTestId("status-volume"))).toMatch(/IBM Plex Mono/i);
-  expect(await family(page.getByTestId("tape").locator("tbody td").first())).toMatch(/IBM Plex Mono/i);
-  expect(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check(`11px "IBM Plex Sans"`); })).toBe(true);
+  expect(await family(gp.locator("h2"))).toMatch(/IBM.Plex.Sans/i);
+  expect(await family(gp.getByText("GP", { exact: true }))).toMatch(/IBM.Plex.Mono/i);
+  expect(await family(page.getByTestId("ticket-send"))).toMatch(/IBM.Plex.Sans/i);
+  expect(await family(page.getByTestId("status-quote").getByText("Bid", { exact: true }))).toMatch(/IBM.Plex.Sans/i);
+  expect(await family(page.getByTestId("status-volume"))).toMatch(/IBM.Plex.Mono/i);
+  expect(await family(page.getByTestId("tape").locator("tbody td").first())).toMatch(/IBM.Plex.Mono/i);
+  expect(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check(`11px "IBM_Plex_Sans"`); })).toBe(true);
 });
 
 test("BOOK levels flash a 25% tint, the last price the full flash, for 150ms (D-078, D-089)", async ({ page }) => {

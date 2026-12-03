@@ -84,8 +84,8 @@ export const TYPE = {
 } as const;
 
 /**
- * One face per job (D-094), self-hosted by next/font (`layout.tsx` sets the `--font-plex-…` and
- * `--font-newsreader` variables). Display: headlines on the landing page only. Interface: labels and
+ * One face per job (D-094), from the font files in src/app/fonts via next/font/local (D-105; `layout.tsx`
+ * sets the `--font-plex-…` and `--font-newsreader` variables). Display: headlines on the landing page only. Interface: labels and
  * buttons. Data: numbers only, with tabular figures and a slashed zero. Emitted as `--font-display` etc.
  */
 export const FONTS = {

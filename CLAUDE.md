@@ -143,6 +143,8 @@ never uses a real company's name, logo or exact screens.
   `src/engine/text.ts` (re-exported by `src/lib/format.ts`; the engine's own sentences use it too), and a
   price in a sentence carries its $. Number inputs read − and - the same (`normalizeMinus`). The copied
   result and the generated Python keep the ASCII hyphen.
+- Fonts (D-105): files in `src/app/fonts/` loaded with `next/font/local`, never `next/font/google`. Weights
+  400/500/600 only (Newsreader 500/600), all upright; ask for no other weight or italic (`fonts.test.ts`).
 - 1px solid hairlines, sharp corners, no shadows, gradients or glow; dense rows, no big empty boxes.
   The chart's dashed last-price line and dotted crosshair are the only dashed lines (D-079).
 - No LIVE badge or glowing dot; the moving numbers show it is live. Status labels: a permanent

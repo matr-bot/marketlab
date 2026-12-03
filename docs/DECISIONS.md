@@ -2969,3 +2969,30 @@ from the review's suggestion; both are recorded below.
   valuation). The e2e tabs through the dialog and checks that focus never leaves it.
 - **Not taken:** the review's bug 6, price tags that are a fixed width, is in `docs/LATER.md`; at about
   $187 no price reaches the width.
+
+## D-105 · The fonts are files in the repo; no weight is ever faked
+
+Builds failed now and then on CI and on Vercel with "Can't resolve
+'@vercel/turbopack-next/internal/font/google/font'": `next/font/google` downloads the fonts from Google
+at build time, and the download sometimes failed. A deploy should not depend on Google answering.
+
+- **Files in the repo.** `src/app/fonts/` holds eight `.woff2` files, Latin subset, upright: IBM Plex Sans
+  400/500/600, IBM Plex Mono 400/500/600, Newsreader 500/600 (about 160 KB). They were copied once from the
+  `@fontsource` packages 5.3.0 (built from the Google Fonts files), not added as a dependency, so `npm ci`
+  fetches nothing either. `OFL.txt` beside them carries the SIL Open Font License 1.1 and each copyright
+  line. `layout.tsx` loads them with `next/font/local` under the same CSS variables, so `tokens.ts` and
+  every stylesheet are unchanged. Each constant's name becomes its font-family name (`IBM_Plex_Sans`, …).
+- **No faked weight or italic.** Twelve terminal styles asked for weight 700 and one for italic, and none
+  was ever loaded, so the browser synthesized them; Plex Sans was loaded at 400/500 only, so the sans 600
+  styles were synthesized too, and `b`, `strong` and `th` default to 700. Now: the 700 styles are 600,
+  the italic is gone, Plex Sans 600 is loaded, and `b, strong, th` are 600 in `globals.css`.
+- **Tests.** `src/lib/fonts.test.ts`: nothing imports `next/font/google`; the folder holds exactly the files
+  `layout.tsx` loads plus the licence; each file's character table (read from the WOFF2 with Node's
+  Brotli) covers printable ASCII, the true minus, × and ·; and no stylesheet or inline style asks for a
+  weight or style we don't load (a weight on an inherited face must exist in both Plex faces; a rule
+  naming Newsreader must use 500 or 600). `e2e/fonts.spec.ts` checks what the browser actually renders on
+  the landing page, the fraud mission (brief, live, estimate dialog) and the terminal (panels, HELP):
+  every visible text's face, weight and style is a shipped and loaded font file.
+- **To change a weight later:** copy the file from `@fontsource/<family>` (`files/<family>-latin-<weight>-normal.woff2`)
+  into `src/app/fonts/` and add it to `layout.tsx`; the tests fail until both agree.
+- Characters outside the Latin subset (→, ␣, ↵) still fall back to a system font, as before.

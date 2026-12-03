@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type { Dispatch, SetStateAction } from "react";
 import type { UserOrder } from "@/engine/simulation";
 import type { Scenario } from "@/engine/scenarios";
@@ -34,7 +33,6 @@ export function LiveMission({
   speed,
   userPaused,
   notice,
-  proLink,
   setSpeed,
   setUserPaused,
   setFinished,
@@ -56,7 +54,6 @@ export function LiveMission({
   speed: number;
   userPaused: boolean;
   notice: string | null;
-  proLink: string;
   setSpeed: Dispatch<SetStateAction<number>>;
   setUserPaused: Dispatch<SetStateAction<boolean>>;
   setFinished: Dispatch<SetStateAction<boolean>>;
@@ -257,9 +254,6 @@ export function LiveMission({
             </dl>
           </section>
 
-          <Link className={styles.proLink} href={proLink}>
-            Open this market in the Pro terminal →
-          </Link>
         </aside>
       </div>
     </Shell>

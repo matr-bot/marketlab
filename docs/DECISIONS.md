@@ -3107,3 +3107,22 @@ from them.
 - **BOOK depth bars** use their own tokens, `depthUp`/`depthDown`, at half the ticket's tint (0.08). A unit
   test computes WCAG contrast: a number on a bar keeps ≥ 90% of its contrast on a bare panel (the old 0.16
   tint kept 80%). `upTint`/`downTint` stay for the ticket's Buy/Sell.
+
+## D-109 · Codex review: no answer key on the live screen, early finish counts, Restart resets
+
+1. **No link to the answer before the debrief.** The live screen linked to the same scenario and seed in
+   the Pro terminal, whose desk narrator states the fair-value move: the answer key one click away. The
+   link is gone from the live screen (the brief never had one); the debrief keeps it. An e2e checks that no
+   `/terminal` link exists on the brief, the held estimate dialog or the live screen after the headline, and
+   that the debrief has one.
+2. **Finishing early cannot skip a valuation.** Valuation averaged only the headlines that had landed, so
+   finishing after an easy first headline scored as if the hard one never existed. `valuationCalls` makes one
+   call per scheduled headline; one never reached scores 0 and its detail says "not reached (actual …)".
+   Unit-tested on Miss then a guidance cut finished after MISS: valuation 20 of 40, not 40. Alt-data's print
+   is unchanged (a print never reached was already "did not land").
+3. **Restart after a crash is the full reset.** It reran the same run's worker with the old estimates and
+   clue calls. It now does what "Run it again" does: a new run id (so a new worker) and every estimate, call,
+   attribution and flag cleared. An e2e makes the worker report an engine error on the first order, then
+   checks that after Restart the headline is due again and the old estimate is gone.
+4. Recorded in docs/LATER.md: the execution mission's cost is diluted by round trips; `/api/interpret`
+   buffers a body without `content-length` before its size check.

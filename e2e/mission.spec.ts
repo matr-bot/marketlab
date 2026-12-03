@@ -31,6 +31,55 @@ test("live mission at 1280×720: the chart fills the height and both columns end
   expect(last).toBe(computed("panelBg"));
 });
 
+test("no link to the same market before the debrief: the Pro terminal's narrator would state the answer (Codex review)", async ({ page }) => {
+  test.setTimeout(90_000);
+  const sameMarket = page.locator('a[href^="/terminal"]');
+  await page.goto("/mission/fraud");
+  await expect(page.getByTestId("mission-brief")).toBeVisible();
+  await expect(sameMarket).toHaveCount(0);
+  await page.getByTestId("mission-open").click();
+  await page.getByRole("button", { name: "8×" }).click();
+  await expect(page.getByTestId("estimate-dialog")).toBeVisible({ timeout: 30_000 });
+  await expect(sameMarket).toHaveCount(0);
+  await page.getByTestId("estimate-input").fill("-6");
+  await page.getByTestId("estimate-submit").click();
+  await expect(page.getByTestId("mission-feed")).toContainText("FRAUD", { timeout: 20_000 });
+  await expect(sameMarket).toHaveCount(0); // live, after the headline: still none
+  await page.getByTestId("mission-finish").click();
+  await expect(page.getByTestId("debrief")).toBeVisible();
+  await expect(sameMarket.first()).toHaveAttribute("href", /seed=\d+/); // the debrief keeps it
+});
+
+test("Restart after a worker crash is the full reset: no estimate survives from the run that crashed (Codex review)", async ({ page }) => {
+  test.setTimeout(90_000);
+  // The worker's bootstrap, plus a listener that reports an engine error and stops the worker (as a real
+  // engine error does) when the page sends an order.
+  await page.route("**/turbopack-worker-*", async (route) => {
+    const res = await route.fetch();
+    const body = (await res.text()) + '\nself.addEventListener("message", (e) => { if (e.data && e.data.type === "order") { self.postMessage({ type: "error", message: "injected crash." }); self.close(); } });';
+    const headers = { ...res.headers() };
+    delete headers["content-length"]; // the body is longer now
+    await route.fulfill({ status: res.status(), headers, body });
+  });
+  await page.goto("/mission/fraud");
+  await page.getByTestId("mission-open").click();
+  await page.getByRole("button", { name: "8×" }).click();
+  await expect(page.getByTestId("estimate-dialog")).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId("estimate-input").fill("-6");
+  await page.getByTestId("estimate-submit").click();
+  const timeline = page.getByTestId("mission-timeline");
+  await expect(timeline).toContainText("−6.0%");
+  await page.getByTestId("mission-send").click();
+  await expect(page.getByTestId("mission-error")).toContainText("injected crash");
+  await page.unroute("**/turbopack-worker-*");
+  await page.getByTestId("mission-restart").click();
+  // A fresh run: the headline is due again and asks for a value again; the old estimate is gone.
+  await expect(timeline).toContainText("Due at 0:25", { timeout: 20_000 });
+  await expect(timeline).not.toContainText("−6.0%");
+  await page.getByRole("button", { name: "8×" }).click();
+  await expect(page.getByTestId("estimate-dialog")).toBeVisible({ timeout: 30_000 });
+});
+
 test("fraud: held before the headline, value it, trade it, get scored", async ({ page }) => {
   test.setTimeout(90_000);
   const errors = errorsOn(page);

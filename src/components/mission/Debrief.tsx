@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Attribution } from "@/engine/attribution";
 import { formatDollars, formatNumber, formatSignedDollars, formatSignedPct as pct, formatQty } from "@/lib/format";
 import type { MarketState } from "@/lib/marketState";
-import { resultText, scoreEventMission, scoreExecutionMission, scoreSignalMission, valuePnl, type ValuationCall } from "@/lib/missionScore";
+import { resultText, scoreEventMission, scoreExecutionMission, scoreSignalMission, valuationCalls, valuePnl, type ValuationCall } from "@/lib/missionScore";
 import { clueRight, COMPANY, MISSION_START_MS, missionScenario, printDirection, schedule, type Mission } from "@/lib/missions";
 import { MissionChart } from "./MissionChart";
 import styles from "./mission.module.css";
@@ -74,7 +74,8 @@ export function Debrief({ mission, market, estimates, calls, who, onRetry, nextM
   const fairNow = market.frame.fairValue;
   const totals = market.exr?.totals ?? null;
 
-  const valuation: ValuationCall[] = landed.map((h) => ({ code: h.code, actualPct: h.fairValuePct, estimatePct: estimates.get(h.index)?.estimatePct ?? null }));
+  // Every scheduled headline counts; one never reached scores 0 (finishing early cannot skip a hard call).
+  const valuation: ValuationCall[] = valuationCalls(schedule(mission), landed, estimates);
   const clues = mission.clues ?? [];
   const print = landed.at(-1);
   const before = print === undefined ? undefined : estimates.get(print.index);
@@ -88,7 +89,7 @@ export function Debrief({ mission, market, estimates, calls, who, onRetry, nextM
             clues.map((c, i) => ({ right: clueRight(mission, c), trusted: calls.get(i) ?? null })),
             mission.positioning ?? "result",
             before === undefined || fairAfter === null ? null : { position: before.positionBefore, priceBefore: before.baseCents, fairAfter },
-            valuation[0] ?? null,
+            valuation[0]?.reached === true ? valuation[0] : null,
             totals,
           )
         : scoreExecutionMission(scenario.target ?? { side: "buy", qty: 1 }, market.desk, totals);

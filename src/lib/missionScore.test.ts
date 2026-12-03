@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { ExecutionTotals } from "@/engine/executionReport";
 import type { Desk } from "@/engine/simulation";
-import { errorPp, gradeOf, positioningPoints, resultText, scoreEventMission, scoreExecutionMission, scoreSignalMission, valuePnl } from "./missionScore";
+import { formatSignedPct } from "./format";
+import { errorPp, gradeOf, positioningPoints, resultText, scoreEventMission, scoreExecutionMission, scoreSignalMission, valuationCalls, valuePnl } from "./missionScore";
+import { missionById, schedule } from "./missions";
 
 const desk = (position: number, cash: number): Desk => ({ position, cash, mark: 0, pnl: 0, openOrders: [] });
 const totals = (qty: number, notional: number, slippageBps: number | null): ExecutionTotals => ({ orders: 1, qty, notional, slippageX2: null, spreadX2: null, impactX2: null, passiveX2: null, slippageBps });
@@ -173,5 +175,35 @@ describe("Alt-data edge score (D-099)", () => {
     const s = scoreSignalMission([], "result", null, null, null);
     expect(s.total).toBe(0);
     expect(s.parts[1].detail).toBe("The print did not land before the debrief.");
+  });
+});
+
+describe("finishing early (Codex review)", () => {
+  it("Miss then a guidance cut, finished after MISS: CUT is not reached and scores 0, so valuation is half", () => {
+    const plan = schedule(missionById("earnings-miss")!);
+    expect(plan.map((h) => h.code)).toEqual(["MISS", "CUT"]);
+    const exact = new Map([[0, { estimatePct: plan[0].fairValuePct }]]);
+    const calls = valuationCalls(plan, [{ index: 0, fairValuePct: plan[0].fairValuePct }], exact);
+    expect(calls.map((c) => [c.code, c.reached])).toEqual([["MISS", true], ["CUT", false]]);
+    const s = scoreEventMission(calls, desk(0, 0), null, 18_000);
+    expect(s.parts[0].points).toBe(20); // a perfect MISS, and 0 for the CUT the student never faced
+    expect(s.parts[0].detail).toBe(`MISS: you said ${formatSignedPct(plan[0].fairValuePct)}, actual ${formatSignedPct(plan[0].fairValuePct)} · CUT: not reached (actual ${formatSignedPct(plan[1].fairValuePct)})`);
+    // Before, only landed headlines counted: the same run scored the full 40.
+    expect(scoreEventMission(calls.slice(0, 1), desk(0, 0), null, 18_000).parts[0].points).toBe(40);
+  });
+
+  it("finished before any headline: every call is not reached and valuation is 0", () => {
+    const plan = schedule(missionById("earnings-miss")!);
+    const s = scoreEventMission(valuationCalls(plan, [], new Map()), desk(0, 0), null, 18_000);
+    expect(s.parts[0].points).toBe(0);
+    expect(s.parts[0].detail).toContain("MISS: not reached");
+    expect(s.parts[0].detail).toContain("CUT: not reached");
+  });
+
+  it("a landed headline without an estimate still says no estimate, not not reached", () => {
+    const plan = schedule(missionById("earnings-miss")!);
+    const calls = valuationCalls(plan, [{ index: 0, fairValuePct: plan[0].fairValuePct }, { index: 1, fairValuePct: plan[1].fairValuePct }], new Map());
+    expect(calls.every((c) => c.reached)).toBe(true);
+    expect(scoreEventMission(calls, desk(0, 0), null, 18_000).parts[0].detail).toContain("CUT: no estimate");
   });
 });

@@ -32,6 +32,26 @@ export interface ValuationCall {
   readonly code: string;
   readonly actualPct: number;
   readonly estimatePct: number | null;
+  /** False for a scheduled headline the market never reached before the debrief: it scores 0. */
+  readonly reached?: boolean;
+}
+
+/**
+ * One call per scheduled headline, in schedule order: a headline that landed carries the student's estimate
+ * (or none) and the engine's own fair-value move; one the market never reached, because the student
+ * finished early, scores 0 and says so. Finishing early cannot raise the valuation average.
+ */
+export function valuationCalls(
+  plan: readonly { readonly code: string; readonly fairValuePct: number }[],
+  landed: readonly { readonly index: number; readonly fairValuePct: number }[],
+  estimates: ReadonlyMap<number, { readonly estimatePct: number }>,
+): ValuationCall[] {
+  return plan.map((h, i) => {
+    const l = landed.find((x) => x.index === i);
+    return l === undefined
+      ? { code: h.code, actualPct: h.fairValuePct, estimatePct: null, reached: false }
+      : { code: h.code, actualPct: l.fairValuePct, estimatePct: estimates.get(i)?.estimatePct ?? null, reached: true };
+  });
 }
 
 /** Percentage points off at which a valuation call earns nothing. */
@@ -108,7 +128,9 @@ export function scoreEventMission(calls: readonly ValuationCall[], desk: Desk, t
     return err === null ? 0 : falling(err, 0, VALUATION_ZERO_PP);
   });
   const valuation = calls.length === 0 ? 0 : (40 * each.reduce((s, x) => s + x, 0)) / calls.length;
-  const callText = calls.map((c) => (c.estimatePct === null ? `${c.code}: no estimate (actual ${pct(c.actualPct)})` : `${c.code}: you said ${pct(c.estimatePct)}, actual ${pct(c.actualPct)}`)).join(" · ");
+  const callText = calls
+    .map((c) => (c.reached === false ? `${c.code}: not reached (actual ${pct(c.actualPct)})` : c.estimatePct === null ? `${c.code}: no estimate (actual ${pct(c.actualPct)})` : `${c.code}: you said ${pct(c.estimatePct)}, actual ${pct(c.actualPct)}`))
+    .join(" · ");
 
   const traded = totals !== null && totals.qty > 0 ? totals.notional : 0;
   const vPnl = valuePnl(desk, fairValue);

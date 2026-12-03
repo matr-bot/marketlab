@@ -405,16 +405,11 @@
     height: auto;
   }
 
-  /* The right column: the last card takes the leftover height, and the Pro link sits on a panel, so no
-     page background shows under either column. */
+  /* The right column: the last card takes the leftover height, so no page background shows under either
+     column. */
   .pageFill .side {
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
     align-content: stretch;
-  }
-
-  .pageFill .proLink {
-    padding: 12px;
-    background: var(--panel-bg);
   }
 }
 

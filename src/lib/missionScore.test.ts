@@ -28,7 +28,7 @@ describe("mission score (D-098)", () => {
     expect(valuePnl(d, 17_500)).toBe(500_000);
     const s = scoreEventMission([], d, totals(1_000, 17_000_000, 2), 17_500);
     expect(s.parts.map((p) => [p.key, p.points])).toEqual([["valuation", 0], ["trading", 40], ["execution", 20]]);
-    expect(s.parts[1].detail).toBe("Marked to fair value you made +$5,000, 294 bps on what you traded.");
+    expect(s.parts[1].detail).toBe("Marked to fair value you made +$5,000, 294 bps (2.94%; 1 bps = 0.01%) on what you traded.");
     // Half of TRADING_FULL_BPS earns half; buying above value earns nothing.
     expect(scoreEventMission([], desk(1_000, -17_000_000), totals(1_000, 17_000_000, 2), 17_085).parts[1].points).toBe(20);
     expect(scoreEventMission([], d, totals(1_000, 17_000_000, 2), 16_500).parts[1].points).toBe(0);
@@ -68,22 +68,22 @@ describe("mission score (D-098)", () => {
 
   it("a part scaled down by size says so in its detail line; one earning full points or nothing for another reason does not", () => {
     const one = scoreEventMission([], desk(1, -17_000), totals(1, 17_000, 0), 17_500);
-    expect(one.parts[1].detail).toBe("Marked to fair value you made +$5, 294 bps on what you traded. You traded 1 share; full points need 1,000, so this part is scaled to 0.");
-    expect(one.parts[2].detail).toBe("Your orders paid 0.0 bps versus the mid when each arrived. You traded 1 share; full points need 1,000, so this part is scaled to 0.");
+    expect(one.parts[1].detail).toBe("Marked to fair value you made +$5, 294 bps (2.94%; 1 bps = 0.01%) on what you traded. You traded 1 share; full points need 1,000, so this part is scaled to 0.");
+    expect(one.parts[2].detail).toBe("Your orders paid 0.0 bps (0.000%) more than the price when you sent each order. You traded 1 share; full points need 1,000, so this part is scaled to 0.");
     const half = scoreEventMission([], desk(500, -8_500_000), totals(500, 8_500_000, 0), 17_500);
-    expect(half.parts[1].detail).toBe("Marked to fair value you made +$2,500, 294 bps on what you traded. You traded 500 shares; full points need 1,000, so this part is scaled to 20.");
+    expect(half.parts[1].detail).toBe("Marked to fair value you made +$2,500, 294 bps (2.94%; 1 bps = 0.01%) on what you traded. You traded 500 shares; full points need 1,000, so this part is scaled to 20.");
     // Full size: no note. Bought above value: 0 for the price, not the size, so no note either.
-    expect(scoreEventMission([], desk(1_000, -17_000_000), totals(1_000, 17_000_000, 0), 17_500).parts[1].detail).toBe("Marked to fair value you made +$5,000, 294 bps on what you traded.");
+    expect(scoreEventMission([], desk(1_000, -17_000_000), totals(1_000, 17_000_000, 0), 17_500).parts[1].detail).toBe("Marked to fair value you made +$5,000, 294 bps (2.94%; 1 bps = 0.01%) on what you traded.");
     expect(scoreEventMission([], desk(1, -17_000), totals(1, 17_000, 50), 16_500).parts.map((p) => p.detail)).toEqual([
       "No headline landed before the debrief.",
-      "Marked to fair value you made −$5, −294 bps on what you traded.",
-      "Your orders paid 50.0 bps versus the mid when each arrived.",
+      "Marked to fair value you made −$5, −294 bps (−2.94%; 1 bps = 0.01%) on what you traded.",
+      "Your orders paid 50.0 bps (0.500%) more than the price when you sent each order.",
     ]);
   });
 
   it("the execution mission's cost says when it was scaled by the share of the target filled", () => {
-    expect(scoreExecutionMission({ side: "buy", qty: 50_000 }, desk(1, 0), totals(1, 0, 0)).parts[1].detail).toBe("You paid 0.0 bps versus the mid when each order arrived. You bought 1 of 50,000 shares; full points need all of them, so this part is scaled to 0.");
-    expect(scoreExecutionMission({ side: "buy", qty: 50_000 }, desk(50_000, 0), totals(50_000, 0, 0)).parts[1].detail).toBe("You paid 0.0 bps versus the mid when each order arrived.");
+    expect(scoreExecutionMission({ side: "buy", qty: 50_000 }, desk(1, 0), totals(1, 0, 0)).parts[1].detail).toBe("Your orders paid 0.0 bps (0.000%; 1 bps = 0.01%) more than the price when you sent each order. You bought 1 of 50,000 shares; full points need all of them, so this part is scaled to 0.");
+    expect(scoreExecutionMission({ side: "buy", qty: 50_000 }, desk(50_000, 0), totals(50_000, 0, 0)).parts[1].detail).toBe("Your orders paid 0.0 bps (0.000%; 1 bps = 0.01%) more than the price when you sent each order.");
   });
 
   it("the execution mission's cost is earned on the shares filled: one share of 50,000 at no cost earns nothing", () => {
@@ -96,6 +96,21 @@ describe("mission score (D-098)", () => {
     expect(s.total).toBe(s.parts.reduce((sum, p) => sum + p.points, 0));
   });
 
+  it("execution is said in bps with its percent, as more than the price when you sent each order; bps is explained on first use", () => {
+    const s = scoreEventMission([], desk(1_000, -17_000_000), totals(1_000, 17_000_000, 0.7), 17_500);
+    // Trading is the debrief's first bps, so it carries the explanation and execution does not repeat it.
+    expect(s.parts[1].detail).toContain("bps (2.94%; 1 bps = 0.01%)");
+    expect(s.parts[2].detail).toBe("Your orders paid 0.7 bps (0.007%) more than the price when you sent each order.");
+    // Price improvement is a gain, said as one.
+    expect(scoreEventMission([], desk(1_000, -17_000_000), totals(1_000, 17_000_000, -0.4), 17_500).parts[2].detail).toBe(
+      "Your orders got 0.4 bps (0.004%) better than the price when you sent each order.",
+    );
+    // The execution mission's cost is its first bps.
+    expect(scoreExecutionMission({ side: "buy", qty: 50_000 }, desk(50_000, 0), totals(50_000, 0, 12.5)).parts[1].detail).toBe(
+      "Your orders paid 12.5 bps (0.125%; 1 bps = 0.01%) more than the price when you sent each order.",
+    );
+  });
+
   it("the copied result uses the ASCII hyphen, so pasted numbers are numbers in Excel and Sheets", () => {
     const s = scoreEventMission([{ code: "FRAUD", actualPct: -0.06, estimatePct: -0.05 }], desk(1_000, -17_500_000), totals(1_000, 17_500_000, 2), 17_000);
     expect(s.parts[0].detail).toBe("FRAUD: you said −5.0%, actual −6.0%"); // the page shows the true minus
@@ -105,8 +120,8 @@ describe("mission score (D-098)", () => {
       "MarketLab · Accounting fraud (seed 4103)",
       `Score ${s.total}/100 · grade ${s.grade}`,
       `Valuation: ${s.parts[0].points}/40. FRAUD: you said -5.0%, actual -6.0%`,
-      "Trading against value: 0/40. Marked to fair value you made -$5,000, -286 bps on what you traded.",
-      `Execution: ${s.parts[2].points}/20. Your orders paid 2.0 bps versus the mid when each arrived.`,
+      "Trading against value: 0/40. Marked to fair value you made -$5,000, -286 bps (-2.86%; 1 bps = 0.01%) on what you traded.",
+      `Execution: ${s.parts[2].points}/20. Your orders paid 2.0 bps (0.020%) more than the price when you sent each order.`,
     ]);
   });
 });
@@ -144,7 +159,7 @@ describe("Alt-data edge score (D-099)", () => {
   it("alt-data positioning and execution say when size scaled them", () => {
     const s1 = scoreSignalMission([], "result", pre(1), null, totals(1, 18_700, 0));
     expect(s1.parts[1].detail).toBe("You went into the print holding 1 share. From the price when the market held to fair value after the print, that position made $9. You held 1 share; full points need 1,000, so this part is scaled to 0.");
-    expect(s1.parts[3].detail).toBe("Your orders paid 0.0 bps versus the mid when each arrived. You traded 1 share; full points need 1,000, so this part is scaled to 0.");
+    expect(s1.parts[3].detail).toBe("Your orders paid 0.0 bps (0.000%; 1 bps = 0.01%) more than the price when you sent each order. You traded 1 share; full points need 1,000, so this part is scaled to 0.");
     // Short into a beat loses on the price, not the size: no note.
     expect(scoreSignalMission([], "result", pre(-500), null, null).parts[1].detail).not.toContain("scaled");
   });

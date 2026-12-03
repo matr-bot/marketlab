@@ -22,6 +22,13 @@ export interface ChartLevel {
   readonly cents: number;
 }
 
+/** A numbered note on the chart (the landing's Figure 1, D-106): a boxed digit next to a point of the price. */
+export interface ChartNote {
+  readonly n: number;
+  readonly time: number;
+  readonly cents: number;
+}
+
 export interface ChartFill {
   readonly time: number;
   readonly cents: number;
@@ -29,6 +36,9 @@ export interface ChartFill {
 }
 
 const PAD = { top: 20, right: 64, bottom: 24, left: 8 };
+/** A note's box, and how far it sits from its point. */
+const NOTE = 16;
+const NOTE_GAP = 22;
 /** History shown before the mission opens, so the student sees the calm before the news: a quarter of the span shown, between 10 s and 60 s. */
 export function preMs(startTime: number, endTime: number): number {
   return Math.min(60_000, Math.max(10_000, Math.round((endTime - startTime) / 4)));
@@ -50,6 +60,7 @@ export function MissionChart({
   estimates = [],
   fair = [],
   fills = [],
+  notes = [],
   height = 320,
   label,
   fairLabel,
@@ -68,6 +79,8 @@ export function MissionChart({
   /** Fair value over time (the debrief only). */
   fair?: readonly { readonly time: number; readonly cents: number }[];
   fills?: readonly ChartFill[];
+  /** Numbered notes, explained beside the chart by its page. */
+  notes?: readonly ChartNote[];
   height?: number;
   label: string;
   /** The fair-value tag's text in place of its price (the landing's Figure 1, D-100). */
@@ -181,6 +194,22 @@ export function MissionChart({
         {fills.map((f, i) => (
           <circle key={i} cx={X(f.time)} cy={Y(f.cents)} r={4} className={f.side === "buy" ? styles.fillBuy : styles.fillSell} />
         ))}
+        {notes.map((n) => {
+          // Above the line where the price falls into the note (the headline, the climb back), below it at a low.
+          const above = n.n !== 2;
+          const cx = Math.min(Math.max(X(n.time), PAD.left + NOTE / 2), PAD.left + innerW - NOTE / 2);
+          const py = Y(n.cents);
+          const cy = Math.min(Math.max(py + (above ? -NOTE_GAP : NOTE_GAP), PAD.top + NOTE / 2), PAD.top + innerH - NOTE / 2);
+          return (
+            <g key={n.n} data-testid="chart-note" data-n={n.n}>
+              <line x1={cx} x2={cx} y1={py} y2={cy + (above ? NOTE / 2 : -NOTE / 2)} className={styles.chartNoteLead} />
+              <rect x={cx - NOTE / 2} y={cy - NOTE / 2} width={NOTE} height={NOTE} className={styles.chartNoteBox} />
+              <text x={cx} y={cy + 4} textAnchor="middle" className={styles.chartNoteText}>
+                {n.n}
+              </text>
+            </g>
+          );
+        })}
         {current !== undefined && valueY !== null && (
           <g data-testid="chart-value-tag">
             <rect x={width - PAD.right + 2} y={valueY - 10} width={PAD.right - 4} height={20} className={styles.chartValueBox} />

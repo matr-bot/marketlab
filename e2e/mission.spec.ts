@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { computed } from "./colors";
 
 // D-098: a mission end to end. Brief → the worker holds the market one tick before the headline (the
 // dialog's headline comes from the mission's schedule; the feed never states fair value) → trade →
@@ -16,7 +17,15 @@ test("fraud: held before the headline, value it, trade it, get scored", async ({
   const errors = errorsOn(page);
   await page.goto("/mission/fraud");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Accounting fraud");
+  // D-106: the brief is reading, on paper with ink like the landing page; the market opens dark.
+  const surface = page.locator("[data-surface]").first();
+  await expect(surface).toHaveAttribute("data-surface", "paper");
+  expect(await surface.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(computed("paper"));
+  expect(await page.getByRole("heading", { level: 1 }).evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/Newsreader/);
+  expect(await page.getByTestId("mission-open").evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(computed("ink"));
   await page.getByTestId("mission-open").click();
+  await expect(surface).toHaveAttribute("data-surface", "terminal");
+  expect(await surface.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(computed("bg"));
   await page.getByRole("button", { name: "8×" }).click();
 
   // Held one tick before FRAUD: the dialog shows the headline from the schedule, with the evidence.
@@ -83,7 +92,7 @@ test("the execution mission has no headlines to value: buy, then the debrief sco
   await expect(page.getByTestId("estimate-dialog")).toHaveCount(0);
   await page.getByTestId("mission-finish").click();
   await expect(page.locator("[data-part=completion]")).toContainText("You bought 5,000 of 50,000 shares.");
-  await expect(page.locator("[data-part=cost]")).toContainText("bps versus the mid");
+  await expect(page.locator("[data-part=cost]")).toContainText(/bps \(\S+%; 1 bps = 0\.01%\) (more|better) than the price when you sent each order/);
   await expect(page.getByTestId("chart-fair")).toHaveCount(0); // no news, no fair-value line
   expect(errors).toEqual([]);
 });

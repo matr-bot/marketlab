@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 // A plain .mjs build script (typed by its JSDoc), tested here so its arithmetic is pinned.
-import { backedClaims, CLAIMS, CROSS_PLATFORM_JOBS, CROSS_PLATFORM_LABEL, crossPlatformVerdict, summarizeMutants, summarizeUnit, withCrossPlatform } from "../../scripts/proofLib.mjs";
+import { backedClaims, CLAIMS, CROSS_PLATFORM_JOBS, CROSS_PLATFORM_LABEL, CROSS_PLATFORM_SENTENCE, crossPlatformVerdict, summarizeMutants, summarizeUnit, withCrossPlatform } from "../../scripts/proofLib.mjs";
 
 describe("proof numbers are computed from reports (D-085)", () => {
   it("scores mutants as Stryker does: detected over valid", () => {
@@ -16,6 +16,9 @@ describe("proof numbers are computed from reports (D-085)", () => {
   it("shows a claim only when every test behind it was found and passed", () => {
     const all = CLAIMS.flatMap((c) => c.tests.map((t) => ({ file: t.file, title: `x ${t.title.source.replace(/\\/g, "")} x`, status: "passed" })));
     expect(backedClaims(all).map((c) => c.id)).toEqual(["replay", "money", "network"]);
+    // One plain sentence per claim for the page (D-106): a sentence, not a test name.
+    for (const c of backedClaims(all)) expect(c.sentence).toMatch(/^[A-Z][^]*\.$/);
+    expect(backedClaims(all).map((c) => c.sentence)).toEqual(CLAIMS.map((c) => c.sentence));
     expect(backedClaims(all.map((t) => ({ ...t, name: "own name" })))[0].tests[0].name).toBe("own name"); // the test's own name, for the page
     expect(backedClaims(all)[0].tests[0].name).toBe(all[0].title); // without one, the full name
     const oneFailed = all.map((t, i) => (i === 0 ? { ...t, status: "failed" } : t));
@@ -45,11 +48,12 @@ describe("proof numbers are computed from reports (D-085)", () => {
 
   it("folds the CI evidence into the replay claim only", () => {
     const claims = [
-      { id: "replay", label: "DETERMINISTIC REPLAY", tests: [{ file: "a", title: "t", name: "t" }] },
-      { id: "money", label: "INTEGER-CENT MONEY", tests: [] },
+      { id: "replay", label: "DETERMINISTIC REPLAY", sentence: "s", tests: [{ file: "a", title: "t", name: "t" }] },
+      { id: "money", label: "INTEGER-CENT MONEY", sentence: "s", tests: [] },
     ];
     const out = withCrossPlatform(claims, "https://ci/run/1");
     expect(out[0].label).toBe(CROSS_PLATFORM_LABEL);
+    expect(out[0].sentence).toBe(CROSS_PLATFORM_SENTENCE);
     expect(out[0].tests).toHaveLength(1 + CROSS_PLATFORM_JOBS.length);
     expect(out[1]).toEqual(claims[1]);
   });

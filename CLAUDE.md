@@ -200,10 +200,13 @@ figure typed into the landing components.
 ### Landing (`/`, D-100, design v2 step C)
 Financial press on paper: paper and ink tokens, a Newsreader headline, Plex Sans for words and Plex Mono
 for figures, a 12-column grid, 96px between sections with thin rules, no amber, and one 300ms fade on
-the hero at load (no scroll reveals). In order: the pitch (ink "Start the first mission", the Pro
-terminal as a text link); Figure 1, the real engine replaying the rate shock with price against fair
-value and a caption from data (the trader models one click away under it); how a mission works; the
-missions (`MISSION_LIST`); why it is not a chatbot or paper trading; for classes; the generated proof.
+the hero at load (no scroll reveals). In order (D-106): the pitch, with two sentences on paper trading
+under it (ink "Start the first mission", the Pro terminal as a text link); Figure 1, the real engine
+replaying the rate shock with price against fair value, three numbered notes placed from the replay's data
+(`figureNotes.ts`; how a mission works) and a caption from data (the trader models one click away under
+it); the missions (`MISSION_LIST`, each with one fact from its own data and its length); for classes, one
+paragraph; the generated proof, one plain sentence per claim. Mission briefs are on paper too; the
+mission turns dark when the market opens.
 Static. No launcher: scenario, seed and Learn mode live in the terminal (SESSION, `SCN`, `SEED`,
 `?learn=1`), and old `/?scn=&seed=` links still redirect to `/terminal`.
 

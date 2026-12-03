@@ -317,9 +317,10 @@ export function MissionRunner({ missionId }: { missionId: string }) {
   );
 }
 
-function Shell({ mission, bar, inert = false, children }: { mission: Mission; bar?: ReactNode; inert?: boolean; children: ReactNode }) {
+/** `paper`: the brief's surface, paper and ink like the landing page (D-106); the market itself is dark. */
+function Shell({ mission, bar, inert = false, paper = false, children }: { mission: Mission; bar?: ReactNode; inert?: boolean; paper?: boolean; children: ReactNode }) {
   return (
-    <div className={styles.page}>
+    <div className={paper ? `${styles.page} ${styles.paper}` : styles.page} data-surface={paper ? "paper" : "terminal"}>
       <header className={styles.top} inert={inert}>
         <Link href="/" className={styles.brand}>
           MarketLab
@@ -338,7 +339,7 @@ function Shell({ mission, bar, inert = false, children }: { mission: Mission; ba
 function Brief({ mission, onStart }: { mission: Mission; onStart: () => void }) {
   const scenario = missionScenario(mission);
   return (
-    <Shell mission={mission}>
+    <Shell mission={mission} paper>
       <div className={styles.brief} data-testid="mission-brief">
         <div className={styles.briefMain}>
           <span className={styles.label}>
@@ -384,7 +385,7 @@ function Brief({ mission, onStart }: { mission: Mission; onStart: () => void }) 
                   <b>Work it.</b> Send slices, or rest limit orders and let sellers come to you.
                 </li>
                 <li>
-                  <b>Debrief.</b> See how much you finished and what your orders cost versus the mid when each arrived.
+                  <b>Debrief.</b> See how much you finished and what your orders cost against the price when you sent each one.
                 </li>
               </>
             )}

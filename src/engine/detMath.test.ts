@@ -207,7 +207,7 @@ describe("detMath: bit fingerprint over every branch region", () => {
     // A finite or infinite input never gives NaN, except ln of a negative number (by definition).
     for (const x of lnIn) if (!Number.isNaN(x) && x >= 0) expect(Number.isNaN(ln(x))).toBe(false);
     for (const x of expIn) if (!Number.isNaN(x)) expect(Number.isNaN(exp(x))).toBe(false);
-  });
+  }, 30_000); // CPU-heavy: passes alone, but ran past 5 s beside the other files
 
   it("stays within 1 ulp of the built-ins on those same inputs (where the built-in is finite)", () => {
     const { lnIn, expIn } = inputs();

@@ -45,8 +45,8 @@ export interface Mission {
   readonly id: string;
   readonly kind: MissionKind;
   readonly title: string;
-  /** One line under the title: the investing idea. */
-  readonly tagline: string;
+  /** One concrete fact for the mission list, from the mission's own evidence, setup or clues (missions.test.ts). */
+  readonly fact: string;
   readonly difficulty: "Intro" | "Core" | "Advanced";
   /** What the student is told before the market opens. */
   readonly setup: string;
@@ -68,7 +68,7 @@ export const MISSIONS: readonly Mission[] = [
     id: "fed-surprise",
     kind: "event",
     title: "Fed surprise",
-    tagline: "Price a macro shock before the crowd does.",
+    fact: "Rates rise +0.75 points against +0.25 expected.",
     difficulty: "Intro",
     setup: "The market is calm. The Fed decides on rates in thirty seconds. Everyone expects a quarter-point hike.",
     objective: "When the decision lands, estimate MLAB's new fair value, then trade the gap between price and value.",
@@ -85,7 +85,7 @@ export const MISSIONS: readonly Mission[] = [
     id: "fraud",
     kind: "event",
     title: "Accounting fraud",
-    tagline: "Restated earnings, a panicking crowd, a thin book.",
+    fact: "EPS restated from $8.00 to $7.52.",
     difficulty: "Core",
     setup: "No warning. Twenty-five seconds in, the CEO is arrested and the auditors restate the books.",
     objective: "Work out what the restatement does to fair value, then decide: sell the news, or buy the panic?",
@@ -97,7 +97,7 @@ export const MISSIONS: readonly Mission[] = [
     id: "earnings-miss",
     kind: "event",
     title: "Miss, then a guidance cut",
-    tagline: "Two pieces of bad news, ninety seconds apart.",
+    fact: "EPS of $1.95 against $2.00, then guidance cut from $7.50 to $7.35.",
     difficulty: "Core",
     setup: "Quarterly results come out twenty seconds in. Management is on the call afterwards, and may say more.",
     objective: "Value each headline as it lands. Watch how the second one hits a market that has already moved.",
@@ -112,7 +112,7 @@ export const MISSIONS: readonly Mission[] = [
     id: "whipsaw",
     kind: "event",
     title: "Downgrade, then a beat",
-    tagline: "Can you buy the overreaction before it reverses?",
+    fact: "The estimate cut from $8.00 to $7.72, then a beat that implies $8.07.",
     difficulty: "Advanced",
     setup: "An analyst publishes a downgrade twenty seconds in. Earnings are due two minutes later.",
     objective: "Value the downgrade, value the earnings, and position for the gap between price and value at each step.",
@@ -127,7 +127,7 @@ export const MISSIONS: readonly Mission[] = [
     id: "quiet-buy",
     kind: "execution",
     title: "Buy 50,000 quietly",
-    tagline: "The trade is decided. Now don't move the price.",
+    fact: "50,000 shares to buy, with a few thousand on the book.",
     difficulty: "Core",
     setup: "Your portfolio manager wants 50,000 shares of MLAB. No news is scheduled. The book holds a few thousand shares near the price.",
     objective: "Buy all 50,000 shares at the lowest cost you can. Slice the order; use limit orders.",
@@ -144,7 +144,7 @@ function altDataVersions(): Mission[] {
   const shared = {
     kind: "signal" as const,
     title: "Alt-data edge",
-    tagline: "Clues before earnings. Which ones do you trust?",
+    fact: "3 clues before earnings at 2:00, and any of them can be wrong.",
     difficulty: "Advanced" as const,
     setup: "Earnings are due at 2:00. Before then, three pieces of alternative data arrive. The clues are fictional, written for this mission, and any of them can be wrong.",
     objective: "Decide which clues to trust, position before the print, then value the earnings when they land.",

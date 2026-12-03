@@ -20,7 +20,7 @@ describe("missions (D-098)", () => {
       expect(new MarketFeed(createScenarioMarket(s, s.seed), s.seed).frame().time, m.id).toBe(MISSION_START_MS);
     }
     expect(MISSION_START_MS).toBe(WARMUP_TICKS * 100);
-  });
+  }, 30_000); // warms up every mission's market twice: passes alone, but ran past 5 s beside the other files
 
   it("lists a mission with versions once, and its next mission is never another version of it", () => {
     expect(MISSION_LIST.map((m) => m.id)).toEqual(["fed-surprise", "fraud", "earnings-miss", "whipsaw", "quiet-buy", "alt-data-1"]);
@@ -55,6 +55,16 @@ describe("missions (D-098)", () => {
       const tolerance = (code: string) => (code === "BEAT" ? 0.0005 : 0.0001);
       const codes = schedule(missionById(id)!).map((h) => h.code);
       expected.forEach((x, i) => expect(Math.abs(x - actual[i]), `${id} #${i}: evidence ${x}, engine ${actual[i]}`).toBeLessThan(tolerance(codes[i])));
+    }
+  });
+
+  it("lists each mission with one fact whose every number comes from its own evidence, setup or clues (D-106)", () => {
+    for (const m of MISSIONS) {
+      const source = [m.setup, ...m.evidence.flatMap((e) => e.facts), ...(m.clues ?? []).map((c) => c.text)].join(" ");
+      const counts = m.clues === undefined ? [] : [String(m.clues.length)];
+      const numbers = m.fact.match(/\d[\d,.:]*\d|\d/g) ?? [];
+      expect(numbers.length, m.id).toBeGreaterThan(0);
+      for (const n of numbers) expect(source.includes(n) || counts.includes(n), `${m.id}: ${n}`).toBe(true);
     }
   });
 

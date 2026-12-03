@@ -249,6 +249,51 @@
   padding-left: 16px;
 }
 
+/* The brief on paper (D-106): reading, not trading, so it wears the landing page's paper and ink. The
+   terminal tokens are re-pointed for this subtree only; the page turns dark when the market opens. Its one
+   action is ink, as on the landing page: no amber on paper. */
+.paper {
+  --bg: var(--paper);
+  --panel-bg: var(--paper);
+  --raised: var(--rule);
+  --data: var(--ink);
+  --label: var(--ink-secondary);
+  --border: var(--rule);
+  color-scheme: light;
+}
+
+.paper .top {
+  border-bottom: 1px solid var(--rule);
+}
+
+.paper .company {
+  border-left: 1px solid var(--rule);
+}
+
+.paper .objective {
+  padding: 4px 0 4px 16px;
+  background: transparent;
+  border-left: 1px solid var(--ink);
+}
+
+.paper .title {
+  font-family: var(--font-display);
+  font-size: var(--fs-display-mobile);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.paper .action {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.paper .action:hover {
+  background: var(--ink-secondary);
+  border-color: var(--ink-secondary);
+}
+
 /* ---------- live ---------- */
 
 .opening {
@@ -355,6 +400,25 @@
   fill: var(--data);
   font-family: var(--font-mono);
   font-size: var(--fs-label);
+}
+
+/* Figure 1's numbered notes (D-106): a boxed digit on the panel color, a hairline to its point. */
+.chartNoteBox {
+  fill: var(--panel-bg);
+  stroke: var(--data);
+  stroke-width: 1;
+}
+
+.chartNoteLead {
+  stroke: var(--data);
+  stroke-width: 1;
+}
+
+.chartNoteText {
+  fill: var(--data);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 600;
 }
 
 .chartLine {
@@ -784,6 +848,12 @@
   .live,
   .debriefGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Stacked, the paper brief's company notes sit under a rule, not beside one. */
+  .paper .company {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
   }
 
   .scoreHead {

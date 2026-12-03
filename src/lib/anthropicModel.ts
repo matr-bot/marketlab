@@ -10,7 +10,7 @@ import { ModelOutput, StrategyModelOutput } from "./schemas";
 // effort, structured outputs and the cache (D-052). 6 s timeout, no retries: a slow answer falls
 // back offline instead of stalling the demo. Headlines and strategies share all of this.
 
-export const TIMEOUT_MS = 6_000;
+const TIMEOUT_MS = 6_000;
 
 /** One structured-output call: the user's text goes inside `<tag>` tags (angle brackets removed) as data. */
 /**

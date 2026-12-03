@@ -40,7 +40,7 @@ const PAD = { top: 20, right: 64, bottom: 24, left: 8 };
 const NOTE = 16;
 const NOTE_GAP = 22;
 /** History shown before the mission opens, so the student sees the calm before the news: a quarter of the span shown, between 10 s and 60 s. */
-export function preMs(startTime: number, endTime: number): number {
+function preMs(startTime: number, endTime: number): number {
   return Math.min(60_000, Math.max(10_000, Math.round((endTime - startTime) / 4)));
 }
 

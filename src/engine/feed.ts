@@ -185,8 +185,8 @@ export interface Frame {
 }
 
 /** WHO looks back this far by default; windows are answered from the last WHO_BUFFER_MS. */
-export const WHO_WINDOW_MS = 60_000;
-export const WHO_BUFFER_MS = 600_000;
+const WHO_WINDOW_MS = 60_000;
+const WHO_BUFFER_MS = 600_000;
 
 export interface FeedOptions {
   /** Candle length in sim ms (default 10 s). */

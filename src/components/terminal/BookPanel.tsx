@@ -33,7 +33,7 @@ export function ordersBeyond(orders: readonly OpenOrder[], asks: readonly DepthL
 }
 
 /** The widest depth bar, in % of the row: the largest level never tints the whole row. */
-export const BAR_MAX_PCT = 50;
+const BAR_MAX_PCT = 50;
 
 /**
  * One level, with a depth bar behind it, right-anchored: width = this level's size ÷ the largest size

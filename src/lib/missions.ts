@@ -252,7 +252,7 @@ export function stops(m: Mission): readonly Stop[] {
 }
 
 /** A move of fair value at least this large (either way) counts as up or down; smaller is in line. */
-export const DIRECTION_THRESHOLD = 0.01;
+const DIRECTION_THRESHOLD = 0.01;
 
 /** Which way an earnings print went: from the scenario's own shock, never typed by hand. */
 export function printDirection(m: Mission): "up" | "down" | "flat" {

@@ -116,7 +116,7 @@ function record(id: string, sim: Simulation, ticks: number, agents: Array<{ id: 
  * implementation-defined (V8 keeps it; SpiderMonkey and JavaScriptCore canonicalize it), so it is not
  * part of what must be identical.
  */
-export const bitsOf = (() => {
+const bitsOf = (() => {
   const f64 = new Float64Array(1);
   const u32 = new Uint32Array(f64.buffer);
   return (x: number) => {

@@ -21,7 +21,7 @@ const LOOP_MS = 90_000;
 /** 4× real time: a loop of about 22 s. */
 const SPEED = 4;
 /** Real ms the last frame, with all three notes, stays on screen before the loop starts again. */
-export const HOLD_MS = 8_000;
+const HOLD_MS = 8_000;
 /** Desk lines in the log. */
 const LOG_LINES = 5;
 /** Figure 1's notes, by number (figureNotes.ts). */

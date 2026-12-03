@@ -13,13 +13,13 @@ export const MAX_CANDLES = 360;
 /** Trades kept for TAPE, newest first. */
 export const MAX_TAPE = 100;
 /** Headlines kept for GP markers and the narrator. */
-export const MAX_HEADLINES = 50;
+const MAX_HEADLINES = 50;
 /** Desk-chat messages kept for the CHAT panel. */
-export const MAX_CHAT = 50;
+const MAX_CHAT = 50;
 /** Outcomes of the student's orders kept for the ticket's message line. */
-export const MAX_USER_EVENTS = 50;
+const MAX_USER_EVENTS = 50;
 /** Fair-value samples kept for the mission debrief: one per sim second, an hour of them. */
-export const MAX_FAIR = 3_600;
+const MAX_FAIR = 3_600;
 const FAIR_EVERY_MS = 1_000;
 
 /** A headline the page knows about, with its first-minute P&L once the worker has sent it. */
@@ -93,7 +93,7 @@ function mergeFair(have: readonly FairSample[], frame: Frame): readonly FairSamp
 }
 
 /** Decisions the page keeps for the STRAT panel and the glass box. */
-export const MAX_DECISIONS_KEPT = 200;
+const MAX_DECISIONS_KEPT = 200;
 
 function mergeStrategy(prev: MarketState | null, s: FrameStrategy | null): Pick<MarketState, "strategy" | "decisions"> {
   if (s === null) return { strategy: null, decisions: [] };

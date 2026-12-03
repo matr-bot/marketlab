@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { TOKENS } from "./tokens";
 
 /** How long a tick flash shows (D-078). It is the only animation in the app. */
-export const FLASH_MS = 150;
+const FLASH_MS = 150;
 
 /**
  * Flash `el`'s background up (green) or down (red) for FLASH_MS, then nothing: no fade, no slide.

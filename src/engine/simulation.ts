@@ -41,12 +41,12 @@ export interface SimulationObserver {
   onTickEnd?(window: TickWindow): void;
 }
 
-export const DEFAULT_START_PRICE: Cents = 18_700;
+const DEFAULT_START_PRICE: Cents = 18_700;
 
 /** At most one headline per this much sim time: the market digests one before the next. */
 export const SHOCK_SPACING_MS = 3_000;
 /** Headlines (and their P&L records) kept; older ones are dropped. */
-export const SHOCK_HISTORY = 50;
+const SHOCK_HISTORY = 50;
 
 /** The student's trader: orders from the page enter the market as this owner (agent type "user"). */
 export const USER_ID = "user";

@@ -35,17 +35,17 @@ export interface ValuationCall {
 }
 
 /** Percentage points off at which a valuation call earns nothing. */
-export const VALUATION_ZERO_PP = 3;
+const VALUATION_ZERO_PP = 3;
 /** P&L at fair value, in bps of what was traded, that earns full trading points. */
 export const TRADING_FULL_BPS = 100;
 /** Slippage (bps) that still earns full execution points, and the level that earns none. */
-export const EXEC_FULL_BPS = 3;
-export const EXEC_ZERO_BPS = 30;
+const EXEC_FULL_BPS = 3;
+const EXEC_ZERO_BPS = 30;
 /** The execution mission's cost part: the same, with its own bounds. */
-export const COST_FULL_BPS = 5;
-export const COST_ZERO_BPS = 60;
+const COST_FULL_BPS = 5;
+const COST_ZERO_BPS = 60;
 /** Shares traded (both sides) at which trading and execution can earn full points; linear below. */
-export const SIZE_FULL_SHARES = 1_000;
+const SIZE_FULL_SHARES = 1_000;
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 /** 1 at or below `full`, 0 at or above `zero`, a straight line between. */
@@ -156,10 +156,10 @@ export function scoreExecutionMission(target: { readonly qty: number; readonly s
 
 /** Positioning by result: the bps that earn full points, and the size a bet must reach for full points. */
 export const POSITION_FULL_BPS = 150;
-export const POSITION_FULL_SHARES = 1_000;
+const POSITION_FULL_SHARES = 1_000;
 /** Positioning by restraint (mixed signals): full points up to this size either way, none at RESTRAINT_ZERO_SHARES. */
-export const RESTRAINT_FULL_SHARES = 1_000;
-export const RESTRAINT_ZERO_SHARES = 10_000;
+const RESTRAINT_FULL_SHARES = 1_000;
+const RESTRAINT_ZERO_SHARES = 10_000;
 
 /** The student's call on one clue beside whether it turned out right (null: no call made). */
 export interface ClueCall {

@@ -3082,9 +3082,10 @@ Presentation only; no engine change. Ideas from Tufte CSS (sidenotes), FT Origam
 marks), Observable Plot (notes anchored to data) and Perspective (quiet bars behind dense numbers); no code
 from them.
 
-- **Figure 1 above the fold at 1280×720.** At ≥1100px the pitch is two columns: the headline and standfirst
-  on the left (7 of 12), the paper-trading sentences and the actions beside them, bottoms aligned; the
-  masthead and hero spacing are tighter. The figure beside the headline was considered and not taken: it
+- **Figure 1 above the fold at 1280×720.** At ≥1100px the pitch is two columns under the kicker: the
+  headline alone on the left (7 of 12); the standfirst, the paper-trading sentences and both actions in the
+  right 5, top-aligned with the headline. The masthead and hero spacing are tighter (all on the 4px scale);
+  the chart ends at y≈715. The figure beside the headline was considered and not taken: it
   would shrink the chart and leave no room for the margin notes. An e2e checks the chart ends inside 720px.
 - **The headline is 48px, not 56.** This changes the landing's type scale from 56 / 22 / 13 / 11 to
   48 / 22 / 13 / 11 (`TYPE.fsDisplay`; docs/design-v2-spec.md updated). The mission debrief's grade used the

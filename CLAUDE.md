@@ -201,8 +201,8 @@ figure typed into the landing components.
 ### Landing (`/`, D-100, design v2 step C)
 Financial press on paper: paper and ink tokens, a Newsreader headline, Plex Sans for words and Plex Mono
 for figures, a 12-column grid, 96px between sections with thin rules, no amber, and one 300ms fade on
-the hero at load (no scroll reveals). In order (D-106, D-108): the pitch, a 48px headline with the
-standfirst, and beside it at wide widths two sentences on paper trading and the actions (ink "Start the
+the hero at load (no scroll reveals). In order (D-106, D-108): the pitch, a 48px headline, and beside
+it at wide widths the standfirst, two sentences on paper trading and the actions (ink "Start the
 first mission", the Pro terminal as a text link); Figure 1, on the first 1280×720 screen: the real engine
 replaying the rate shock with price against fair value, three numbered notes placed from the replay's data
 (`figureNotes.ts`; how a mission works), in a margin column beside it at wide widths, and a caption from

@@ -37,19 +37,19 @@ export function Landing({ agents, models, demoSeed, build, proof }: { agents: nu
       </header>
 
       <section className={styles.hero} aria-labelledby="pitch">
-        {/* Wide: the headline and standfirst on the left, the comparison and the actions beside them, so
-            Figure 1 is on the first screen (D-108). Narrow: one column, as before. */}
+        {/* Wide: the headline alone on the left; the standfirst, the comparison and the actions beside it,
+            top-aligned with the headline, so Figure 1 is on the first screen (D-108). Narrow: one column. */}
         <div className={styles.pitch}>
+          <p className={styles.kicker}>An event-driven investing simulator</p>
           <div className={styles.pitchMain}>
-            <p className={styles.kicker}>An event-driven investing simulator</p>
             <h1 id="pitch" className={styles.headline}>
               Read the news. Value the stock. Trade the panic.
             </h1>
+          </div>
+          <div className={styles.pitchSide}>
             <p className={styles.standfirst} data-testid="hero-line">
               The market holds when a headline lands. You work out what the stock is now worth, then trade against {agents} simulated traders in a real order book. Then you get scored like an analyst.
             </p>
-          </div>
-          <div className={styles.pitchSide}>
             <p className={styles.versus} data-testid="hero-versus">
               Paper trading replays prices that ignore you. Here, your orders move the price, and you commit to a value before the crowd reacts.
             </p>

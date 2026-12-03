@@ -106,6 +106,12 @@ test("at 1280×720 Figure 1's chart is on the first screen, its notes in the mar
   await expect(chart.locator("svg")).toBeVisible();
   const box = (await chart.boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(720);
+  // The headline alone on the left; the standfirst, the comparison and both actions in the right column,
+  // the standfirst's top level with the headline's.
+  const h1 = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+  const right = ["hero-line", "hero-versus", "start-mission", "open-terminal"];
+  for (const id of right) expect((await page.getByTestId(id).boundingBox())!.x, id).toBeGreaterThan(h1.x + h1.width);
+  expect(Math.abs((await page.getByTestId("hero-line").boundingBox())!.y - h1.y)).toBeLessThanOrEqual(2);
   await expect(page.getByTestId("figure-notes").locator("li[data-shown]")).toHaveCount(3, { timeout: 30_000 });
   const notes = (await page.getByTestId("figure-notes").boundingBox())!;
   expect(notes.x).toBeGreaterThan(box.x + box.width); // beside the chart, not under it

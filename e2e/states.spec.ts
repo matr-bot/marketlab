@@ -72,6 +72,77 @@ test("an engine error is named with its detail, and Restart reopens the same run
   await expect(page.getByTestId("session-seed")).toHaveText("187");
 });
 
+test("a silent worker times out to Restart instead of leaving the market stuck", async ({ page }) => {
+  await page.clock.install();
+  await page.route(WORKER, (route) => route.fulfill({ contentType: "text/javascript", body: "self.onmessage = () => {};" }));
+  const workerRequested = page.waitForRequest(WORKER);
+  await page.goto("/terminal?seed=187");
+  await workerRequested;
+  await page.clock.fastForward(15_001);
+  const error = page.getByTestId("market-error");
+  await expect(error).toHaveAttribute("data-failure", "message");
+  await expect(error).toContainText("did not send a frame within 15 seconds");
+  await page.unroute(WORKER);
+  await page.getByTestId("market-restart").click();
+  await expect(page.getByTestId("last-price")).toBeVisible({ timeout: 10_000 });
+});
+
+test("a worker that stops answering after opening also reaches Restart", async ({ page }) => {
+  await page.clock.install();
+  await page.route(WORKER, async (route) => {
+    const response = await route.fetch();
+    const source = await response.text();
+    await route.fulfill({
+      response,
+      body: `let sentFrames = 0;
+const originalPostMessage = self.postMessage.bind(self);
+self.postMessage = (message) => {
+  if (message.type === "frame" && ++sentFrames > 1) return;
+  originalPostMessage(message);
+};
+${source}`,
+    });
+  });
+  await page.goto("/terminal?seed=187");
+  await expect(page.getByTestId("last-price")).toBeVisible();
+  await page.clock.runFor(100); // The next request reaches the worker, which withholds its reply.
+  await page.clock.fastForward(15_001);
+  await expect(page.getByTestId("market-error")).toHaveAttribute("data-failure", "message");
+  await page.unroute(WORKER);
+  await page.getByTestId("market-restart").click();
+  await expect(page.getByTestId("last-price")).toBeVisible({ timeout: 10_000 });
+});
+
+test("the watchdog stays quiet through a long Pause, rapid controls and a headline hold", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto("/terminal?seed=187");
+  await expect(page.getByTestId("last-price")).toBeVisible();
+  await page.getByTestId("playback-pause").click();
+  await expect(page.getByTestId("paused-tag")).toBeVisible();
+  const pausedClock = await page.getByTestId("sim-clock").textContent();
+  await page.waitForTimeout(20_250);
+  await expect(page.getByTestId("sim-clock")).toHaveText(pausedClock!);
+  await expect(page.getByTestId("market-error")).toHaveCount(0);
+
+  await page.getByTestId("playback-pause").click();
+  await page.getByTestId("playback-speed-8").click();
+  await page.getByTestId("playback-pause").click();
+  await page.getByTestId("playback-speed-2").click();
+  await page.getByTestId("playback-pause").click();
+  await expect.poll(() => page.getByTestId("sim-clock").textContent()).not.toBe(pausedClock);
+  await expect(page.getByTestId("market-error")).toHaveCount(0);
+
+  await page.goto("/mission/fraud");
+  await page.getByTestId("mission-open").click();
+  await page.getByRole("button", { name: "8×" }).click();
+  await expect(page.getByTestId("estimate-dialog")).toBeVisible({ timeout: 20_000 });
+  const heldClock = await page.getByTestId("mission-clock").textContent();
+  await page.waitForTimeout(20_250);
+  await expect(page.getByTestId("estimate-dialog")).toBeVisible();
+  await expect(page.getByTestId("mission-clock")).toHaveText(heldClock!);
+  await expect(page.getByTestId("mission-error")).toHaveCount(0);
+});
+
 test("the AI reads inline: Reading… in the command reply, the NEWS strip and the strategy builder", async ({ page }) => {
   const release = await hold(page, "**/api/interpret");
   await page.goto("/terminal?seed=187");

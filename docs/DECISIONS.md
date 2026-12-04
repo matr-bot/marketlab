@@ -3108,7 +3108,7 @@ from them.
   test computes WCAG contrast: a number on a bar keeps ≥ 90% of its contrast on a bare panel (the old 0.16
   tint kept 80%). `upTint`/`downTint` stay for the ticket's Buy/Sell.
 
-## D-109 · Codex review: no answer key on the live screen, early finish counts, Restart resets
+## D-109 · Codex review fixes and worker recovery
 
 1. **No link to the answer before the debrief.** The live screen linked to the same scenario and seed in
    the Pro terminal, whose desk narrator states the fair-value move: the answer key one click away. The
@@ -3126,3 +3126,11 @@ from them.
    checks that after Restart the headline is due again and the old estimate is gone.
 4. Recorded in docs/LATER.md: the execution mission's cost is diluted by round trips; `/api/interpret`
    buffers a body without `content-length` before its size check.
+5. **A silent worker reaches Restart.** `useMarket` expects one frame response to each start or frame
+   request. If none arrives within 15 seconds while the tab is visible, it stops that worker and shows
+   the existing "Lost contact with the simulation worker" state with Restart. The deadline is disarmed
+   while the tab is hidden and starts fresh when it becomes visible. Other worker replies do not satisfy
+   the frame request. A guard allows only one frame request in flight, and errors stop the old scheduler.
+   Browser tests cover a worker silent from startup, one that stops answering after its first frame, and
+   20-second Pause and headline holds plus rapid Pause, resume and speed changes. This recovers from a
+   worker stall; it cannot run while Chrome's main thread itself is hung.

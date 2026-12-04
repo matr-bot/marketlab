@@ -14,6 +14,9 @@ import type { FromWorker, ToWorker } from "@/worker/protocol";
 
 export type MarketStatus = { readonly kind: "opening" } | { readonly kind: "live"; readonly market: MarketState } | { readonly kind: "error"; readonly failure: MarketFailure; readonly message: string };
 
+/** A silent worker should reach the same Restart screen as a worker that reports an error. */
+const FRAME_TIMEOUT_MS = 15_000;
+
 /** What to run. A new `runId` restarts the same scenario and seed from the open (RERUN). */
 export interface RunSpec {
   readonly seed: number;
@@ -86,9 +89,37 @@ export function useMarket(run: RunSpec | null, controls: MarketControls, handler
     let market: MarketState | null = null;
     let raf = 0;
     let timer = 0;
+    let watchdog = 0;
     let stopped = false;
+    let failed = false;
+    let awaitingFrame = false;
+    const clearWatchdog = () => {
+      window.clearTimeout(watchdog);
+      watchdog = 0;
+    };
+    const fail = (failure: MarketFailure, message: string) => {
+      if (stopped || failed) return;
+      failed = true;
+      clearWatchdog();
+      cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+      worker.terminate();
+      if (workerRef.current === worker) workerRef.current = null;
+      setStatus({ kind: "error", failure, message });
+    };
+    const watchFrame = () => {
+      clearWatchdog();
+      if (document.visibilityState === "hidden") return;
+      watchdog = window.setTimeout(() => {
+        if (document.visibilityState === "hidden") return;
+        fail("message", "The simulation worker did not send a frame within 15 seconds.");
+      }, FRAME_TIMEOUT_MS);
+    };
     const requestFrame = () => {
+      if (stopped || failed || awaitingFrame) return;
       const { speed, paused, holdAt } = controlsRef.current;
+      awaitingFrame = true;
+      watchFrame();
       send(holdAt === undefined ? { type: "frame", speed, paused } : { type: "frame", speed, paused, holdAt });
     };
     // Nothing is moving while paused or held at `holdAt`.
@@ -98,10 +129,10 @@ export function useMarket(run: RunSpec | null, controls: MarketControls, handler
     };
 
     worker.onmessage = (event: MessageEvent<FromWorker>) => {
-      if (stopped) return;
+      if (stopped || failed) return;
       const msg = event.data;
       if (msg.type === "error") {
-        setStatus({ kind: "error", failure: "engine", message: msg.message });
+        fail("engine", msg.message);
         return;
       }
       if (msg.type === "shock") {
@@ -120,6 +151,9 @@ export function useMarket(run: RunSpec | null, controls: MarketControls, handler
         handlersRef.current.onRunData(msg.data);
         return;
       }
+      if (!awaitingFrame) return;
+      awaitingFrame = false;
+      clearWatchdog();
       market = applyFrame(market, msg.frame);
       setStatus({ kind: "live", market });
       // Paused: nothing is moving, so check back a few times a second instead of every animation frame.
@@ -127,16 +161,26 @@ export function useMarket(run: RunSpec | null, controls: MarketControls, handler
       else raf = requestAnimationFrame(requestFrame);
     };
     worker.onerror = (event) => {
-      if (!stopped) setStatus({ kind: "error", failure: "load", message: event.message });
+      fail("load", event.message);
     };
     worker.onmessageerror = () => {
-      if (!stopped) setStatus({ kind: "error", failure: "message", message: "a message from the worker could not be read" });
+      fail("message", "a message from the worker could not be read");
     };
+    const onVisibilityChange = () => {
+      if (!awaitingFrame || failed) return;
+      if (document.visibilityState === "hidden") clearWatchdog();
+      else watchFrame();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
     const strategy = strategyRef.current;
+    awaitingFrame = true;
+    watchFrame();
     send(strategy ? { type: "start", seed, scenarioId, strategy } : { type: "start", seed, scenarioId });
 
     return () => {
       stopped = true;
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      clearWatchdog();
       cancelAnimationFrame(raf);
       window.clearTimeout(timer);
       worker.terminate();
